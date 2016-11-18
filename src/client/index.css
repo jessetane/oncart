@@ -1,0 +1,66 @@
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  position: relative;
+  font-size: 16px;
+  font-weight: 300;
+  font-family: sans-serif;
+  line-height: 1.4;
+  color: #333;
+}
+
+html {
+  background-color: transparent;
+}
+
+body {
+  overflow-x: hidden;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: rgba(0,0,0,0);
+  -webkit-text-size-adjust: 100%;
+/*  -webkit-font-smoothing: antialiased;*/
+}
+
+*:focus {
+  outline: none;
+}
+
+button {
+  cursor: pointer;
+  background: #FFF;
+  border: 1px outset rgba(210,210,210,0.5);
+  border-radius: 3px;
+  padding: 0.5rem;
+  padding-left: 1rem;
+  padding-right: 1rem;
+  font-size: 0.6rem;
+  text-transform: uppercase;
+}
+
+button:hover,
+button.hover {
+  background: #333;
+  border: 1px solid #333;
+  color: #EEE;
+}
+
+input, textarea {
+  border: 1px solid #DDD;
+  font-size: 1rem;
+  padding: 0;
+  margin: 0;
+}
+
+ul {
+  text-align: left;
+}
+
+x-app {
+  display: block;
+  height: 100%;
+  font-size: 1rem;
+}

@@ -1,0 +1,46 @@
+x-log {
+  position: fixed;
+  z-index: 2;
+  bottom: 0;
+  right: 0;
+  display: flex;
+  padding-right: 30px;
+  padding-bottom: 30px;
+  flex-direction: column;
+  font-weight: bold;
+}
+
+x-log .message {
+  background: #333;
+  padding: 1em;
+  margin-bottom: 2px;
+  margin-left: auto;
+  min-height: 0;
+  color: #FFF;
+  transition: transform 0.3s,
+              opacity 0.3s,
+              height 0.3s,
+              margin 0.3s,
+              padding-top 0.3s,
+              padding-bottom 0.3s;
+}
+
+x-log .message.before {
+  transform: translate(0, 100%);
+  opacity: 0;
+  height: 0;
+  margin: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+x-log .message.after {
+  transform: translate(0, -100%);
+  opacity: 0;
+  transition: transform 1s,
+              opacity 1s;
+}
+
+x-log .message.error {
+  background: #FF6622;
+}

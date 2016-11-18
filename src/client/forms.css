@@ -1,0 +1,77 @@
+form {
+  display: flex;
+  flex-direction: column;
+  max-width: 640px;
+}
+
+form label {
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+}
+
+form label:first-child {
+  margin-top: 0;
+}
+
+form input {
+  padding: 0.75rem;
+  font-size: 0.8rem;
+}
+
+form textarea {
+  padding: 0.5rem;
+  min-height: 8rem;
+}
+
+form select {
+  align-self: flex-start;
+}
+
+form .row {
+  align-items: center;
+}
+
+form .row > * {
+  margin-right: 0.5rem;
+}
+
+form .row > *:last-child {
+  margin-right: 0;
+}
+
+form #buttons {
+  margin-top: 1rem;
+}
+
+form .radiogroup {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+form .radiogroup label {
+  margin-top: 0.25rem;
+  margin-bottom: 0.25rem;
+  margin-right: 1rem;
+  white-space: nowrap;
+  font-size: 0.8rem;
+  cursor: pointer;
+  font-weight: normal;
+}
+
+form .radiogroup label span {
+  margin-left: 0.5rem;
+}
+
+form .radiogroup label:last-child {
+  margin-right: 0;
+}
+
+form .radiogroup input {
+  margin: 0;
+  margin-left: 0.1rem;
+  padding: 0;
+}

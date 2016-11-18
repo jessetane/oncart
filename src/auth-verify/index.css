@@ -1,0 +1,22 @@
+x-auth-verify {
+  padding: 1rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+x-auth-verify #instructions {
+  margin-bottom: 1rem;
+}
+
+x-auth-verify .row {
+  justify-content: center;
+}
+
+x-auth-verify input {
+  width: 3.5rem;
+  display: block;
+  text-align: center;
+  font-size: 2.5rem;
+}

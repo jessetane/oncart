@@ -1,0 +1,69 @@
+.upload {
+  position: relative;
+}
+
+.upload input {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity:0;
+  width:100%;
+  height:100%;
+  padding: 0;
+  cursor: pointer;
+}
+
+.upload input::-webkit-file-upload-button {
+  cursor: pointer;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+}
+
+
+.title,
+h1, h2, h3, h4, h5, h6 {
+  margin-top: 0;
+}
+
+.text {
+  text-align: left;
+}
+
+.pre {
+  white-space: pre-wrap;
+}
+
+.loading,
+.not-found {
+  position: relative;
+}
+
+.loading:after,
+.not-found:after {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+  background-color: #FFF;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  content: "Loading...";
+}
+
+.not-found:after {
+  content: "Not found";
+}
+
+.hidden {
+  display: none !important;
+}

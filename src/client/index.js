@@ -1,0 +1,154 @@
+// shims
+import 'custom-elements'
+import 'elementary'
+
+// there is only one global, and this is it
+window.app = document.querySelector('x-app')
+
+import router from 'uri-router'
+import Rpc from 'websocket-rpc'
+import Heap from '../heap'
+import log from '../log'
+
+import '../nav'
+import '../auth-signin'
+import '../auth-verify'
+import '../home'
+import '../not-found'
+
+customElements.define('x-app', class extends HTMLElement {
+  constructor () {
+    super()
+    this.bind('onchange')
+    this.on('change', this.onchange)
+    this.uri = router.uri
+    this.server = new Rpc({
+      serialize: JSON.stringify,
+      deserialize: JSON.parse
+    })
+    this.server.connect()
+    this.firebase = firebase.initializeApp({
+      apiKey: process.env.FIREBASE_CLIENT_ID,
+      authDomain: `${process.env.FIREBASE_APP_ID}.firebaseapp.com`,
+      databaseURL: `https://${process.env.FIREBASE_APP_ID}.firebaseio.com`,
+      storageBucket: `${process.env.FIREBASE_APP_ID}.appspot.com`,
+    })
+    this.database = new Heap({
+      storage: this.firebase.database().ref()
+    })
+    this.database.on('change', () => this.emit('change'))
+    this.firebase.auth().onAuthStateChanged(auth => {
+      setTimeout(() => this.onauth(auth))
+    })
+  }
+
+  onauth (auth) {
+    if (auth) {
+      this.auth = auth
+      this.user = this.database.mount(`users/${auth.uid}`, { type: 'map' })
+    } else {
+      if (this.user) {
+        this.database.unmount(this.user)
+      }
+      delete this.user
+      delete this.auth
+    }
+    if (this.settings) {
+      this.emit('change')
+    } else {
+      this.mountData()
+    }
+  }
+
+  mountData () {
+    this.database.mounts.forEach(m => {
+      if (m !== this.user) {
+        this.database.unmount(m)
+      }
+    })
+    if (this.view) this.view.remove()
+    this.lang = localStorage.language || navigator.language.split('-')[0]
+    var mapOpts = {
+      type: 'map',
+      link: {
+        [`i18n/${this.lang}`]: {
+          type: 'map'
+        }
+      }
+    }
+    var listOpts = {
+      type: 'list',
+      each: mapOpts
+    }
+    this.settings = this.database.mount('settings', mapOpts)
+    if (!this.router) {
+      this.setupRouting()
+    }
+  }
+
+  setupRouting () {
+    this.router = router({
+      routes: [
+        ['.*', uri => {
+          this.uri = uri
+          document.documentElement.classList.remove('menu')
+          this.emit('change')
+        }]
+      ]
+    })
+  }
+
+  onchange () {
+    var pathname = this.uri.pathname
+    if (pathname !== '/' && pathname.slice(-1) === '/') {
+      this.navigate(pathname.slice(0, -1), true)
+      return
+    }
+    if (/^\/signin/.test(pathname)) {
+      this.viewName = 'x-auth-signin'
+    } else if (/^\/authenticate/.test(pathname)) {
+      this.viewName = 'x-auth-verify'
+    } else if (/^\//.test(pathname)) {
+      this.viewName = 'x-home'
+    } else {
+      this.viewName = 'x-not-found'
+    }
+    this.updateView()
+  }
+
+  updateView () {
+    var pathname = this.uri.pathname
+    var viewName = this.viewName
+    var view = this.view
+    if (view) {
+      if (view.tagName.toLowerCase() === viewName && pathname === this.pathname) {
+        return
+      } else if (view.hide) {
+        view.hide(() => view.remove())
+      } else {
+        view.remove()
+      }
+    }
+    this.pathname = pathname
+    this.view = document.createElement(viewName)
+    this.appendChild(this.view)
+  }
+
+  // public apis
+
+  navigate (location, replace) {
+    router.push(location, replace)
+  }
+
+  back () {
+    router.pop()
+  }
+
+  log () {
+    log.alert.apply(log, arguments)
+  }
+
+  error () {
+    log.error.apply(log, arguments)
+  }
+})

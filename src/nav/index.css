@@ -1,0 +1,48 @@
+x-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  display: block;
+  height: 100%;
+}
+
+x-nav x-toggle {
+  position: absolute;
+/*  top: 0;
+  left: 0;
+  padding: 2rem;*/
+  width: 4rem;
+  height: 4rem;
+/*  border: 0;
+  background-color: #222;*/
+}
+
+x-nav #menu {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 25vw;
+  min-width: 280px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  padding: 1rem;
+  transition: transform 0.35s;
+  transform: translateX(-100%);
+  background-color: #FFF;
+  box-shadow: 0 0 25px rgba(0,0,0,0.1);
+}
+
+html.menu x-nav #menu {
+  transform: translateX(0);
+}
+
+x-nav #email {
+  margin-top: 1rem;
+}
+
+x-nav #toggle-auth {
+  margin-top: 0.5rem;
+}

@@ -1,0 +1,21 @@
+x-auth-signin form {
+  width: 100%;
+  max-width: 300px;
+}
+
+x-auth-signin #title {
+  margin-top: 0;
+}
+
+x-auth-signin input {
+  text-align: center;
+}
+
+x-auth-signin button {
+  margin-top: 0.5rem;
+}
+
+x-auth-signin #disclaimer {
+  font-size: 0.8rem;
+  margin-top: 1rem;
+}

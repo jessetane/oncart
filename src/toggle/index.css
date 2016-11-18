@@ -1,0 +1,45 @@
+x-toggle {
+  display: block;
+  cursor: pointer;
+}
+
+x-toggle #bars {
+  position: relative;
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+}
+
+x-toggle .bar {
+  position: absolute;
+  width: 32px;
+  height: 1px;
+  top: 50%;
+  left: 50%;
+  background-color: rgba(0,0,0,0.5);
+  transform: translate3d(-50%,-50%,0);
+  transition: transform .5s,
+              opacity .5s,
+              width .5s;
+}
+
+x-toggle .bar:nth-child(1) {
+  transform: translate3d(-50%,calc(-50% - 7px),0);
+}
+
+x-toggle .bar:nth-child(3) {
+  transform: translate3d(-50%,calc(-50% + 7px),0);
+}
+
+html.menu x-toggle .bar:nth-child(1) {
+  transform: translate3d(-50%,-50%,0) rotate(30deg);
+}
+
+html.menu x-toggle .bar:nth-child(2) {
+  width: 0%;
+  opacity: 0;
+}
+
+html.menu x-toggle .bar:nth-child(3) {
+  transform: translate3d(-50%,-50%,0) rotate(-30deg);
+}

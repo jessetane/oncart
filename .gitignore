@@ -1,0 +1,8 @@
+.DS_Store
+node_modules
+migration
+env.sh
+google.json
+public/firebase.js
+public/build*
+debug.js
