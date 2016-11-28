@@ -30,22 +30,23 @@ exports.signin = function (number, cb) {
       }
       function createCode () {
         var code = Array.from(crypto.randomBytes(5)).map(c => Math.floor(c / 255 * 15).toString(16)).join('')
-        var token = db.auth.createCustomToken(uid)
-        db.child(`auth/${code}`).set({
-          date: db.TIMESTAMP,
-          number,
-          uid,
-          token
-        }, err => {
-          if (err) return cb(err)
-          sms.send(number, `Your authentication code is: ${code}`, err => {
-            if (err) {
-              cb(new Error('Failed to send authentication code'))
-              return
-            }
-            cb()
+        db.auth.createCustomToken(uid).then(token => {
+          db.child(`auth/${code}`).set({
+            date: db.TIMESTAMP,
+            number,
+            uid,
+            token
+          }, err => {
+            if (err) return cb(err)
+            sms.send(number, `Your authentication code is: ${code}`, err => {
+              if (err) {
+                cb(new Error('Failed to send authentication code'))
+                return
+              }
+              cb()
+            })
           })
-        })
+        }).catch(err => cb(err))
       }
     })
   })
