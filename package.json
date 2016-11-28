@@ -5,7 +5,8 @@
   "scripts": {
     "dev": ". ./env.sh && build-js -w & build-css -w & npm run start & wait",
     "build": ". ./env.sh && build-js && build-css",
-    "start": ". ./env.sh && node src/server"
+    "start": ". ./env.sh && node src/server",
+    "debug": ". ./env.sh && node --inspect --debug-brk src/server"
   },
   "dependencies": {
     "custom-elements": "jessetane/custom-elements#0.0.14",
