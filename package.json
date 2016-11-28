@@ -10,11 +10,12 @@
   },
   "dependencies": {
     "custom-elements": "jessetane/custom-elements#0.0.14",
-    "dev": "jessetane/dev#3.1.0",
+    "dev": "jessetane/dev#3.1.1",
     "elementary": "jessetane/elementary#2.0.2",
-    "firebase": "^3.6.1",
+    "firebase-admin": "^4.0.3",
     "hyperglue2": "^3.0.0",
     "rpc-engine": "^2.1.1",
+    "twilio": "^2.11.1",
     "uri-router": "^3.0.3",
     "uws": "^0.11.0",
     "websocket-rpc": "github:jessetane/websocket-rpc"
