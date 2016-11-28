@@ -1,15 +1,15 @@
 var crypto = require('crypto')
-var Firebase = require('firebase')
+var Firebase = require('firebase-admin')
 var serviceAccount = require('../../google.json')
 
 var firebase = Firebase.initializeApp({
-  databaseURL: `https://${process.env.FIREBASE_APP_ID}.firebaseio.com`,
-  serviceAccount,
+  credential: Firebase.credential.cert(serviceAccount),
+  databaseURL: `https://${process.env.FIREBASE_APP_ID}.firebaseio.com`
 })
 
-var db = Firebase.database().ref()
+var db = firebase.database().ref()
 
-db.auth = Firebase.auth()
+db.auth = firebase.auth()
 
 db.TIMESTAMP = Firebase.database.ServerValue.TIMESTAMP
 
