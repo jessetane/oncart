@@ -26,14 +26,12 @@ customElements.define('x-home', class extends Page {
     }
     if (app.database.loading) return
     var user = app.user.serialize()
-    this.classList.remove('loading')
-    this.querySelector('#title').textContent = `Welcome ${user.number}`
-    
-    // hg(this, {
-    //   _class: {
-    //     loading: false
-    //   },
-    //   '#title': `Welcome ${user.number}`
-    // })
+
+    hg(this, {
+      _class: {
+        loading: false
+      },
+      '#title': `Welcome ${user.number}`
+    })
   }
 })

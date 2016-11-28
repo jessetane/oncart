@@ -10,7 +10,8 @@ customElements.define('x-nav', class extends HTMLElement {
   connectedCallback () {
     this.classList.add('hidden')
     this.innerHTML = `<div id=menu>
-  <div id=name></div>
+  <a id=home href=/>Home</a>
+  <a id=profile href=/profile></a>
   <button id=toggle-auth></button>
 </div>
 <x-toggle></x-toggle>`
@@ -37,18 +38,14 @@ customElements.define('x-nav', class extends HTMLElement {
 
   render () {
     var user = app.user ? app.user.serialize() : {}
+    var userName = user.firstname ? (user.firstname + ' ' + user.lastname) : user.number
     hg(this, {
       _class: {
         hidden: false
       },
       '#toggle-auth': app.auth ? 'Sign out' : 'Sign in',
-      '[href="/profile"]': {
-        _class: {
-          hidden: !app.auth
-        }
-      },
-      '#name': {
-        _text: app.auth ? user.number : '',
+      '#profile': {
+        _text: app.auth ? userName : '',
         _class: {
           hidden: !app.auth
         }
