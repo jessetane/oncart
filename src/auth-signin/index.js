@@ -1,5 +1,4 @@
 import Page from '../page'
-import request from '../request'
 
 customElements.define('x-auth-signin', class extends Page {
   constructor () {
