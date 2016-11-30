@@ -7,7 +7,7 @@ window.app = document.querySelector('x-app')
 
 import router from 'uri-router'
 import Rpc from 'websocket-rpc'
-import Heap from '../heap'
+import Hyperbase from 'hyperbase'
 import log from '../log'
 
 import '../nav'
@@ -34,7 +34,7 @@ customElements.define('x-app', class extends HTMLElement {
       databaseURL: `https://${process.env.FIREBASE_APP_ID}.firebaseio.com`,
       storageBucket: `${process.env.FIREBASE_APP_ID}.appspot.com`,
     })
-    this.database = new Heap({
+    this.database = new Hyperbase({
       storage: this.firebase.database().ref()
     })
     this.database.on('change', () => this.emit('change'))
@@ -46,10 +46,10 @@ customElements.define('x-app', class extends HTMLElement {
   onauth (auth) {
     if (auth) {
       this.auth = auth
-      this.user = this.database.mount(`users/${auth.uid}`, { type: 'map' })
+      this.user = this.database.load(`users/${auth.uid}`, { type: 'map' })
     } else {
       if (this.user) {
-        this.database.unmount(this.user)
+        this.database.unload(this.user)
       }
       delete this.user
       delete this.auth
@@ -57,14 +57,14 @@ customElements.define('x-app', class extends HTMLElement {
     if (this.settings) {
       this.emit('change')
     } else {
-      this.mountData()
+      this.loadData()
     }
   }
 
-  mountData () {
+  loadData () {
     this.database.mounts.forEach(m => {
       if (m !== this.user) {
-        this.database.unmount(m)
+        this.database.unload(m)
       }
     })
     if (this.view) this.view.remove()
@@ -81,7 +81,7 @@ customElements.define('x-app', class extends HTMLElement {
       type: 'list',
       each: mapOpts
     }
-    this.settings = this.database.mount('settings', mapOpts)
+    this.settings = this.database.load('settings', mapOpts)
     if (!this.router) {
       this.setupRouting()
     }
