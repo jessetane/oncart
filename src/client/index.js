@@ -16,6 +16,8 @@ import '../auth-verify'
 import '../home'
 import '../not-found'
 import '../profile'
+import '../about'
+import '../terms'
 
 customElements.define('x-app', class extends HTMLElement {
   constructor () {
@@ -111,7 +113,11 @@ customElements.define('x-app', class extends HTMLElement {
       this.viewName = 'x-auth-verify'
     } else if (/^\/profile/.test(pathname)) {
       this.viewName = 'x-profile'
-    } else if (/^\//.test(pathname)) {
+    } else if (/^\/about/.test(pathname)) {
+      this.viewName = 'x-about'
+    } else if (/^\/terms/.test(pathname)) {
+      this.viewName = 'x-terms'
+    }else if (/^\//.test(pathname)) {
       this.viewName = 'x-home'
     } else {
       this.viewName = 'x-not-found'
