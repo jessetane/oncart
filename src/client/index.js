@@ -13,9 +13,13 @@ import log from '../log'
 import '../nav'
 import '../auth-signin'
 import '../auth-verify'
-import '../home'
 import '../not-found'
 import '../profile'
+import '../about'
+import '../terms'
+import '../artwork-edit'
+import '../artwork-index'
+import '../artwork-single'
 
 customElements.define('x-app', class extends HTMLElement {
   constructor () {
@@ -105,14 +109,38 @@ customElements.define('x-app', class extends HTMLElement {
       this.navigate(pathname.slice(0, -1), true)
       return
     }
+
+    // var routes = [
+    //   [ /^\/artwork\/.+/, 'x-artwork-single' ],
+    //   [ /^\//, 'x-artwork-single' ],
+    // ]
+    //
+    // routes.find(route => {
+    //   var regex = route[0]
+    //   return regex.test(pathname)
+    // })
+
     if (/^\/signin/.test(pathname)) {
       this.viewName = 'x-auth-signin'
     } else if (/^\/authenticate/.test(pathname)) {
       this.viewName = 'x-auth-verify'
+    } else if (/^\/artwork\/create/.test(pathname)) {
+      this.viewName = 'x-artwork-edit'
+    } else if (/^\/artwork\/.+\/edit/.test(pathname)) {
+      this.viewName = 'x-artwork-edit'
+    } else if (/^\/artwork\/.+/.test(pathname)) {
+      this.viewName = 'x-artwork-single'
+    } else if (/^\/artwork/.test(pathname)) {
+      this.navigate('/', true)
+      return
     } else if (/^\/profile/.test(pathname)) {
       this.viewName = 'x-profile'
+    } else if (/^\/about/.test(pathname)) {
+      this.viewName = 'x-about'
+    } else if (/^\/terms/.test(pathname)) {
+      this.viewName = 'x-terms'
     } else if (/^\//.test(pathname)) {
-      this.viewName = 'x-home'
+      this.viewName = 'x-artwork-index'
     } else {
       this.viewName = 'x-not-found'
     }
