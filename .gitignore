@@ -6,3 +6,4 @@ google.json
 public/firebase.js
 public/build*
 debug.js
+.imdone/
