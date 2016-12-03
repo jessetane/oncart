@@ -71,7 +71,10 @@ exports.authenticate = function (code, cb) {
       return value || db.TIMESTAMP
     }, err => {
       if (err) return cb(err)
-      db.child(`users/${grant.uid}`).update({ number: grant.number }, err => {
+      db.child(`users/${grant.uid}`).update({
+        number: grant.number,
+        profile: grant.uid
+      }, err => {
         if (err) return cb(err)
         ref.remove(err => {
           if (err) return cb(err)

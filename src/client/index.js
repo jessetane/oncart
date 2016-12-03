@@ -13,8 +13,10 @@ import log from '../log'
 import '../nav'
 import '../auth-signin'
 import '../auth-verify'
+import '../account-setup'
 import '../not-found'
 import '../profile'
+import '../profile-public'
 import '../about'
 import '../terms'
 import '../artwork-edit'
@@ -47,10 +49,22 @@ customElements.define('x-app', class extends HTMLElement {
     })
   }
 
+  get loading () {
+    return this.database.loading
+  }
+
   onauth (auth) {
     if (auth) {
       this.auth = auth
-      this.user = this.database.load(`users/${auth.uid}`, { type: 'map' })
+      this.user = this.database.load(`users/${auth.uid}`, {
+        type: 'map',
+        link: {
+          profile: {
+            type: 'map',
+            prefix: 'profiles'
+          }
+        }
+      })
     } else {
       if (this.user) {
         this.database.unload(this.user)
@@ -110,6 +124,16 @@ customElements.define('x-app', class extends HTMLElement {
       return
     }
 
+    if(!this.database.loading&&this.auth){
+      var user = this.user.serialize()
+      if(!user.profile.firstname){
+        if(pathname !== '/accountsetup'){
+          this.navigate(`/accountsetup?redirect=${app.uri.pathname}`, true)
+          return
+        }
+      }
+    }
+
     // var routes = [
     //   [ /^\/artwork\/.+/, 'x-artwork-single' ],
     //   [ /^\//, 'x-artwork-single' ],
@@ -124,6 +148,8 @@ customElements.define('x-app', class extends HTMLElement {
       this.viewName = 'x-auth-signin'
     } else if (/^\/authenticate/.test(pathname)) {
       this.viewName = 'x-auth-verify'
+    } else if (/^\/accountsetup/.test(pathname)) {
+      this.viewName = 'x-account-setup'
     } else if (/^\/artwork\/create/.test(pathname)) {
       this.viewName = 'x-artwork-edit'
     } else if (/^\/artwork\/.+\/edit/.test(pathname)) {
@@ -133,8 +159,20 @@ customElements.define('x-app', class extends HTMLElement {
     } else if (/^\/artwork/.test(pathname)) {
       this.navigate('/', true)
       return
+    } else if (/^\/profile\/.+/.test(pathname)) {
+      var uid = this.uri.pathname.split('/')[2]
+      if (this.auth && uid === this.auth.uid) {
+        this.viewName = 'x-profile'
+      } else {
+        this.viewName = 'x-profile-public'
+      }
     } else if (/^\/profile/.test(pathname)) {
-      this.viewName = 'x-profile'
+      if (!this.auth) {
+        this.navigate(`/signin?redirect=${app.uri.pathname}`, true)
+      } else {
+        this.navigate('/profile/' + this.auth.uid, true)
+      }
+      return
     } else if (/^\/about/.test(pathname)) {
       this.viewName = 'x-about'
     } else if (/^\/terms/.test(pathname)) {

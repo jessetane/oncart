@@ -5,14 +5,16 @@ import template from './index.html'
 customElements.define('x-profile', class extends Page {
   constructor () {
     super()
-    this.bind('render','submit')
+    this.bind('render','submit','onchange')
   }
 
   connectedCallback () {
     super.connectedCallback()
     this.classList.add('loading')
     this.innerHTML = template
+    this.patch = {}
     app.on('change', this.render)
+    this.qs('form').on('change', this.onchange)
     this.qs('form').on('submit', this.submit)
     this.render()
     this.qs('#toggle-auth').on('click', () => {
@@ -25,6 +27,13 @@ customElements.define('x-profile', class extends Page {
     app.off('change', this.render)
   }
 
+  onchange (evt) {
+    var target = evt.target
+    var property = target.name
+    var value = target.value
+    this.patch[`profiles/${app.auth.uid}/${property}`] = this.userData[property] = value
+  }
+
   render () {
     if (!app.auth) {
       app.navigate('/signin', true)
@@ -32,12 +41,8 @@ customElements.define('x-profile', class extends Page {
     }
     if (app.database.loading) return
     var user = app.user.serialize()
-    if (this.userData) {
-      this.userData.firstname = this.qs('[name=firstname]').value
-      this.userData.lastname = this.qs('[name=lastname]').value
-      this.userData.bio = this.qs('[name=bio]').value
-    } else {
-      this.userData = user
+    if (!this.userData) {
+      this.userData = user.profile
     }
     hg(this, {
       _class: {
@@ -62,8 +67,7 @@ customElements.define('x-profile', class extends Page {
     } else {
       this.busy = true
     }
-    var db = app.firebase.database().ref()
-    db.child("users").child(app.auth.uid).update(this.userData, err => {
+    app.database.write(this.patch, err => {
       delete this.busy
       if (err) return app.error(err.message)
       app.log('Profile updated successfully')
