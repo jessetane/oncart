@@ -14,16 +14,16 @@ customElements.define('x-artwork-edit', class extends Page {
 <div id=collaborators></div>
 <form>
   <div>Title</div>
-  <input name="title" placeholder="Enter Title">
+  <input name='title' placeholder='Enter Title'>
   <div>Topics/tags/keywords</div>
-  <input name="tags" placeholder="Add tags">
+  <input name='tags' placeholder='Add tags'>
   <div id=tagnote>*should include treatment, drug names, target locales, etc</div>
   <div id=frames>
     <div>Storyboard</div>
     <div>Frame 1.</div>
-    <input name="frame1" placeholder="Add frame description">
+    <input name='frame1' placeholder='Enter frame description'>
   </div>
-  <button type="button">Add Frame</button>
+  <button id=addframe type='button'>Add Frame</button>
   <button id=delete type=button>Delete</button>
   <button id=submit></button>
 </form>
@@ -34,6 +34,7 @@ customElements.define('x-artwork-edit', class extends Page {
     app.on('change', this.render)
     this.qs('form').on('change', this.onchange)
     this.qs('form').on('submit', this.submit)
+    // this.qs('#addframe').on('click', this.onaddframe)
     this.render()
   }
 
@@ -48,12 +49,26 @@ customElements.define('x-artwork-edit', class extends Page {
     var target = evt.target
     var property = target.name
     var value = target.value
-    this.patch[`objects/${this.key}/${property}`] = this.data[property] = value
+    // if (target.state) {
+    //   var frameKey = target.state.key
+    //   this.data.frames[frameKey][property] = value
+    //   this.patch[`objects/${frameKey}/${property}`] = value
+    //   this.patch[`objects/${this.key}/frames/${frameKey}`] =
+    // } else {
+      this.patch[`objects/${this.key}/${property}`] = this.data[property] = value
+    // }
   }
+
+  // onaddframe(){
+  //   this.data.frames = this.data.frames || {}
+  //   this.data.frames[app.database.create()] = {}
+  //   this.render()
+  // }
 
   render (evt) {
     if (!app.auth) {
       app.navigate('/signin', true)
+      //TODO: add redirect
       return
     }
     if (this.key === 'create') {
@@ -62,7 +77,16 @@ customElements.define('x-artwork-edit', class extends Page {
     }
     if (!this.create && !this.artwork) {
       this.artwork = app.database.load(`objects/${this.key}`, {
-        type: 'map'
+        type: 'map',
+        // link: {
+        //   frames: {
+        //     type: 'list',
+        //     each: {
+        //       type: 'map',
+        //       prefix: 'objects'
+        //     }
+        //   }
+        // }
       })
     }
     if (app.database.loading) return
@@ -93,6 +117,10 @@ customElements.define('x-artwork-edit', class extends Page {
         }
       }
     })
+    // patchdom(index, {
+    //   states: this.data.frames,
+    //   createElement: //
+    // })
   }
 
   submit () {
