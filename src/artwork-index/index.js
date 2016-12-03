@@ -1,5 +1,7 @@
 import Page from '../page'
 import hg from 'hyperglue2'
+import patch from 'list-patch'
+import '../artwork-index-row'
 
 customElements.define('x-artwork-index', class extends Page {
   constructor () {
@@ -11,10 +13,8 @@ customElements.define('x-artwork-index', class extends Page {
     super.connectedCallback()
     this.classList.add('loading')
     this.innerHTML = `<h1 id=title>Artwork</h1>
-    <button onclick="window.location.href='/artwork/create'">+</button>
-<div id=index>
-  <div id=artwork></div>
-</div>`
+    <a class=button href=/artwork/create>+</a>
+<div id=index></div>`
     app.on('change', this.render)
     this.render()
   }
@@ -39,14 +39,15 @@ customElements.define('x-artwork-index', class extends Page {
     }
     if (app.database.loading) return
     var data = this.artwork.serialize()
-    console.log(data)
     hg(this, {
       _class: {
         loading: false
-      },
-      '#artwork': data.map(item => {
-        return item.title
-      })
+      }
+    })
+    patch(this.qs('#index'),{
+      key: 'key',
+      states: data,
+      createElement: () => document.createElement('x-artwork-index-row')
     })
   }
 })

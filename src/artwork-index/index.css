@@ -1,0 +1,4 @@
+x-artwork-index #index {
+  display: flex;
+  flex-direction: column;
+}
