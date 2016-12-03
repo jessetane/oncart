@@ -24,10 +24,7 @@ customElements.define('x-artwork-index', class extends Page {
   }
 
   render () {
-    if (!app.auth) {
-      app.navigate('/signin', true)
-      return
-    }
+
     if (!this.artwork) {
       this.artwork = app.database.load(`artwork`, {
         type: 'list',

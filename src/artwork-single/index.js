@@ -23,18 +23,33 @@ customElements.define('x-artwork-single', class extends Page {
   }
 
   render () {
-    if (!app.auth) {
-      app.navigate('/signin', true)
-      return
+
+    if(!this.artwork){
+      this.artwork = app.database.load(`objects/${this.key}`, {
+        type: 'map',
+        // link: {
+        //   frames: {
+        //     type: 'list',
+        //     each: {
+        //       type: 'map',
+        //       prefix: 'objects'
+        //     }
+        //   }
+        // }
+      })
     }
     if (app.database.loading) return
-    var user = app.user.serialize()
-
+    var artwork = this.artwork.serialize()
     hg(this, {
       _class: {
         loading: false
       },
-'#title': `${window.location.href}`
+      '#title': `Title: ${artwork.title}`
+      // '#frame': artwork.frames.map(frame => {
+      //   return {
+      //     '#caption': frame.caption
+      //   }
+      // })
     })
   }
 })
