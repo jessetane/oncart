@@ -10,10 +10,15 @@ customElements.define('x-artwork-single', class extends Page {
   connectedCallback () {
     super.connectedCallback()
     this.classList.add('loading')
-    this.innerHTML = `<button onclick="window.location.href='/artwork'">x</button>
+    this.innerHTML = `<a class=button href=/artwork>x</a>
 <h1 id=title></h1>
-<button onclick="window.location.href=window.location.href+'/edit'">Edit</button>
-<div id=artwork></div>`
+<a class=button href=${app.uri.pathname}/edit>Edit</a>
+<div id=frames>
+  <div id=frame>
+    <div id=caption></div>
+  </div>
+</div>`
+    this.key = app.uri.pathname.split('/')[2]
     app.on('change', this.render)
     this.render()
   }
@@ -23,18 +28,33 @@ customElements.define('x-artwork-single', class extends Page {
   }
 
   render () {
-    if (!app.auth) {
-      app.navigate('/signin', true)
-      return
+
+    if(!this.artwork){
+      this.artwork = app.database.load(`objects/${this.key}`, {
+        type: 'map',
+        // link: {
+        //   frames: {
+        //     type: 'list',
+        //     each: {
+        //       type: 'map',
+        //       prefix: 'objects'
+        //     }
+        //   }
+        // }
+      })
     }
     if (app.database.loading) return
-    var user = app.user.serialize()
-
+    var artwork = this.artwork.serialize()
     hg(this, {
       _class: {
         loading: false
       },
-'#title': `${window.location.href}`
+      '#title': `Title: ${artwork.title}`
+      // '#frame': artwork.frames.map(frame => {
+      //   return {
+      //     '#caption': frame.caption
+      //   }
+      // })
     })
   }
 })

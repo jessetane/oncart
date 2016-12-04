@@ -21,12 +21,6 @@ customElements.define('x-about', class extends Page {
   }
 
   render () {
-    if (!app.auth) {
-      app.navigate('/signin', true)
-      return
-    }
-    if (app.database.loading) return
-    var user = app.user.serialize()
 
     hg(this, {
       _class: {

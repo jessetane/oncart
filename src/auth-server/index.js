@@ -56,7 +56,12 @@ exports.authenticate = function (code, cb) {
   if (!code) {
     return cb(new Error('Invalid code'))
   }
-  var ref = db.child(`auth/${code}`)
+  try {
+    var ref = db.child(`auth/${code}`)
+  } catch (err) {
+    console.error(err)
+    return cb(new Error('Invalid code2'))
+  }
   ref.once('value', snap => {
     var grant = snap.val()
     if (!grant) {
@@ -66,7 +71,10 @@ exports.authenticate = function (code, cb) {
       return value || db.TIMESTAMP
     }, err => {
       if (err) return cb(err)
-      db.child(`users/${grant.uid}`).update({ number: grant.number }, err => {
+      db.child(`users/${grant.uid}`).update({
+        number: grant.number,
+        profile: grant.uid
+      }, err => {
         if (err) return cb(err)
         ref.remove(err => {
           if (err) return cb(err)

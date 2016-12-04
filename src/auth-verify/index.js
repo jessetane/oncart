@@ -30,6 +30,7 @@ customElements.define('x-auth-verify', class extends Page {
 
   next (evt) {
     switch (evt.keyCode) {
+      case 20:
       case 9:
       case 16:
       case 18:

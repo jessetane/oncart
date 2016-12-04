@@ -34,13 +34,15 @@ customElements.define('x-nav', class extends HTMLElement {
     })
     setTimeout(() => {
       app.on('change', this.render)
-      this.render()
     })
   }
 
   render () {
-    var user = app.user ? app.user.serialize() : {}
-    var userName = user.firstname ? (user.firstname + ' ' + user.lastname) : user.number
+    if (app.auth) {
+      if (app.database.loading) return
+      var user = app.user ? app.user.serialize() : {}
+      var userName = user.profile.firstname ? (user.profile.firstname + (user.profile.lastname ? (' ' + user.profile.lastname):'')) : user.number
+    }
     hg(this, {
       _class: {
         hidden: false
