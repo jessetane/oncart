@@ -118,7 +118,7 @@ customElements.define('x-artwork-edit', class extends Page {
     })
     patch(this.qs('#frames'), {
       key: 'key',
-      states: this.data.frames || [],
+      states: this.data.frames && this.data.frames.nested || [],
       createElement: () => document.createElement('x-artwork-edit-frames-single')
     })
   }
