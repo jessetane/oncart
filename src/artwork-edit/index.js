@@ -1,10 +1,12 @@
 import Page from '../page'
 import hg from 'hyperglue2'
+import patch from 'list-patch'
+import '../artwork-edit-frames-single'
 
 customElements.define('x-artwork-edit', class extends Page {
   constructor () {
     super()
-    this.bind('render', 'submit', 'onchange')
+    this.bind('render', 'submit', 'onchange', 'onaddframe')
   }
 
   connectedCallback () {
@@ -18,11 +20,8 @@ customElements.define('x-artwork-edit', class extends Page {
   <div>Topics/tags/keywords</div>
   <input name='tags' placeholder='Add tags'>
   <div id=tagnote>*should include treatment, drug names, target locales, etc</div>
-  <div id=frames>
-    <div>Storyboard</div>
-    <div>Frame 1.</div>
-    <input name='frame1' placeholder='Enter frame description'>
-  </div>
+  <div>Storyboard</div>
+  <div id=frames></div>
   <button id=addframe type='button'>Add Frame</button>
   <button id=delete type=button>Delete</button>
   <button id=submit></button>
@@ -34,7 +33,7 @@ customElements.define('x-artwork-edit', class extends Page {
     app.on('change', this.render)
     this.qs('form').on('change', this.onchange)
     this.qs('form').on('submit', this.submit)
-    // this.qs('#addframe').on('click', this.onaddframe)
+    this.qs('#addframe').on('click', this.onaddframe)
     this.render()
   }
 
@@ -49,21 +48,24 @@ customElements.define('x-artwork-edit', class extends Page {
     var target = evt.target
     var property = target.name
     var value = target.value
-    // if (target.state) {
-    //   var frameKey = target.state.key
-    //   this.data.frames[frameKey][property] = value
-    //   this.patch[`objects/${frameKey}/${property}`] = value
-    //   this.patch[`objects/${this.key}/frames/${frameKey}`] =
-    // } else {
+    var frameKey = evt.frameKey
+    if (frameKey) {
+      var frame = this.data.frames.find(frame => frame.key === frameKey)
+      frame[property] = value
+      this.patch[`objects/${frameKey}/${property}`] = value
+      this.patch[`objects/${this.key}/frames/${frameKey}`] = Date.now()
+    } else {
       this.patch[`objects/${this.key}/${property}`] = this.data[property] = value
-    // }
+    }
   }
 
-  // onaddframe(){
-  //   this.data.frames = this.data.frames || {}
-  //   this.data.frames[app.database.create()] = {}
-  //   this.render()
-  // }
+  onaddframe () {
+    this.data.frames = this.data.frames || []
+    this.data.frames.push({
+      key: app.database.create()
+    })
+    this.render()
+  }
 
   render (evt) {
     if (!app.auth) {
@@ -78,15 +80,15 @@ customElements.define('x-artwork-edit', class extends Page {
     if (!this.create && !this.artwork) {
       this.artwork = app.database.load(`objects/${this.key}`, {
         type: 'map',
-        // link: {
-        //   frames: {
-        //     type: 'list',
-        //     each: {
-        //       type: 'map',
-        //       prefix: 'objects'
-        //     }
-        //   }
-        // }
+        link: {
+          'frames/nested': {
+            type: 'list',
+            each: {
+              type: 'map',
+              prefix: 'objects'
+            }
+          }
+        }
       })
     }
     if (app.database.loading) return
@@ -106,9 +108,6 @@ customElements.define('x-artwork-edit', class extends Page {
       '[name = tags]': {
         _value: data.tags
       },
-      '[name = frame1]': {
-        _value: data.frame1
-      },
       '#title': title,
       '#submit': action,
       '#delete': {
@@ -117,10 +116,11 @@ customElements.define('x-artwork-edit', class extends Page {
         }
       }
     })
-    // patchdom(index, {
-    //   states: this.data.frames,
-    //   createElement: //
-    // })
+    patch(this.qs('#frames'), {
+      key: 'key',
+      states: this.data.frames || [],
+      createElement: () => document.createElement('x-artwork-edit-frames-single')
+    })
   }
 
   submit () {
