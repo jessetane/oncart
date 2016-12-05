@@ -1,13 +1,4 @@
-import ua from '../ua'
-
-Element.prototype.insertChildAtIndex = function(child, index) {
-  if (!index) index = 0
-  if (index >= this.children.length) {
-    this.appendChild(child)
-  } else {
-    this.insertBefore(child, this.children[index])
-  }
-}
+var isTouch = return (('ontouchstart' in window) || (navigator.MaxTouchPoints > 0) || (navigator.msMaxTouchPoints > 0))
 
 export default function (el, opts = {}) {
   var start, order, copy, state = 'up'
@@ -16,7 +7,7 @@ export default function (el, opts = {}) {
   var grip = el.querySelector('#grip')
   grip.addEventListener('mousedown', ondragstart)
   grip.addEventListener('touchstart', ondragstart)
-  if (ua.touch) {
+  if (isTouch) {
     grip.addEventListener('mousemove', ondrag)
     grip.addEventListener('touchmove', ondrag)
     grip.addEventListener('mouseup', ondragend)
@@ -40,7 +31,7 @@ export default function (el, opts = {}) {
     copy.style.width = rect.width + 'px'
     copy.style.transform = `translate3d(${rect.left}px,${rect.top}px,0)`
     el.style.opacity = '0.5'
-    if (!ua.touch) {
+    if (!isTouch) {
       document.addEventListener('mousemove', ondrag)
       document.addEventListener('touchmove', ondrag)
       document.addEventListener('mouseup', ondragend)
@@ -86,7 +77,7 @@ export default function (el, opts = {}) {
     }
     evt = new Event('reorder', { bubbles: true })
     evt.order = order
-    if (!ua.touche) {
+    if (!isTouch) {
       document.removeEventListener('mousemove', ondrag)
       document.removeEventListener('touchmove', ondrag)
       document.removeEventListener('mouseup', ondragend)
