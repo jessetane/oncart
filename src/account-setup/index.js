@@ -42,7 +42,7 @@ customElements.define('x-account-setup', class extends Page {
     if (app.database.loading) return
     var user = app.user.serialize()
     if (!this.userData) {
-      this.userData = user.profile
+      this.userData = user.profile || {}
     }
     hg(this, {
       _class: {

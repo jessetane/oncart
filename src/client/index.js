@@ -126,7 +126,7 @@ customElements.define('x-app', class extends HTMLElement {
 
     if(!this.database.loading&&this.auth){
       var user = this.user.serialize()
-      if(!user.profile.firstname){
+      if(!user.profile || !user.profile.firstname){
         if(pathname !== '/accountsetup'){
           this.navigate(`/accountsetup?redirect=${app.uri.pathname}`, true)
           return
