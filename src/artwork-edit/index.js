@@ -78,8 +78,7 @@ customElements.define('x-artwork-edit', class extends Page {
   }
 
   onreorder (evt) {
-    var firstChildKey = Object.keys(this.artwork.children)[0]
-    var frames = this.artwork.children[firstChildKey]
+    var frames = this.artwork.children.frames
     var patchReordered = frames.reorder(
       evt.target.state.key,
       evt.order
