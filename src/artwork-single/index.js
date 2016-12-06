@@ -32,15 +32,15 @@ customElements.define('x-artwork-single', class extends Page {
     if(!this.artwork){
       this.artwork = app.database.load(`objects/${this.key}`, {
         type: 'map',
-        // link: {
-        //   frames: {
-        //     type: 'list',
-        //     each: {
-        //       type: 'map',
-        //       prefix: 'objects'
-        //     }
-        //   }
-        // }
+        link: {
+          frames: {
+            type: 'list',
+            each: {
+              type: 'map',
+              prefix: 'objects'
+            }
+          }
+        }
       })
     }
     if (app.database.loading) return
@@ -49,12 +49,12 @@ customElements.define('x-artwork-single', class extends Page {
       _class: {
         loading: false
       },
-      '#title': `Title: ${artwork.title}`
-      // '#frame': artwork.frames.map(frame => {
-      //   return {
-      //     '#caption': frame.caption
-      //   }
-      // })
+      '#title': `Title: ${artwork.title}`,
+      '#frame': artwork.frames.map(frame => {
+        return {
+          '#caption': frame.caption
+        }
+      })
     })
   }
 })

@@ -6,7 +6,7 @@ import '../artwork-edit-frames-single'
 customElements.define('x-artwork-edit', class extends Page {
   constructor () {
     super()
-    this.bind('render', 'submit', 'onchange', 'onaddframe')
+    this.bind('render', 'submit', 'onchange', 'onaddFrame', 'onremoveFrame', 'onreorder')
   }
 
   connectedCallback () {
@@ -22,7 +22,7 @@ customElements.define('x-artwork-edit', class extends Page {
   <div id=tagnote>*should include treatment, drug names, target locales, etc</div>
   <div>Storyboard</div>
   <div id=frames></div>
-  <button id=addframe type='button'>Add Frame</button>
+  <button id=addFrame type='button'>Add Frame</button>
   <button id=delete type=button>Delete</button>
   <button id=submit></button>
 </form>
@@ -33,7 +33,9 @@ customElements.define('x-artwork-edit', class extends Page {
     app.on('change', this.render)
     this.qs('form').on('change', this.onchange)
     this.qs('form').on('submit', this.submit)
-    this.qs('#addframe').on('click', this.onaddframe)
+    this.qs('#addFrame').on('click', this.onaddFrame)
+    this.on('removeframe', this.onremoveFrame)
+    this.on('reorder', this.onreorder)
     this.render()
   }
 
@@ -59,12 +61,30 @@ customElements.define('x-artwork-edit', class extends Page {
     }
   }
 
-  onaddframe () {
+  onaddFrame () {
     this.data.frames = this.data.frames || []
     this.data.frames.push({
       key: app.database.create()
     })
     this.render()
+  }
+
+  onremoveFrame (evt) {
+    var deletedFrameKey = evt.target.state.key
+    this.data.frames = this.data.frames.filter(frame => frame.key !== deletedFrameKey)
+    this.patch[`objects/${deletedFrameKey}/${property}`] = null
+    this.patch[`objects/${this.key}/frames/${deletedFrameKey}`] = null
+    this.render()
+  }
+
+  onreorder (evt) {
+    var firstChildKey = Object.keys(this.artwork.children)[0]
+    var frames = this.artwork.children[firstChildKey]
+    var patchReordered = frames.reorder(
+      evt.target.state.key,
+      evt.order
+    )
+    Object.assign(this.patch, patchReordered)
   }
 
   render (evt) {
@@ -81,7 +101,7 @@ customElements.define('x-artwork-edit', class extends Page {
       this.artwork = app.database.load(`objects/${this.key}`, {
         type: 'map',
         link: {
-          'frames/nested': {
+          frames: {
             type: 'list',
             each: {
               type: 'map',
@@ -118,7 +138,7 @@ customElements.define('x-artwork-edit', class extends Page {
     })
     patch(this.qs('#frames'), {
       key: 'key',
-      states: this.data.frames && this.data.frames.nested || [],
+      states: this.data.frames || [],
       createElement: () => document.createElement('x-artwork-edit-frames-single')
     })
   }
@@ -133,10 +153,16 @@ customElements.define('x-artwork-edit', class extends Page {
     if (this.create) {
       this.patch[`artwork/${this.key}`] = Date.now()
     }
+    var backup = this.data
+    delete this.data
     app.database.write(this.patch, err => {
       delete this.busy
-      if (err) return app.error(err.message)
+      if (err) {
+        this.data = data
+        return app.error(err.message)
+      }
       //TODO: navigate to artwork/ or to artwork/${randomKey}?
+      this.patch = {}
       if (this.create) {
         app.navigate('/', true)
         app.log('ok')

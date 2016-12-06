@@ -1,4 +1,4 @@
-var isTouch = return (('ontouchstart' in window) || (navigator.MaxTouchPoints > 0) || (navigator.msMaxTouchPoints > 0))
+var isTouch = ('ontouchstart' in window) || (navigator.MaxTouchPoints > 0) || (navigator.msMaxTouchPoints > 0)
 
 export default function (el, opts = {}) {
   var start, order, copy, state = 'up'
@@ -16,6 +16,7 @@ export default function (el, opts = {}) {
   }
 
   function ondragstart (evt) {
+    index = index || el.parentNode
     if (state !== 'up') return
     state = 'down'
     evt.preventDefault()
