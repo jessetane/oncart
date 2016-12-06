@@ -78,12 +78,25 @@ customElements.define('x-artwork-edit', class extends Page {
   }
 
   onreorder (evt) {
-    var frames = this.artwork.children.frames
-    var patchReordered = frames.reorder(
-      evt.target.state.key,
-      evt.order
-    )
-    Object.assign(this.patch, patchReordered)
+    var frameKey = evt.target.state.key
+    var newIndex = evt.order
+    if (this.artwork) {
+      var frames = this.artwork.children.frames
+      Object.assign(
+        this.patch,
+        frames.reorder(frameKey, newIndex)
+      )
+    } else {
+      var now = Date.now()
+      var frames = Array.from(this.qs('#frames').children)
+      this.data.frames = frames.map(frame => {
+        var key = `objects/${this.key}/frames/${frame.state.key}`
+        if (this.patch[key] !== undefined) {
+          this.patch[key] = now++
+        }
+        return frame.state
+      })
+    }
   }
 
   render (evt) {
