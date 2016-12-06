@@ -11,9 +11,9 @@
   "dependencies": {
     "custom-elements": "jessetane/custom-elements#0.0.14",
     "dev": "jessetane/dev#3.1.1",
-    "elementary": "jessetane/elementary#2.0.2",
+    "elementary": "jessetane/elementary#3.0.0",
     "firebase-admin": "^4.0.3",
-    "hyperbase": "^2.0.1",
+    "hyperbase": "^2.0.5",
     "hyperglue2": "^3.0.0",
     "list-patch": "^3.0.0",
     "rpc-engine": "^2.1.1",
