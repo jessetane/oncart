@@ -72,7 +72,7 @@ customElements.define('x-artwork-edit', class extends Page {
   onremoveFrame (evt) {
     var deletedFrameKey = evt.target.state.key
     this.data.frames = this.data.frames.filter(frame => frame.key !== deletedFrameKey)
-    this.patch[`objects/${deletedFrameKey}/${property}`] = null
+    this.patch[`objects/${deletedFrameKey}`] = null
     this.patch[`objects/${this.key}/frames/${deletedFrameKey}`] = null
     this.render()
   }
