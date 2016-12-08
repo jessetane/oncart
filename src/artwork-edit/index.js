@@ -6,7 +6,7 @@ import '../artwork-edit-frames-single'
 customElements.define('x-artwork-edit', class extends Page {
   constructor () {
     super()
-    this.bind('render', 'submit', 'onchange', 'onaddFrame', 'onremoveFrame', 'onreorder')
+    this.bind('render', 'submit', 'onchange', 'onaddFrame', 'onremoveFrame', 'onreorder', 'ondelete')
   }
 
   connectedCallback () {
@@ -36,6 +36,7 @@ customElements.define('x-artwork-edit', class extends Page {
     this.qs('#addFrame').on('click', this.onaddFrame)
     this.on('removeframe', this.onremoveFrame)
     this.on('reorder', this.onreorder)
+    this.qs('#delete').on('click', this.ondelete)
     this.render()
   }
 
@@ -97,6 +98,18 @@ customElements.define('x-artwork-edit', class extends Page {
         return frame.state
       })
     }
+  }
+
+  ondelete () {
+    this.deletePatch = this.artwork.delete()
+    this.deletePatch[`artwork/${this.key}`] = null;
+    app.database.write(this.deletePatch, err => {
+      if (err) {
+        return app.error(err.message)
+      }
+      app.navigate('/', true)
+      app.log('Artwork deleted')
+    })
   }
 
   render (evt) {
