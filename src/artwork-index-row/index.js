@@ -5,20 +5,21 @@ customElements.define('x-artwork-index-row', class extends HTMLElement {
     super()
     this.bind('render')
   }
-  connectedCallback(){
+
+  connectedCallback () {
     this.innerHTML = `<a id='link' href = artwork/${this.state.key}></a>`
     app.on('change', this.render)
     this.render()
   }
 
-  disconnectedCallback(){
+  disconnectedCallback () {
     app.off('change', this.render)
   }
 
-  render(){
+  render () {
     if (app.database.loading) return
     hg(this, {
-      '#link': this.state.title
+      '#link': this.state.title || this.state.key
     })
   }
 })
