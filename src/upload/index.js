@@ -3,7 +3,7 @@ export default function upload (files, cb) {
   var done = false
   var n = files.length
   files.forEach(file => {
-    var key = app.database.push()
+    var key = app.database.create()
     var ref = app.firebase.storage().ref(key)
     var upload = {
       meta: {

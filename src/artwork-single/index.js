@@ -16,6 +16,7 @@ customElements.define('x-artwork-single', class extends Page {
 <div id=frames>
   <div id=frame>
     <div id=caption></div>
+    <img id=image>
   </div>
 </div>`
     this.key = app.uri.pathname.split('/')[2]
@@ -52,8 +53,13 @@ customElements.define('x-artwork-single', class extends Page {
       '#title': `Title: ${artwork.title}`,
       '#frame': artwork.frames.map(frame => {
         return {
-          '#caption': frame.caption
-        }
+          '#caption': frame.caption,
+          '#image': {
+              _attr: {
+                src: frame.image ? frame.image.url : null
+              }
+            }
+          }
       })
     })
   }
