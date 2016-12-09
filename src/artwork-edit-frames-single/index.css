@@ -4,6 +4,10 @@ x-artwork-edit-frames-single {
   margin-top: 0.5rem;
   margin-bottom: 0.5rem;
 }
-x-artwork-edit-frames-single #grip{
+x-artwork-edit-frames-single #grip {
   cursor: grab;
+}
+x-artwork-edit-frames-single #output {
+  display: block;
+  width: 100%;
 }

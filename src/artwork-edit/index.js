@@ -2,6 +2,7 @@ import Page from '../page'
 import hg from 'hyperglue2'
 import patch from 'list-patch'
 import '../artwork-edit-frames-single'
+import upload from '../upload'
 
 customElements.define('x-artwork-edit', class extends Page {
   constructor () {
@@ -56,7 +57,7 @@ customElements.define('x-artwork-edit', class extends Page {
       var frame = this.data.frames.find(frame => frame.key === frameKey)
       frame[property] = value
       this.patch[`objects/${frameKey}/${property}`] = value
-      this.patch[`objects/${this.key}/frames/${frameKey}`] = Date.now()
+
     } else {
       this.patch[`objects/${this.key}/${property}`] = this.data[property] = value
     }
@@ -64,9 +65,11 @@ customElements.define('x-artwork-edit', class extends Page {
 
   onaddFrame () {
     this.data.frames = this.data.frames || []
-    this.data.frames.push({
+    var frame = {
       key: app.database.create()
-    })
+    }
+    this.data.frames.push(frame)
+    this.patch[`objects/${this.key}/frames/${frame.key}`] = Date.now()
     this.render()
   }
 
@@ -101,12 +104,21 @@ customElements.define('x-artwork-edit', class extends Page {
   }
 
   ondelete () {
+    var data = this.data
     this.deletePatch = this.artwork.delete()
     this.deletePatch[`artwork/${this.key}`] = null;
     app.database.write(this.deletePatch, err => {
       if (err) {
         return app.error(err.message)
       }
+      data.frames.forEach(frame => {
+        app.firebase.storage()
+          .ref(frame.image.key)
+          .delete()
+          .catch(err => {
+            console.log('image was not deleted')
+          })
+      })
       app.navigate('/', true)
       app.log('Artwork deleted')
     })
@@ -168,7 +180,7 @@ customElements.define('x-artwork-edit', class extends Page {
     })
   }
 
-  submit () {
+  submit (evt) {
     if (this.busy) {
       app.log('Please wait...')
       return
@@ -178,6 +190,35 @@ customElements.define('x-artwork-edit', class extends Page {
     if (this.create) {
       this.patch[`artwork/${this.key}`] = Date.now()
     }
+    var files = []
+    var frameKeys = []
+    this.qsa('x-artwork-edit-frames-single').forEach(frame => {
+      if (!frame.state.image || frame.state.image.key) return
+      var input = frame.qs('[name="pic"]')
+      files.push(input.files[0])
+      frameKeys.push(frame.state.key)
+    })
+    if (files.length === 0) {
+      this.dosave()
+      return
+    }
+    app.log('Upload started...')
+    var uploads = upload(files, (err) => {
+      if (err) {
+        delete this.busy
+        app.error(err.message)
+        return
+      }
+      uploads.forEach((upload, i) => {
+        var frameKey = frameKeys[i]
+        // this.patch[`objects/${this.key}/frames/${frameKey}`] = Date.now()
+        this.patch[`objects/${frameKey}/image`] = upload.meta
+      })
+      this.dosave()
+    })
+  }
+
+  dosave () {
     var backup = this.data
     delete this.data
     app.database.write(this.patch, err => {
@@ -190,9 +231,9 @@ customElements.define('x-artwork-edit', class extends Page {
       this.patch = {}
       if (this.create) {
         app.navigate('/', true)
-        app.log('ok')
+        app.log('Artwork created')
       } else {
-        app.log('it worked')
+        app.log('Artwork updated')
       }
     })
   }
