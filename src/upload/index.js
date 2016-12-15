@@ -32,7 +32,7 @@ export default function upload (files, cb) {
         upload.meta.url = url
         if (done || --n > 0) return
         done = true
-        cb()
+        setTimeout(cb) // break out of promise
       }).catch(err => {
         if (done) return
         done = true

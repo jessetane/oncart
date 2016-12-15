@@ -14,7 +14,9 @@ customElements.define('x-artwork-edit', class extends Page {
     super.connectedCallback()
     this.classList.add('loading')
     this.innerHTML = `<h1 id=title></h1>
-<div id=collaborators></div>
+<div id=contributors>
+  <a id=person></a>
+</div>
 <form>
   <div>Title</div>
   <input name='title' placeholder='Enter Title'>
@@ -28,8 +30,8 @@ customElements.define('x-artwork-edit', class extends Page {
   <button id=submit></button>
 </form>
 <a id=close class=button href=/>✖</a>`
-    //TODO: functionality of "add frame" button
     this.patch = {}
+    this.filesToRemove = []
     this.key = app.uri.pathname.split('/')[2]
     app.on('change', this.render)
     this.qs('form').on('change', this.onchange)
@@ -75,7 +77,16 @@ customElements.define('x-artwork-edit', class extends Page {
 
   onremoveFrame (evt) {
     var deletedFrameKey = evt.target.state.key
-    this.data.frames = this.data.frames.filter(frame => frame.key !== deletedFrameKey)
+    this.data.frames = this.data.frames.filter(frame => {
+      if (frame.key === deletedFrameKey) {
+        if (frame.image && !frame.image.reference) {
+          this.filesToRemove.push(frame.image.key)
+        }
+        return false
+      } else {
+        return true
+      }
+    })
     this.patch[`objects/${deletedFrameKey}`] = null
     this.patch[`objects/${this.key}/frames/${deletedFrameKey}`] = null
     this.render()
@@ -103,27 +114,6 @@ customElements.define('x-artwork-edit', class extends Page {
     }
   }
 
-  ondelete () {
-    var data = this.data
-    this.deletePatch = this.artwork.delete()
-    this.deletePatch[`artwork/${this.key}`] = null;
-    app.database.write(this.deletePatch, err => {
-      if (err) {
-        return app.error(err.message)
-      }
-      data.frames.forEach(frame => {
-        app.firebase.storage()
-          .ref(frame.image.key)
-          .delete()
-          .catch(err => {
-            console.log('image was not deleted')
-          })
-      })
-      app.navigate('/', true)
-      app.log('Artwork deleted')
-    })
-  }
-
   render (evt) {
     if (!app.auth) {
       app.navigate('/signin', true)
@@ -144,6 +134,13 @@ customElements.define('x-artwork-edit', class extends Page {
               type: 'map',
               prefix: 'objects'
             }
+          },
+          contributors: {
+            type: 'list',
+            each: {
+              type: 'map',
+              prefix: 'profiles'
+            }
           }
         }
       })
@@ -155,10 +152,19 @@ customElements.define('x-artwork-edit', class extends Page {
     }
     var title = this.create ? `Create ArtWork` : `Edit ArtWork`
     var action = this.create ? 'Create' : 'Save'
+    var contributors = data.contributors || []
     hg(this, {
       _class: {
         loading: false
       },
+      '#contributors #person': contributors.map(person => {
+        return {
+          _text: person.lastname ? `${person.firstname} ${person.lastname}` : person.firstname,
+          _attr: {
+            href: `/profile/${person.key}`
+          }
+        }
+      }),
       '[name = title]': {
         _value: data.title
       },
@@ -189,33 +195,59 @@ customElements.define('x-artwork-edit', class extends Page {
     }
     if (this.create) {
       this.patch[`artwork/${this.key}`] = Date.now()
+      this.patch[`objects/${this.key}/owner`] = app.auth.uid
+      this.patch[`objects/${this.key}/contributors/${app.auth.uid}`] = Date.now()
+      this.patch[`profiles/${app.auth.uid}/artworks/${this.key}`] = Date.now()
     }
-    var files = []
+    var n = 0
+    var sawError = false
+    var filesToRemove = this.filesToRemove
+    var filesToUpload = []
     var frameKeys = []
-    this.qsa('x-artwork-edit-frames-single').forEach(frame => {
-      if (!frame.state.image || frame.state.image.key) return
-      var input = frame.qs('[name="pic"]')
-      files.push(input.files[0])
-      frameKeys.push(frame.state.key)
-    })
-    if (files.length === 0) {
-      this.dosave()
-      return
-    }
-    app.log('Upload started...')
-    var uploads = upload(files, (err) => {
+    var done = err => {
+      if (sawError) return
       if (err) {
         delete this.busy
+        sawError = true
         app.error(err.message)
         return
       }
-      uploads.forEach((upload, i) => {
-        var frameKey = frameKeys[i]
-        // this.patch[`objects/${this.key}/frames/${frameKey}`] = Date.now()
-        this.patch[`objects/${frameKey}/image`] = upload.meta
-      })
+      if (--n > 0) return
       this.dosave()
+    }
+    this.qsa('x-artwork-edit-frames-single').forEach(frame => {
+      if (!frame.state.image || frame.state.image.key) return
+      var input = frame.qs('[name="pic"]')
+      filesToUpload.push(input.files[0])
+      frameKeys.push(frame.state.key)
     })
+    if (filesToUpload.length === 0 && filesToRemove.length === 0) {
+      this.dosave()
+      return
+    } else {
+      n = (filesToUpload.length ? 1 : 0) + filesToRemove.length
+      app.log('Update in progress...')
+    }
+    this.filesToRemove.forEach(key => {
+      app.firebase.storage()
+        .ref(key)
+        .delete()
+        .then(() => done())
+        .catch(done)
+    })
+    if (filesToUpload.length) {
+      var uploads = upload(filesToUpload, (err) => {
+        if (err) {
+          done(err)
+          return
+        }
+        uploads.forEach((upload, i) => {
+          var frameKey = frameKeys[i]
+          this.patch[`objects/${frameKey}/image`] = upload.meta
+        })
+        done()
+      })
+    }
   }
 
   dosave () {
@@ -231,10 +263,61 @@ customElements.define('x-artwork-edit', class extends Page {
       this.patch = {}
       if (this.create) {
         app.navigate('/', true)
-        app.log('Artwork created')
+        app.log('Created succesfully')
       } else {
-        app.log('Artwork updated')
+        app.log('Updated succesfully')
+        this.render()
       }
+    })
+  }
+
+  ondelete () {
+    if (this.busy) {
+      app.log('Please wait...')
+      return
+    } else {
+      this.busy = true
+    }
+    var data = this.data
+    var n = 1
+    var done = err => {
+      if (err) {
+        console.error(err)
+      }
+      if (--n > 0) return
+      delete this.busy
+      app.navigate('/', true)
+      app.log('Artwork deleted')
+    }
+    this.artwork.link = {
+      frames: {
+        type: 'list',
+        each: {
+          type: 'map',
+          prefix: 'objects'
+        }
+      }
+    }
+    this.deletePatch = this.artwork.delete()
+    this.deletePatch[`artwork/${this.key}`] = null
+    this.deletePatch[`users/${app.auth.uid}/artworks/${this.key}`] = null
+    app.database.write(this.deletePatch, err => {
+      if (err) {
+        return app.error(err.message)
+      }
+      var frames = data.frames || []
+      frames.forEach(frame => {
+        n++
+        if (frame.image.reference) {
+          return done()
+        }
+        app.firebase.storage()
+          .ref(frame.image.key)
+          .delete()
+          .then(() => done())
+          .catch(done)
+      })
+      done()
     })
   }
 })

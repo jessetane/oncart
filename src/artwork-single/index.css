@@ -2,3 +2,18 @@ x-artwork-single #image {
   display: block;
   width: 100%;
 }
+x-artwork-single #back {
+  position: absolute;
+  left: 0;
+  margin: 1rem;
+}
+x-artwork-single #caption {
+  border-style: solid;
+  border-width: thin;
+  margin: 1rem;
+  padding: 1rem;
+}
+x-artwork-single #contributors {
+  display: flex;
+  flex-direction: column;
+}

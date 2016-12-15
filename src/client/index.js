@@ -56,13 +56,24 @@ customElements.define('x-app', class extends HTMLElement {
   onauth (auth) {
     if (auth) {
       this.auth = auth
+      var artworkOpts = {
+        type: 'list',
+        each: {
+          type: 'map',
+          prefix: 'objects'
+        }
+      }
       this.user = this.database.load(`users/${auth.uid}`, {
         type: 'map',
         link: {
           profile: {
             type: 'map',
-            prefix: 'profiles'
-          }
+            prefix: 'profiles',
+            link: {
+              artworks: artworkOpts
+            }
+          },
+          artworks: artworkOpts
         }
       })
     } else {

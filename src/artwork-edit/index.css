@@ -1,0 +1,9 @@
+x-artwork-edit #close {
+  position: absolute;
+  left: 0;
+  margin: 1rem;
+}
+x-artwork-edit #contributors {
+  display: flex;
+  flex-direction: column;
+}

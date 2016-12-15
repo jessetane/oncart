@@ -42,12 +42,34 @@ customElements.define('x-profile', class extends Page {
     if (app.database.loading) return
     var user = app.user.serialize()
     if (!this.userData) {
-      this.userData = user.profile || {}
+      this.userData = user.profile || []
     }
+    var artworksForks = user.artworks || []
+    var artworkPublished = user.profile.artworks || []
     hg(this, {
       _class: {
         loading: false
       },
+      '#artworks-list-fork #artwork-fork': artworksForks.map(artwork => {
+        var status = '(Fork)'
+        var hrefLink = `/artwork/${artwork.key}/edit`
+        return {
+          _text: `${artwork.title} ${status}`|| `${artwork.key} ${status}`,
+          _attr: {
+            href: hrefLink
+          }
+        }
+      }),
+      '#artworks-list #artwork': artworkPublished.map(artwork => {
+        var status = '(Published)'
+        var hrefLink = `/artwork/${artwork.key}`
+        return {
+          _text: `${artwork.title} ${status}`|| `${artwork.key} ${status}`,
+          _attr: {
+            href: hrefLink
+          }
+        }
+      }),
       '[name = firstname]': {
         _value: this.userData.firstname
       },
