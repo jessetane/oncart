@@ -11,7 +11,6 @@
   },
   "dependencies": {
     "custom-elements": "jessetane/custom-elements#0.0.14",
-    "dev": "github:jessetane/dev#3.2.1",
     "elementary": "jessetane/elementary#3.0.0",
     "firebase-admin": "^4.0.3",
     "hyperbase": "^2.2.0",
@@ -21,10 +20,10 @@
     "twilio": "^2.11.1",
     "uri-router": "^3.0.3",
     "uws": "^0.11.0",
-    "websocket-rpc": "github:jessetane/websocket-rpc"
+    "websocket-rpc": "jessetane/websocket-rpc#3.2.0"
   },
   "devDependencies": {
-    "dev": "github:jessetane/dev#3.2.1",
+    "dev": "jessetane/dev#3.2.1",
     "standard": "^8.6.0"
   },
   "standard": {
