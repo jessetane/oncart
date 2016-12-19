@@ -2,6 +2,16 @@ var crypto = require('crypto')
 var db = require('../database')
 var sms = require('../sms')
 
+if (process.env.NODE_ENV !== 'production') {
+  sms.lookup = function (number, cb) {
+    cb(null, number)
+  }
+  sms.send = function (number, msg, cb) {
+    console.log(msg)
+    cb()
+  }
+}
+
 exports.signin = function (number, cb) {
   if (!number) {
     cb(new Error('Missing phone number'))
