@@ -101,11 +101,13 @@ customElements.define('x-artwork-single', class extends Page {
   }
 
   createFork (originalKey, isSync) {
+    this.patch[`objects/${originalKey}/forks/${this.key}`] = Date.now()
     this.patch[`objects/${this.key}/parent`] = originalKey
     this.patch[`objects/${this.key}/title`] = this.data.title
+    this.patch[`objects/${this.key}/created`] = Date.now()
     this.patch[`objects/${this.key}/tags`] = this.data.tags
     this.patch[`users/${app.auth.uid}/artworks/${this.key}`] = Date.now()
-    this.patch[`objects/${this.key}/owner`] = this.data.owner
+    this.patch[`objects/${this.key}/owner`] = app.auth.uid
     if (this.data.frames) {
       var now = Date.now()
       this.data.frames.forEach(frame => {
