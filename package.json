@@ -6,7 +6,8 @@
     "dev": ". ./env.sh && build-js -w & build-css -w & npm run start & wait",
     "build": ". ./env.sh && build-js && build-css",
     "start": ". ./env.sh && node src/server",
-    "debug": ". ./env.sh && node --inspect --debug-brk src/server"
+    "debug": ". ./env.sh && node --inspect --debug-brk src/server",
+    "lint": "standard"
   },
   "dependencies": {
     "custom-elements": "jessetane/custom-elements#0.0.14",
@@ -21,6 +22,18 @@
     "uri-router": "^3.0.3",
     "uws": "^0.11.0",
     "websocket-rpc": "github:jessetane/websocket-rpc"
+  },
+  "devDependencies": {
+    "dev": "github:jessetane/dev#3.2.1",
+    "standard": "^8.6.0"
+  },
+  "standard": {
+    "globals": [
+      "app",
+      "customElements",
+      "HTMLElement",
+      "firebase"
+    ]
   },
   "repository": "https://github.com/jessetane/oncart.git",
   "author": "jesse.tane@gmail.com",
