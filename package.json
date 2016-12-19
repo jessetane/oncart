@@ -22,6 +22,7 @@
     "uws": "^0.11.0",
     "websocket-rpc": "github:jessetane/websocket-rpc"
   },
+  "repository": "https://github.com/jessetane/oncart.git",
   "author": "jesse.tane@gmail.com",
   "license": "UNLICENSED"
 }
