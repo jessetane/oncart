@@ -7,7 +7,7 @@ import upload from '../upload'
 customElements.define('x-artwork-edit', class extends Page {
   constructor () {
     super()
-    this.bind('render', 'submit', 'onchange', 'onaddFrame', 'onremoveFrame', 'onreorder', 'ondelete')
+    this.bind('render', 'submit', 'onchange', 'onaddFrame', 'onremoveFrame', 'onreorder', 'ondelete', 'onsubmitToOwner')
   }
 
   connectedCallback () {
@@ -29,7 +29,13 @@ customElements.define('x-artwork-edit', class extends Page {
   <button id=delete type=button>Delete</button>
   <button id=submit></button>
 </form>
-<a id=close class=button href=/>✖</a>`
+<button id=submit-to-owner>SUBMIT TO OWNER</button>
+<a id=close class=button href=/>✖</a>
+<p>Submissions (merge one to publish)</p>
+<div id=submitted-forks>
+  <a id=submitted-fork></a>
+</div>`
+
     this.patch = {}
     this.filesToRemove = []
     this.key = app.uri.pathname.split('/')[2]
@@ -40,6 +46,7 @@ customElements.define('x-artwork-edit', class extends Page {
     this.on('removeframe', this.onremoveFrame)
     this.on('reorder', this.onreorder)
     this.qs('#delete').on('click', this.ondelete)
+    this.qs('#submit-to-owner').on('click', this.onsubmitToOwner)
     this.render()
   }
 
@@ -135,6 +142,19 @@ customElements.define('x-artwork-edit', class extends Page {
               prefix: 'objects'
             }
           },
+          forks: {
+            type: 'list',
+            each: {
+              type: 'map',
+              prefix: 'objects',
+              link: {
+                owner: {
+                  type: 'map',
+                  prefix: 'profiles'
+                }
+              }
+            }
+          },
           contributors: {
             type: 'list',
             each: {
@@ -153,6 +173,8 @@ customElements.define('x-artwork-edit', class extends Page {
     var title = this.create ? `Create ArtWork` : `Edit ArtWork`
     var action = this.create ? 'Create' : 'Save'
     var contributors = data.contributors || []
+    var submittedForks = data.forks || []
+    var isFork = data.parent ? true : false
     hg(this, {
       _class: {
         loading: false
@@ -177,12 +199,46 @@ customElements.define('x-artwork-edit', class extends Page {
         _class: {
           hidden: this.create
         }
-      }
+      },
+      '#submit-to-owner': {
+        _class: {
+          hidden: !isFork
+        }
+      },
+      '#submitted-forks #submitted-fork': submittedForks.map(fork => {
+        var title = fork.title ? fork.title : fork.key
+        var owner = (fork.owner.lastname ? `${fork.owner.firstname} ${fork.owner.lastname}` : fork.owner.firstname)
+                    || ""
+        return {
+          _text: `${title} by ${owner}`,
+          _attr: {
+            href: `/artwork/${fork.key}`
+          }
+        }
+      }),
     })
     patch(this.qs('#frames'), {
       key: 'key',
       states: this.data.frames || [],
       createElement: () => document.createElement('x-artwork-edit-frames-single')
+    })
+  }
+
+  onsubmitToOwner () {
+    if (this.busy) {
+      app.log('Please wait...')
+      return
+    } else {
+      this.busy = true
+    }
+    app.database.write({
+          [`objects/${this.key}/submitted`]: true,
+    }, err => {
+      delete this.busy
+      if (err) {
+        return app.error(err.message)
+      }
+      app.log('Submitted to the owner')
     })
   }
 
@@ -195,6 +251,7 @@ customElements.define('x-artwork-edit', class extends Page {
     }
     if (this.create) {
       this.patch[`artwork/${this.key}`] = Date.now()
+      this.patch[`objects/${this.key}/created`] = Date.now()
       this.patch[`objects/${this.key}/owner`] = app.auth.uid
       this.patch[`objects/${this.key}/contributors/${app.auth.uid}`] = Date.now()
       this.patch[`profiles/${app.auth.uid}/artworks/${this.key}`] = Date.now()

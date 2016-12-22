@@ -31,4 +31,5 @@
   margin-bottom: auto;
   max-width: 768px;
   padding: 1rem;
+  flex-shrink: 0;
 }
