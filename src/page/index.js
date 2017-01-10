@@ -1,4 +1,4 @@
-//TODO: Make the sliding back transition
+// TODO: Make the sliding back transition
 export default class Page extends HTMLElement {
   connectedCallback () {
     this.classList.add('page')

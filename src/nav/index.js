@@ -42,7 +42,7 @@ customElements.define('x-nav', class extends HTMLElement {
       if (app.database.loading) return
       var user = app.user ? app.user.serialize() : {}
       var profile = user.profile || {}
-      var userName = profile.firstname ? (profile.firstname + (profile.lastname ? (' ' + profile.lastname):'')) : user.number
+      var userName = profile.firstname ? (profile.firstname + (profile.lastname ? (' ' + profile.lastname) : '')) : user.number
     }
     hg(this, {
       _class: {

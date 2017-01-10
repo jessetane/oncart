@@ -10,7 +10,7 @@ export default function upload (files, cb) {
         key,
         name: file.name,
         type: file.type,
-        size: file.size,
+        size: file.size
       },
       task: ref.put(file, {
         contentType: file.type,

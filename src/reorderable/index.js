@@ -1,7 +1,7 @@
 var isTouch = ('ontouchstart' in window) || (navigator.MaxTouchPoints > 0) || (navigator.msMaxTouchPoints > 0)
 
 export default function (el, opts = {}) {
-  var start, order, copy, state = 'up'
+  var start, order, copy, state = 'up' // eslint-disable-line
   var index = opts.index || el.parentNode
   var escaped = false
   var grip = el.querySelector('#grip')
@@ -76,7 +76,7 @@ export default function (el, opts = {}) {
       index.insertChildAtIndex(el, newOrder)
       return
     }
-    evt = new Event('reorder', { bubbles: true })
+    evt = new window.Event('reorder', { bubbles: true })
     evt.order = order
     if (!isTouch) {
       document.removeEventListener('mousemove', ondrag)

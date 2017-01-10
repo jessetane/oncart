@@ -66,7 +66,6 @@ customElements.define('x-artwork-edit', class extends Page {
       var frame = this.data.frames.find(frame => frame.key === frameKey)
       frame[property] = value
       this.patch[`objects/${frameKey}/${property}`] = value
-
     } else {
       this.patch[`objects/${this.key}/${property}`] = this.data[property] = value
     }
@@ -102,15 +101,16 @@ customElements.define('x-artwork-edit', class extends Page {
   onreorder (evt) {
     var frameKey = evt.target.state.key
     var newIndex = evt.order
+    var frames = null
     if (this.artwork) {
-      var frames = this.artwork.children.frames
+      frames = this.artwork.children.frames
       Object.assign(
         this.patch,
         frames.reorder(frameKey, newIndex)
       )
     } else {
       var now = Date.now()
-      var frames = Array.from(this.qs('#frames').children)
+      frames = Array.from(this.qs('#frames').children)
       this.data.frames = frames.map(frame => {
         var key = `objects/${this.key}/frames/${frame.state.key}`
         if (this.patch[key] !== undefined) {
@@ -124,7 +124,7 @@ customElements.define('x-artwork-edit', class extends Page {
   render (evt) {
     if (!app.auth) {
       app.navigate('/signin', true)
-      //TODO: add redirect
+      // TODO: add redirect
       return
     }
     if (this.key === 'create') {
@@ -174,7 +174,7 @@ customElements.define('x-artwork-edit', class extends Page {
     var action = this.create ? 'Create' : 'Save'
     var contributors = data.contributors || []
     var submittedForks = data.forks || []
-    var isFork = data.parent ? true : false
+    var isFork = !!data.parent
     hg(this, {
       _class: {
         loading: false
@@ -207,15 +207,14 @@ customElements.define('x-artwork-edit', class extends Page {
       },
       '#submitted-forks #submitted-fork': submittedForks.map(fork => {
         var title = fork.title ? fork.title : fork.key
-        var owner = (fork.owner.lastname ? `${fork.owner.firstname} ${fork.owner.lastname}` : fork.owner.firstname)
-                    || ""
+        var owner = (fork.owner.lastname ? `${fork.owner.firstname} ${fork.owner.lastname}` : fork.owner.firstname) || ''
         return {
           _text: `${title} by ${owner}`,
           _attr: {
             href: `/artwork/${fork.key}`
           }
         }
-      }),
+      })
     })
     patch(this.qs('#frames'), {
       key: 'key',
@@ -232,7 +231,7 @@ customElements.define('x-artwork-edit', class extends Page {
       this.busy = true
     }
     app.database.write({
-          [`objects/${this.key}/submitted`]: true,
+      [`objects/${this.key}/submitted`]: true
     }, err => {
       delete this.busy
       if (err) {
@@ -313,10 +312,10 @@ customElements.define('x-artwork-edit', class extends Page {
     app.database.write(this.patch, err => {
       delete this.busy
       if (err) {
-        this.data = data
+        this.data = backup
         return app.error(err.message)
       }
-      //TODO: navigate to artwork/ or to artwork/${randomKey}?
+      // TODO: navigate to artwork/ or to artwork/${randomKey}?
       this.patch = {}
       if (this.create) {
         app.navigate('/', true)

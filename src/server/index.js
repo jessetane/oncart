@@ -3,16 +3,17 @@ var http = require('http')
 var ws = require('uws')
 var RPCEngine = require('rpc-engine')
 var auth = require('../auth-server')
+var path = require('path')
 
 var port = process.env.PORT || 8080
 var connections = {}
 
-var fileServer = ecstatic(__dirname + '/../../public', {
+var fileServer = ecstatic(path.resolve(__dirname, '../../public'), {
   cache: 'no-cache'
 })
 
 var httpServer = http.createServer((req, res) => {
-  fileServer(req, res, function () {
+  fileServer(req, res, () => {
     req.url = '/'
     res.statusCode = 200
     fileServer(req, res)
@@ -20,18 +21,21 @@ var httpServer = http.createServer((req, res) => {
 })
 
 httpServer.listen(port, '::', err => {
-  console.log(`server listening on ${port}`)
+  if (err) throw err
+  console.log(`server listening on ${httpServer.address().port}`)
 })
 
-var wsServer = new ws.Server({
+new ws.Server({
   server: httpServer
 }).on('connection', socket => {
-  new Connection(socket)
+  var connection = new Connection(socket)
+  connections[connection.id] = connection
 })
 
 class Connection extends RPCEngine {
   constructor (socket) {
     super()
+    this.id = socket.remoteAddress + socket.remotePort
     this.serialize = JSON.stringify
     this.deserialize = JSON.parse
     this.send = socket.send.bind(socket)
@@ -52,9 +56,6 @@ class Connection extends RPCEngine {
   }
 
   close () {
-    if (this.name) {
-      delete connections[this.name]
-      console.log(`${this.name} left`)
-    }
+    delete connections[this.id]
   }
 }

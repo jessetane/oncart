@@ -5,7 +5,7 @@ import template from './index.html'
 customElements.define('x-profile', class extends Page {
   constructor () {
     super()
-    this.bind('render','submit','onchange')
+    this.bind('render', 'submit', 'onchange')
   }
 
   connectedCallback () {
@@ -20,7 +20,6 @@ customElements.define('x-profile', class extends Page {
     this.qs('#toggle-auth').on('click', () => {
       app.firebase.auth().signOut()
     })
-
   }
 
   disconnectedCallback () {
@@ -54,7 +53,7 @@ customElements.define('x-profile', class extends Page {
         var status = '(Fork)'
         var hrefLink = `/artwork/${artwork.key}/edit`
         return {
-          _text: `${artwork.title} ${status}`|| `${artwork.key} ${status}`,
+          _text: `${artwork.title} ${status}` || `${artwork.key} ${status}`,
           _attr: {
             href: hrefLink
           }
@@ -64,7 +63,7 @@ customElements.define('x-profile', class extends Page {
         var status = '(Published)'
         var hrefLink = `/artwork/${artwork.key}`
         return {
-          _text: `${artwork.title} ${status}`|| `${artwork.key} ${status}`,
+          _text: `${artwork.title} ${status}` || `${artwork.key} ${status}`,
           _attr: {
             href: hrefLink
           }
@@ -76,7 +75,7 @@ customElements.define('x-profile', class extends Page {
       '[name = lastname]': {
         _value: this.userData.lastname
       },
-      '[name = bio]':{
+      '[name = bio]': {
         _value: this.userData.bio
       }
     })
@@ -95,5 +94,4 @@ customElements.define('x-profile', class extends Page {
       app.log('Profile updated successfully')
     })
   }
-
 })
