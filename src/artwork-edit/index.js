@@ -3,6 +3,7 @@ import hg from 'hyperglue2'
 import patch from 'list-patch'
 import '../artwork-edit-frames-single'
 import upload from '../upload'
+import deleteArtwork from '../artwork-delete'
 
 customElements.define('x-artwork-edit', class extends Page {
   constructor () {
@@ -334,46 +335,13 @@ customElements.define('x-artwork-edit', class extends Page {
     } else {
       this.busy = true
     }
-    var data = this.data
-    var n = 1
-    var done = err => {
-      if (err) {
-        console.error(err)
-      }
-      if (--n > 0) return
-      delete this.busy
-      app.navigate('/', true)
-      app.log('Artwork deleted')
-    }
-    this.artwork.link = {
-      frames: {
-        type: 'list',
-        each: {
-          type: 'map',
-          prefix: 'objects'
-        }
-      }
-    }
-    this.deletePatch = this.artwork.delete()
-    this.deletePatch[`artwork/${this.key}`] = null
-    this.deletePatch[`users/${app.auth.uid}/artworks/${this.key}`] = null
-    app.database.write(this.deletePatch, err => {
+    deleteArtwork(this.key, err => {
       if (err) {
         return app.error(err.message)
       }
-      var frames = data.frames || []
-      frames.forEach(frame => {
-        n++
-        if (frame.image.reference) {
-          return done()
-        }
-        app.firebase.storage()
-          .ref(frame.image.key)
-          .delete()
-          .then(() => done())
-          .catch(done)
-      })
-      done()
+      delete this.busy
+      app.navigate('/', true)
+      app.log('Artwork deleted')
     })
   }
 })
