@@ -21,11 +21,10 @@ customElements.define('x-about', class extends Page {
   }
 
   render () {
-
     hg(this, {
       _class: {
         loading: false
-      },
+      }
     })
   }
 })

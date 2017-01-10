@@ -1,5 +1,5 @@
 import hg from 'hyperglue2'
-import reorderable from  '../reorderable'
+import reorderable from '../reorderable'
 
 customElements.define('x-artwork-edit-frames-single', class extends HTMLElement {
   constructor () {
@@ -7,7 +7,7 @@ customElements.define('x-artwork-edit-frames-single', class extends HTMLElement 
     this.bind('render', 'onpic')
   }
 
-  connectedCallback() {
+  connectedCallback () {
     this.innerHTML = `<div id=grip>Frame</div>
     <input type=file name=pic accept=image/*>
     <img id=output >
@@ -17,15 +17,17 @@ customElements.define('x-artwork-edit-frames-single', class extends HTMLElement 
     this.qs('#removeFrame').on('click', () => {
       this.emit('removeframe', { bubbles: true })
     })
-    this.on('change', evt => evt.frameKey = this.state.key)
+    this.on('change', evt => {
+      evt.frameKey = this.state.key
+    })
     this.qs('[name="pic"]').on('change', this.onpic)
     app.on('change', this.render)
     this.render()
   }
 
-  onpic(evt) {
+  onpic (evt) {
     evt.stopPropagation()
-    var reader = new FileReader()
+    var reader = new window.FileReader()
     reader.onload = () => {
       this.state.image = { url: reader.result }
       this.render()
@@ -33,11 +35,11 @@ customElements.define('x-artwork-edit-frames-single', class extends HTMLElement 
     reader.readAsDataURL(evt.target.files[0])
   }
 
-  disconnectedCallback() {
+  disconnectedCallback () {
     app.off('change', this.render)
   }
 
-  render() {
+  render () {
     if (app.database.loading) return
     var state = this.state || this.original.state
     hg(this, {

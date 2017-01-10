@@ -38,7 +38,7 @@ customElements.define('x-app', class extends HTMLElement {
       apiKey: process.env.FIREBASE_CLIENT_ID,
       authDomain: `${process.env.FIREBASE_APP_ID}.firebaseapp.com`,
       databaseURL: `https://${process.env.FIREBASE_APP_ID}.firebaseio.com`,
-      storageBucket: `${process.env.FIREBASE_APP_ID}.appspot.com`,
+      storageBucket: `${process.env.FIREBASE_APP_ID}.appspot.com`
     })
     this.database = new Hyperbase({
       storage: this.firebase.database().ref()
@@ -97,7 +97,7 @@ customElements.define('x-app', class extends HTMLElement {
       }
     })
     if (this.view) this.view.remove()
-    this.lang = localStorage.language || navigator.language.split('-')[0]
+    this.lang = window.localStorage.language || navigator.language.split('-')[0]
     var mapOpts = {
       type: 'map',
       link: {
@@ -105,10 +105,6 @@ customElements.define('x-app', class extends HTMLElement {
           type: 'map'
         }
       }
-    }
-    var listOpts = {
-      type: 'list',
-      each: mapOpts
     }
     this.settings = this.database.load('settings', mapOpts)
     if (!this.router) {
@@ -135,10 +131,10 @@ customElements.define('x-app', class extends HTMLElement {
       return
     }
 
-    if(!this.database.loading&&this.auth){
+    if (!this.database.loading && this.auth) {
       var user = this.user.serialize()
-      if(!user.profile || !user.profile.firstname){
-        if(pathname !== '/accountsetup'){
+      if (!user.profile || !user.profile.firstname) {
+        if (pathname !== '/accountsetup') {
           this.navigate(`/accountsetup?redirect=${app.uri.pathname}`, true)
           return
         }

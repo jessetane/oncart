@@ -4,7 +4,7 @@ import hg from 'hyperglue2'
 customElements.define('x-artwork-single', class extends Page {
   constructor () {
     super()
-    this.bind('render', 'onfork', 'syncFork', 'createFork')
+    this.bind('render', 'onfork', 'syncFork', 'createFork', 'onmerge')
   }
 
   connectedCallback () {
@@ -23,6 +23,7 @@ customElements.define('x-artwork-single', class extends Page {
 </div>
 <a id=edit-fork class=button>EDIT MY FORK</a>
 <button id=action></button>
+<button id=merge>MERGE</button>
 `
     this.patch = {}
     this.deletePatch = {}
@@ -30,6 +31,7 @@ customElements.define('x-artwork-single', class extends Page {
     this.key = app.uri.pathname.split('/')[2]
     app.on('change', this.render)
     this.qs('#action').on('click', this.onfork)
+    this.qs('#merge').on('click', this.onmerge)
     this.render()
   }
 
@@ -132,6 +134,24 @@ customElements.define('x-artwork-single', class extends Page {
     })
   }
 
+  onmerge () {
+    // // TODO: change image reference to false
+    // // TODO: change the owner of the fork to app.auth.uid
+    // // TODO: ?remove the fork from the contributer's user data?
+    // // TODO: remove parent index from the object
+    // // TODO: update the artwork id
+    // // TODO: update the id in owner's profile
+    // // TODO: delete parent
+    // var key = this.data.parent.key
+    // var frames = this.data.parent.frames
+    // frames.fd
+    // delete this.data.parent
+    // this.data.owner = app.auth.uid
+    // app.database.write({
+    //   [`objects/${this.data.parent}`] = this.data
+    // })
+  }
+
   render () {
     if (!this.artwork) {
       this.artwork = app.database.load(`objects/${this.key}`, {
@@ -150,6 +170,10 @@ customElements.define('x-artwork-single', class extends Page {
               type: 'map',
               prefix: 'profiles'
             }
+          },
+          parent: {
+            type: 'map',
+            prefix: 'objects'
           }
         }
       })
@@ -182,7 +206,9 @@ customElements.define('x-artwork-single', class extends Page {
         if (app.database.loading) return
         this.forkData = this.forkObject.serialize()
       }
-      action = fork ? 'SYNC' : 'FORK'
+      var parentOwner = artwork.parent ? artwork.parent.owner : ""
+      action =  fork ? 'SYNC' : 'FORK'
+
     }
     var frames = artwork.frames || []
     var contributors = artwork.contributors || []
@@ -199,7 +225,17 @@ customElements.define('x-artwork-single', class extends Page {
           }
         }
       }),
-      '#action': action,
+      '#action': {
+        _text: action,
+        _class: {
+          hidden: parentOwner === app.auth.uid
+        }
+      },
+      '#merge': {
+        _class: {
+          hidden: parentOwner !== app.auth.uid
+        }
+      },
       '#frame': frames.map(frame => {
         return {
           '#caption': frame.caption,

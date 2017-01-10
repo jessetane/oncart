@@ -5,7 +5,7 @@ import template from './index.html'
 customElements.define('x-account-setup', class extends Page {
   constructor () {
     super()
-    this.bind('render','submit','onchange')
+    this.bind('render', 'submit', 'onchange')
   }
 
   connectedCallback () {
@@ -20,7 +20,6 @@ customElements.define('x-account-setup', class extends Page {
     this.qs('#toggle-auth').on('click', () => {
       app.firebase.auth().signOut()
     })
-
   }
 
   disconnectedCallback () {

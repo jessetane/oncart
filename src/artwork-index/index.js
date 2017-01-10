@@ -24,7 +24,6 @@ customElements.define('x-artwork-index', class extends Page {
   }
 
   render () {
-
     if (!this.artwork) {
       this.artwork = app.database.load(`artwork`, {
         type: 'list',
@@ -41,7 +40,7 @@ customElements.define('x-artwork-index', class extends Page {
         loading: false
       }
     })
-    patch(this.qs('#index'),{
+    patch(this.qs('#index'), {
       key: 'key',
       states: data,
       createElement: () => document.createElement('x-artwork-index-row')

@@ -83,6 +83,8 @@ customElements.define('x-auth-verify', class extends Page {
   }
 
   clear () {
-    this.qsa('input').forEach(input => input.val = '')
+    this.qsa('input').forEach(input => {
+      input.val = ''
+    })
   }
 })

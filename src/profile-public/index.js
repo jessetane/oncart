@@ -1,6 +1,5 @@
 import Page from '../page'
 import hg from 'hyperglue2'
-import template from './index.html'
 
 customElements.define('x-profile-public', class extends Page {
   constructor () {
@@ -22,7 +21,6 @@ customElements.define('x-profile-public', class extends Page {
     this.key = app.uri.pathname.split('/')[2]
     app.on('change', this.render)
     this.render()
-
   }
 
   disconnectedCallback () {
@@ -30,19 +28,18 @@ customElements.define('x-profile-public', class extends Page {
   }
 
   render () {
-
     if (!this.profile) {
       this.profile = app.database.load(`profiles/${this.key}`, {
         type: 'map',
         link: {
           artworks: {
-            type:'list',
-              each: {
-                type: 'map',
-                prefix: 'objects'
-              }
+            type: 'list',
+            each: {
+              type: 'map',
+              prefix: 'objects'
             }
           }
+        }
       })
     }
     if (app.database.loading) return
@@ -56,15 +53,14 @@ customElements.define('x-profile-public', class extends Page {
         var status = '(Published)'
         var hrefLink = `/artwork/${artwork.key}`
         return {
-          _text: `${artwork.title} ${status}`|| `${artwork.key} ${status}`,
+          _text: `${artwork.title} ${status}` || `${artwork.key} ${status}`,
           _attr: {
             href: hrefLink
           }
         }
       }),
-      '#title': profile.lastname!='undefined' ? `Profile of ${profile.firstname}`: `Profile of ${profile.firstname} ${profile.lastname}`,
+      '#title': profile.lastname !== 'undefined' ? `Profile of ${profile.firstname}` : `Profile of ${profile.firstname} ${profile.lastname}`,
       '#bio': profile.bio
     })
   }
-
 })

@@ -37,11 +37,10 @@ customElements.define('x-terms', class extends Page {
   }
 
   render () {
-
     hg(this, {
       _class: {
         loading: false
-      },
+      }
     })
   }
 })
