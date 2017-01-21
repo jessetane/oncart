@@ -86,7 +86,7 @@ customElements.define('x-auth-verify', class extends Page {
         })
       })
       setTimeout(() => target.blur(), 100)
-      app.log('Validating code...')
+      app.log('Verifying...')
     }, 25)
   }
 
