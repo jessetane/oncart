@@ -14,7 +14,7 @@
     "combinations": "^0.1.1",
     "custom-elements": "jessetane/custom-elements#0.0.14",
     "elementary": "jessetane/elementary#3.0.0",
-    "firebase-admin": "^4.0.3",
+    "firebase-admin": "^4.0.5",
     "hyperbase": "^2.2.8",
     "hyperglue2": "^3.0.0",
     "list-patch": "^3.0.0",
