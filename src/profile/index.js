@@ -19,9 +19,9 @@ customElements.define('x-profile', class extends Page {
     <h3 id=number></h3>
     <form class=form>
       <label>First</label>
-      <input name="firstname" placeholder="Enter your First Name">
+      <input name="firstname" placeholder="Enter your First Name" autocomplete=off>
       <label>Last</label>
-      <input name="lastname" placeholder="Enter your Last Name">
+      <input name="lastname" placeholder="Enter your Last Name" autocomplete=off>
       <label>Bio</label>
       <textarea name=bio rows=3 placeholder="Enter your Bio"></textarea>
       <button id=submit>Save</button>

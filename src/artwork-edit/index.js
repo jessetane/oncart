@@ -41,7 +41,7 @@ customElements.define('x-artwork-edit', class extends Page {
         <a id=person class=light></a>
       </div>
       <label>Title</label>
-      <input name=title placeholder=Title>
+      <input name=title placeholder=Title autocomplete=off>
       <label>Tags</label>
       <div id=tagger></div>
       <div class=note>* Should include treatment, drug names, target locales, etc</div>
