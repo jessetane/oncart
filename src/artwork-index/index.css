@@ -89,4 +89,5 @@ x-artwork-index #mode button.hover {
 
 x-artwork-index.loading:after {
   margin-top: 6.5rem;
+  height: calc(100% - 6.5rem);
 }
