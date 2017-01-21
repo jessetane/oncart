@@ -51,10 +51,12 @@ export default function (el, opts = {}) {
     copy.style.transform = `translate3d(${x}px,${y}px,0)`
     var siblings = Array.from(index.children)
     var targetOrder = null
+    var rect = copy.getBoundingClientRect()
+    var threshold = evt._clientY + rect.height / 2
     var target = siblings.find((sibling, i) => {
       if (sibling === el) return false
-      var rect = sibling.getBoundingClientRect()
-      if (rect.top < evt._clientY && rect.top + rect.height > evt._clientY) {
+      rect = sibling.getBoundingClientRect()
+      if (rect.top < threshold && rect.top + rect.height > threshold) {
         targetOrder = i
         return true
       }
