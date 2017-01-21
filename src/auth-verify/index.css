@@ -26,4 +26,5 @@ x-auth-verify .form input {
   display: block;
   text-align: center;
   font-size: 2.25rem;
+  background-color: #E5E5E5;
 }
