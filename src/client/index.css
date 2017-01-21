@@ -27,10 +27,7 @@ html, body {
   line-height: 1.4;
   color: #333;
   background: #000;
-}
-
-body {
-  overflow-x: hidden;
+  overflow: hidden;
 }
 
 * {

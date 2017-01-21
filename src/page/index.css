@@ -7,10 +7,8 @@
   text-align: center;
   width: 100%;
   height: 100%;
-  transition: transform 0.5s, opacity 0.5s;
-  transform: translate3d(13vw,0,0);
-  -webkit-backface-visibility: hidden;
-  -webkit-perspective: 1000;
+  transition: transform 0.5s ease-in-out, opacity 0.5s ease-in-out;
+  transform: translate3d(8vw,0,0);
   opacity: 0;
 }
 
@@ -19,7 +17,7 @@
 }
 
 .page.hide {
-  transform: translate3d(-13vw,0,0);
+  transform: translate3d(-8vw,0,0);
 }
 
 .page.show {
@@ -104,14 +102,16 @@
   display: flex;
   flex-direction: column;
   position: relative;
-  overflow-x: hidden;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
+  overflow: hidden;
   background: #FCFCFC;
 }
 
+.page.ready .scroller {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
 .page .scroller .content {
-  /*min-width: 320px;*/
   width: 100%;
   max-width: 480px;
   display: flex;

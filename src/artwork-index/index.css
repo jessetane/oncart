@@ -86,3 +86,7 @@ x-artwork-index #mode button.hover {
   background: transparent;
   color: #FFF;
 }
+
+x-artwork-index.loading:after {
+  margin-top: 6.5rem;
+}
