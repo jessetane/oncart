@@ -382,7 +382,7 @@ customElements.define('x-artwork-edit', class extends Page {
       this.filesToDelete.forEach(fileKey => {
         var frame = frames.find(frame => frame.image && frame.image.key === fileKey)
         if (!frame) return
-        deleteImage(frame.image, frame.key, q)
+        deleteImage(frame.image, frame.key, patch, q)
       })
     }
     app.log(this.create

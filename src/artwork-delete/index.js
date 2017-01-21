@@ -46,38 +46,34 @@ export function deleteArtwork (key, cb, q = null) {
   }
 }
 
-export function deleteImage (image, refKey, q) {
+export function deleteImage (image, refKey, patch, q) {
   if (Object.keys(image.references).length > 1) {
     patch[`files/${image.key}/references/${refKey}`] = null
     return
   }
   var sizes = Object.keys(image.sizes || {})
   if (sizes.length === 0) {
-    q.push(cb => {
-      app.database.write({
-        [`files/${image.key}`]: null
-      }, cb)
-    })
-  } else {
-    sizes.forEach((size, i) => {
-      q.push(cb => {
-        app.firebase.storage()
-          .ref(`${image.key}-${i}`)
-          .delete()
-          .then(() => done())
-          .catch(done)
-        function done (err) {
-          if (err) {
-            app.error(err.message)
-          } else {
-            app.database.write({
-              [`files/${image.key}`]: null
-            }, cb)
-          }
-        }
-      })
-    })
+    patch[`files/${image.key}`] = null
+    return
   }
+  sizes.forEach((size, i) => {
+    q.push(cb => {
+      app.firebase.storage()
+        .ref(`${image.key}-${i}`)
+        .delete()
+        .then(() => done())
+        .catch(done)
+      function done (err) {
+        if (err) {
+          app.error(err.message)
+        } else {
+          app.database.write({
+            [`files/${image.key}`]: null
+          }, cb)
+        }
+      }
+    })
+  })
 }
 
 function _deleteArtwork (artwork, cb, q) {
@@ -106,7 +102,7 @@ function _deleteArtwork (artwork, cb, q) {
   var frames = data.frames || []
   frames.forEach(frame => {
     if (!frame.image) return
-    deleteImage(frame.image, frame.key, q)
+    deleteImage(frame.image, frame.key, patch, q)
   })
   app.database.unload(artwork)
   app.database.write(patch, cb)
