@@ -240,6 +240,8 @@ customElements.define('x-artwork-edit', class extends Page {
         return true
       }
     })
+    delete this.patch[`frames/${deletedFrameKey}/image`]
+    delete this.patch[`frames/${deletedFrameKey}/caption`]
     this.patch[`frames/${deletedFrameKey}`] = null
     this.patch[`artwork/${this.key}/frames/${deletedFrameKey}`] = null
     this.render()
@@ -269,15 +271,15 @@ customElements.define('x-artwork-edit', class extends Page {
   }
 
   submit (evt) {
+    if (!this.data.title) {
+      app.error('Missing title')
+      return
+    }
     if (this.busy) {
       app.log('Please wait...')
       return
     } else {
       this.busy = true
-    }
-    if (!this.data.title) {
-      app.error('Missing title')
-      return
     }
     var data = this.data
     var patch = this.patch
