@@ -1,5 +1,5 @@
 x-header {
-  /*display: none;*/
+  display: flex;
   justify-content: center;
   align-items: center;
   position: fixed;
@@ -8,14 +8,14 @@ x-header {
   background: #000;
 }
 
-/*x-header.show {
-  display: flex;
+x-header a {
+  display: block;
+  margin: auto;
+  height: 100%;
+  padding: 0.5rem;
 }
-*/
+
 x-header svg {
   fill: #FFF;
   height: 100%;
-  display: block;
-  margin: auto;
-  padding: 0.5rem;
 }
