@@ -408,18 +408,19 @@ customElements.define('x-artwork-single', class extends Page {
     } else {
       this.busy = true
     }
+    var data = this.artwork.data
     var now = firebase.database.ServerValue.TIMESTAMP
-    var publishing = !this.artwork.data.published
+    var publishing = !data.published
     var patch = {}
     patch[`drafts/${this.key}`] = publishing ? null : now
     patch[`published/${this.key}`] = publishing ? now : null
     patch[`artwork/${this.key}/published`] = publishing ? now : null
-    for (var key in this.artwork.data.collaborators) {
+    for (var key in data.collaborators) {
       patch[`profiles/${key}/artwork/${this.key}`] = publishing ? now : null
     }
     var oldPrefix = publishing ? 'd' : 'p'
     var newPrefix = publishing ? 'p' : 'd'
-    var previousTags = (this.data.tags ? this.data.tags.split(',') : []).sort()
+    var previousTags = (data.tags ? data.tags.split(',') : []).sort()
     var previousCombos = combinations(previousTags)
     previousCombos.forEach(combo => {
       patch[`search/${oldPrefix}${sep}${combo.join(sep)}/${this.key}`] = null
