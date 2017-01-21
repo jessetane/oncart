@@ -5,11 +5,7 @@ x-artwork-index.page .scroller .content {
 }
 
 x-artwork-index #index {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
   width: 100%;
-  justify-content: center;
 }
 
 x-artwork-index #index:empty:after {
