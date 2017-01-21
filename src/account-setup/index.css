@@ -1,0 +1,12 @@
+x-account-setup.page .scroller .content {
+  margin-top: auto;
+}
+
+x-account-setup.page .title {
+  margin-bottom: 1.5rem;
+}
+
+x-account-setup {
+  padding: 1rem;
+  text-align: center;
+}

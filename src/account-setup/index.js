@@ -10,12 +10,11 @@ customElements.define('x-account-setup', class extends Page {
   connectedCallback () {
     super.connectedCallback()
     this.classList.add('loading')
-    this.innerHTML = `<div class=header>
-  <x-back></x-back>
-  <h1 class=title>Account Setup</h1>
-</div>
+    this.innerHTML = `<div class=header></div>
 <div class=scroller>
   <div class=content>
+    <h1 class=title>Account Setup</h1>
+    <h3 id=number></h3>
     <form class=form>
       <label>First name</label>
       <input name=firstname placeholder="Enter your First Name">
@@ -58,6 +57,7 @@ customElements.define('x-account-setup', class extends Page {
       _class: {
         loading: false
       },
+      '#number': user.number,
       '[name = firstname]': {
         _value: this.userData.firstname
       },
