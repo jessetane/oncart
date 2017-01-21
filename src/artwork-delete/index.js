@@ -1,88 +1,113 @@
-var queue = require('queue')
+import queue from 'queue'
+import combinations from 'combinations'
 
-export default function deleteArtwork (key, cb, q = null) {
-  console.log(key)
+var sep = '􏿿'
+
+export function deleteArtwork (key, cb, q = null) {
   var artwork = app.database.load(key, {
-    type: 'map',
-    prefix: 'objects',
+    prefix: 'artwork',
     link: {
       frames: {
         type: 'list',
         each: {
-          type: 'map',
-          prefix: 'objects'
+          prefix: 'frames',
+          link: {
+            image: {
+              prefix: 'files'
+            }
+          }
         }
       },
       forks: {
         type: 'list',
         each: {
-          type: 'map',
-          prefix: 'objects'
+          prefix: 'artwork'
         }
       }
     }
   })
   artwork.on('change', onchange)
   function onchange () {
-    console.log(key, artwork.loading, artwork.notFound)
     if (artwork.loading) return
     if (artwork.notFound) {
-      // TODO not found?
+      cb(new Error('not found'))
       return
     }
     artwork.removeListener('change', onchange)
-    if (q) {
-      console.log("pushed if q is true")
-      q.push(cb => {
-        _deleteArtwork(artwork, cb, q)
-      })
-    } else {
+    if (!q) {
       q = queue()
-      console.log("pushed if q is false")
-      q.push(cb => {
-        _deleteArtwork(artwork, cb, q)
-      })
-      q.start(err => {
-        console.log('queue stopped')
-        cb(err)
-      })
     }
+    q.push(cb => {
+      _deleteArtwork(artwork, cb, q)
+    })
+    if (!q.running) {
+      q.start(cb)
+    }
+  }
+}
+
+export function deleteImage (image, refKey, q) {
+  if (Object.keys(image.references).length > 1) {
+    patch[`files/${image.key}/references/${refKey}`] = null
+    return
+  }
+  var sizes = Object.keys(image.sizes || {})
+  if (sizes.length === 0) {
+    q.push(cb => {
+      app.database.write({
+        [`files/${image.key}`]: null
+      }, cb)
+    })
+  } else {
+    sizes.forEach((size, i) => {
+      q.push(cb => {
+        app.firebase.storage()
+          .ref(`${image.key}-${i}`)
+          .delete()
+          .then(() => done())
+          .catch(done)
+        function done (err) {
+          if (err) {
+            app.error(err.message)
+          } else {
+            app.database.write({
+              [`files/${image.key}`]: null
+            }, cb)
+          }
+        }
+      })
+    })
   }
 }
 
 function _deleteArtwork (artwork, cb, q) {
   var data = artwork.serialize()
   var forks = data.forks || []
-  console.log(forks)
   forks.forEach(fork => {
     deleteArtwork(fork.key, null, q)
   })
-  console.log(data)
-  delete artwork.link.forks
-  var deletePatch = artwork.delete()
-  deletePatch[`artwork/${data.key}`] = null
-  deletePatch[`users/${data.owner}/artworks/${data.key}`] = null
-  deletePatch[`profiles/${data.owner}/artworks/${data.key}`] = null
-  console.log(deletePatch)
-
-  app.database.write(deletePatch, err => {
-    if (err) {
-      return cb(err)
-    }
-    var frames = data.frames || []
-    frames.forEach(frame => {
-      q.push(cb => {
-        console.log('frames pushed q')
-        if (frame.image.reference) {
-          return cb()
-        }
-        app.firebase.storage()
-          .ref(frame.image.key)
-          .delete()
-          .then(() => cb())
-          .catch(cb)
-      })
-    })
-    cb()
+  delete artwork.link.frames.each.link.image
+  var patch = artwork.delete()
+  patch[`drafts/${data.key}`] = null
+  patch[`published/${data.key}`] = null
+  for (var key in data.collaborators) {
+    patch[`users/${key}/artwork/${data.key}`] = null
+    patch[`profiles/${key}/artwork/${data.key}`] = null
+  }
+  var prefix = data.published ? 'p' : 'd'
+  var tags = (data.tags ? data.tags.split(',') : []).sort()
+  var combos = combinations(tags)
+  combos.forEach(combo => {
+    patch[`search/${prefix}${sep}${combo.join(sep)}/${data.key}`] = null
   })
+  if (data.original) {
+    patch[`artwork/${data.original}/forks/${data.key}`] = null
+  }
+  var frames = data.frames || []
+  frames.forEach(frame => {
+    if (!frame.image) return
+    deleteImage(frame.image, frame.key, q)
+  })
+  app.database.unload(artwork)
+  app.database.write(patch, cb)
 }

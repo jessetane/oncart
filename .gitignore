@@ -1,9 +1,11 @@
 .DS_Store
 node_modules
+npm-debug.log
 migration
 env.sh
 google.json
 public/firebase.js
 public/build*
 debug.js
-.imdone/
+.imdone
+src/migrate

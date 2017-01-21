@@ -1,223 +1,188 @@
 import Page from '../page'
 import hg from 'hyperglue2'
+import { deleteArtwork } from '../artwork-delete'
+import combinations from 'combinations'
+import '../chat'
+
+var sep = '􏿿'
 
 customElements.define('x-artwork-single', class extends Page {
   constructor () {
     super()
-    this.bind('render', 'onfork', 'syncFork', 'createFork', 'onmerge')
+    this.level = 1
+    this.bind(
+      'render',
+      'onaction1',
+      'onaction2',
+      'onpublish'
+    )
   }
 
   connectedCallback () {
     super.connectedCallback()
     this.classList.add('loading')
-    this.innerHTML = `<a class=button id=back href=/artwork>x</a>
-<h1 id=title></h1>
-<div id=contributors>
-  <a id=person></a>
-</div>
-<div id=frames>
-  <div id=frame>
-    <img id=image>
-    <div id=caption></div>
-  </div>
-</div>
-<a id=edit-fork class=button>EDIT MY FORK</a>
-<button id=action></button>
-<button id=merge>MERGE</button>
-`
-    this.patch = {}
-    this.deletePatch = {}
-    this.hasFork = false
     this.key = app.uri.pathname.split('/')[2]
+    this.innerHTML = `<div class=header>
+  <x-back></x-back>
+</div>
+<div class=scroller>
+  <div class=content>
+    <h1 class=title></h1>
+    <div id=collaborators>
+      <a id=person class=light></a>
+    </div>
+    <div id=tags>
+      <div class=tag></div>
+    </div>
+    <div id=frames>
+      <div id=frame>
+        <div id=image class=square></div>
+        <div id=caption class=text></div>
+      </div>
+    </div>
+    <div id=controls class=form>
+      <button id=action1></button>
+      <button id=action2></button>
+      <button id=publish></button>
+    </div>
+    <div id=collaborations class=form>
+      <label>Submissions</label>
+      <div class=index>
+        <a id=submission class=light></a>
+      </div>
+    </div>
+    <div id=chat class=form>
+      <label>Chat with collaborator</label>
+      <x-chat></x-chat>
+    </div>
+  </div>
+</div>`
+    this.chat = this.qs('x-chat')
+    this.qs('#action1').on('click', this.onaction1)
+    this.qs('#action2').on('click', this.onaction2)
+    this.qs('#publish').on('click', this.onpublish)
     app.on('change', this.render)
-    this.qs('#action').on('click', this.onfork)
-    this.qs('#merge').on('click', this.onmerge)
     this.render()
   }
 
   disconnectedCallback () {
     app.off('change', this.render)
-  }
-
-  get fork () {
-    var artworks = app.user.serialize().artworks || []
-    return artworks.find(fork => fork.parent === this.key)
-  }
-
-  onfork () {
-    if (this.busy) {
-      app.log('Please wait...')
-      return
-    } else {
-      this.busy = true
+    if (this.artwork) {
+      app.database.unload(this.artwork)
     }
-    var originalKey = this.key
-    if (this.data.owner !== app.auth.uid) {
-      if (this.fork) {
-        var prompt = "You will lose all the change you made in your fork. \nDo you want to continue?"
-        if (!confirm(prompt)) {
-          delete this.busy
-          return
-        }
-        this.key = this.fork.key
-        this.syncFork(originalKey)
-      } else {
-        this.key = app.database.create()
-        this.createFork(originalKey)
-      }
-    } else {
-      app.navigate(`/artwork/${this.key}/edit`, true)
-    }
-  }
-
-  syncFork (originalKey) {
-    var n = 1
-    var done = err => {
-      if (err) {
-        console.error(err)
-      }
-      if (--n > 0) return
-      delete this.busy
-      this.createFork(originalKey, true)
-    }
-    this.deletePatch = this.forkObject.delete()
-    this.deletePatch[`users/${app.auth.uid}/artworks/${this.key}`] = null
-    app.database.write(this.deletePatch, err => {
-      if (err) {
-        return app.error(err.message)
-      }
-      var frames = this.forkData.frames || []
-      frames.forEach(frame => {
-        n++
-        if (frame.image.reference) {
-          return done()
-        }
-        app.firebase.storage()
-          .ref(frame.image.key)
-          .delete()
-          .then(() => done())
-          .catch(done)
-      })
-      done()
-    })
-  }
-
-  createFork (originalKey, isSync) {
-    this.patch[`objects/${originalKey}/forks/${this.key}`] = Date.now()
-    this.patch[`objects/${this.key}/parent`] = originalKey
-    this.patch[`objects/${this.key}/title`] = this.data.title
-    this.patch[`objects/${this.key}/created`] = Date.now()
-    this.patch[`objects/${this.key}/tags`] = this.data.tags
-    this.patch[`users/${app.auth.uid}/artworks/${this.key}`] = Date.now()
-    this.patch[`objects/${this.key}/owner`] = app.auth.uid
-    if (this.data.frames) {
-      var now = Date.now()
-      this.data.frames.forEach(frame => {
-        var key = app.database.create()
-        var copy = Object.assign({}, frame)
-        copy.image.reference = true
-        this.patch[`objects/${key}`] = copy
-        this.patch[`objects/${this.key}/frames/${key}`] = now++
-      })
-    }
-    this.data.contributors.forEach(person => {
-      this.patch[`objects/${this.key}/contributors/${person.key}`] = Date.now()
-    })
-    this.patch[`objects/${this.key}/contributors/${app.auth.uid}`] = Date.now()
-    app.database.write(this.patch, err => {
-      delete this.busy
-      if (err) {
-        return app.error(err.message)
-      }
-      app.navigate(`/artwork/${this.key}/edit`, true)
-      app.log(isSync ? 'Sync complete' : 'Fork created')
-    })
-  }
-
-  onmerge () {
-    // // TODO: change image reference to false
-    // // TODO: change the owner of the fork to app.auth.uid
-    // // TODO: ?remove the fork from the contributer's user data?
-    // // TODO: remove parent index from the object
-    // // TODO: update the artwork id
-    // // TODO: update the id in owner's profile
-    // // TODO: delete parent
-    // var key = this.data.parent.key
-    // var frames = this.data.parent.frames
-    // frames.fd
-    // delete this.data.parent
-    // this.data.owner = app.auth.uid
-    // app.database.write({
-    //   [`objects/${this.data.parent}`] = this.data
-    // })
   }
 
   render () {
+    if (this.busy) return
     if (!this.artwork) {
-      this.artwork = app.database.load(`objects/${this.key}`, {
-        type: 'map',
+      this.artwork = app.database.load(this.key, {
+        prefix: 'artwork',
         link: {
           frames: {
             type: 'list',
             each: {
-              type: 'map',
-              prefix: 'objects'
+              prefix: 'frames',
+              link: {
+                image: {
+                  prefix: 'files'
+                }
+              }
             }
           },
-          contributors: {
+          collaborators: {
             type: 'list',
             each: {
-              type: 'map',
               prefix: 'profiles'
             }
           },
-          parent: {
-            type: 'map',
-            prefix: 'objects'
+          original: {
+            prefix: 'artwork'
+          },
+          chat: {
+            type: 'list',
+            each: {
+              prefix: 'chat'
+            }
           }
         }
       })
     }
-
     if (app.database.loading) return
-    var user = app.user.serialize()
-    var artwork = this.data = this.artwork.serialize()
-    var isOwner = this.data.owner === app.auth.uid
-    var action, fork;
+    if (this.artwork.notFound) {
+      this.classList.add('not-found')
+      return
+    }
+    var user = app.user ? app.user.serialize() : {}
+    var artwork = this.artwork.data
+    if (artwork.original && !artwork.submitted && (!app.auth || app.auth.uid !== artwork.owner)) {
+      app.navigate(`/artwork/${artwork.original.key}`)
+      return
+    }
+    var isOwner = app.auth && app.auth.uid === artwork.owner
     if (isOwner) {
-      action = 'EDIT'
-    } else {
-      fork = this.fork
-      if (this.fork) {
-        if (!this.forkObject) {
-          this.forkObject = app.database.load(`objects/${this.fork.key}`, {
-            type: 'map',
+      var opts = {
+        forks: {
+          type: 'list',
+          each: {
+            prefix: 'artwork',
             link: {
-              frames: {
-                type: 'list',
-                each: {
-                  type: 'map',
-                  prefix: 'objects'
+              owner: {
+                prefix: 'profiles'
+              }
+            }
+          }
+        }
+      }
+      if (artwork.original) {
+        opts.original = {
+          prefix: 'artwork',
+          link: {
+            frames: {
+              type: 'list',
+              each: {
+                prefix: 'frames',
+                link: {
+                  image: {
+                    prefix: 'files'
+                  }
                 }
               }
             }
-          })
+          }
         }
-        if (app.database.loading) return
-        this.forkData = this.forkObject.serialize()
       }
-      var parentOwner = artwork.parent ? artwork.parent.owner : ""
-      action =  fork ? 'SYNC' : 'FORK'
-
+      this.artwork.link = Object.assign(this.artwork.link, opts)
     }
+    if (app.database.loading) return
+    artwork = this.artwork.serialize()
+    var isOwnerOfOriginal = artwork.original && app.auth && app.auth.uid === artwork.original.owner
+    var isOwnerOfFork = !artwork.original && (user.artwork || []).find(work => work.original === this.key)
+    var action1 = 'Suggest changes?'
+    var action2 = null
+    if (isOwner) {
+      action1 = 'Edit'
+      if (artwork.original && artwork.original.updated > artwork.created) {
+        action2 = 'Sync'
+      }
+    } else if (isOwnerOfOriginal) {
+      action1 = 'Merge changes'
+      if (!this.chat.artwork) {
+        this.chat.artwork = this.artwork
+        this.chat.activate()
+      }
+    } else if (isOwnerOfFork) {
+      action1 = 'Go to my fork'
+    }
+    var tags = artwork.tags ? artwork.tags.split(',') : []
     var frames = artwork.frames || []
-    var contributors = artwork.contributors || []
+    var collaborators = artwork.collaborators || []
+    var forks = isOwner ? (artwork.forks || []).filter(fork => fork.submitted) : []
     hg(this, {
       _class: {
         loading: false
       },
-      '#title': artwork.title,
-      '#contributors #person': contributors.map(person => {
+      '.title': artwork.title,
+      '#collaborators #person': collaborators.map(person => {
         return {
           _text: person.lastname ? `${person.firstname} ${person.lastname}` : person.firstname,
           _attr: {
@@ -225,40 +190,250 @@ customElements.define('x-artwork-single', class extends Page {
           }
         }
       }),
-      '#action': {
-        _text: action,
-        _class: {
-          hidden: parentOwner === app.auth.uid
-        }
-      },
-      '#merge': {
-        _class: {
-          hidden: parentOwner !== app.auth.uid
-        }
-      },
+      '#tags .tag': tags.map(tag => `#${tag}`),
       '#frame': frames.map(frame => {
+        var image = frame.image && frame.image.sizes && (frame.image.sizes[1] || frame.image.sizes[0])
         return {
           '#caption': frame.caption,
           '#image': {
-              _attr: {
-                src: frame.image ? frame.image.url : null
-              }
+            _class: {
+              empty: !frame.image
+            },
+            _attr: {
+              style: image ? `background-image:url('${image}')` : null
             }
           }
+        }
       }),
-      '#delete': {
+      '#action1': {
+        _text: action1 || '',
         _class: {
-          hidden: !isOwner
+          hidden: !action1
         }
       },
-      '#edit-fork': {
+      '#action2': {
+        _text: action2 || '',
         _class: {
-          hidden: !fork
-        },
-        _attr: {
-          href: fork ? `/artwork/${fork.key}/edit` : null
+          hidden: !action2
         }
+      },
+      '#publish': {
+        _text: artwork.published ? 'Unpublish' : 'Publish',
+        _class: {
+          hidden: !isOwner || artwork.original
+        }
+      },
+      '#chat': {
+        _class: {
+          hidden: !isOwnerOfOriginal
+        }
+      },
+      '#collaborations': {
+        _class: {
+          hidden: forks.length === 0
+        }
+      },
+      '#collaborations #submission': forks.map(fork => {
+        var owner = (fork.owner.lastname ? `${fork.owner.firstname} ${fork.owner.lastname}` : fork.owner.firstname) || ''
+        return {
+          _text: `By ${owner} on ${new Date(fork.submitted).toLocaleString()}`,
+          _attr: {
+            href: `/artwork/${fork.key}`
+          }
+        }
+      })
+    })
+  }
+
+  onaction1 (evt) {
+    switch (evt.target.textContent) {
+      case 'Edit':
+        app.navigate(`/artwork/${this.key}/edit`)
+        break
+      case 'Go to my fork':
+        var artwork = app.user.serialize().artwork || []
+        var fork = artwork.find(work => work.original === this.key)
+        app.navigate(`/artwork/${fork.key}`)
+        break
+      case 'Merge changes':
+        this.merge()
+        break
+      case 'Suggest changes?':
+        this.fork()
+        break
+    }
+  }
+
+  onaction2 () {
+    this.sync()
+  }
+
+  fork (sync) {
+    if (!app.auth) {
+      app.log('To collaborate you must sign in first')
+      app.navigate(`/signin?redirect=${app.uri.pathname}`)
+      return
+    }
+    if (this.busy) {
+      app.log('Operation in progress, please wait')
+      return
+    } else {
+      this.busy = true
+    }
+    var original = sync || this.artwork.serialize()
+    var forkKey = app.database.create()
+    var now = firebase.database.ServerValue.TIMESTAMP
+    var inc = 0
+    var patch = {}
+    patch[`users/${app.auth.uid}/artwork/${forkKey}`] = now
+    patch[`artwork/${original.key}/forks/${forkKey}`] = now
+    patch[`artwork/${forkKey}/original`] = original.key
+    patch[`artwork/${forkKey}/created`] = now
+    patch[`artwork/${forkKey}/updated`] = now
+    patch[`artwork/${forkKey}/owner`] = app.auth.uid
+    patch[`artwork/${forkKey}/title`] = original.title
+    patch[`artwork/${forkKey}/tags`] = original.tags
+    var collaborators = patch[`artwork/${forkKey}/collaborators`] = {}
+    var originalCollaborators = sync
+      ? original.collaborators
+      : this.artwork.data.collaborators
+    for (var key in originalCollaborators) {
+      collaborators[key] = inc++
+    }
+    collaborators[app.auth.uid] = inc
+    // frames
+    if (original.frames) {
+      var frames = patch[`artwork/${forkKey}/frames`] = {}
+      original.frames.forEach(frame => {
+        var frameKey = app.database.create()
+        var copy = patch[`frames/${frameKey}`] = { caption: frame.caption || '' }
+        if (frame.image) {
+          copy.image = frame.image.key
+          patch[`files/${frame.image.key}/references/${frameKey}`] = now
+        }
+        frames[frameKey] = inc++
+      })
+    }
+    app.database.write(patch, err => {
+      delete this.busy
+      if (err) {
+        return app.error(err.message)
       }
+      if (sync) {
+        app.database.unload(this.artwork)
+        delete this.artwork
+        this.key = forkKey
+        app.wantsReuse = true
+        app.navigate(`/artwork/${forkKey}`, true)
+        app.log('Artwork synced successfully')
+      } else {
+        app.navigate(`/artwork/${forkKey}/edit`)
+        app.log('Artwork copied successfully')
+      }
+    })
+  }
+
+  sync () {
+    if (this.busy) {
+      app.log('Operation in progress, please wait')
+      return
+    } else {
+      this.busy = true
+    }
+    var prompt = 'Any changes you\'ve made to your copy will be lost, are you sure?'
+    if (!window.confirm(prompt)) {
+      delete this.busy
+      return
+    }
+    var original = this.artwork.serialize().original
+    deleteArtwork(this.key, err => {
+      if (err) {
+        app.error(err.message)
+        return
+      }
+      app.database.unload(this.artwork)
+      delete this.busy
+      this.fork(original)
+    })
+  }
+
+  merge () {
+    var original = this.artwork.serialize().original
+    var data = this.artwork.data
+    var now = firebase.database.ServerValue.TIMESTAMP
+    var patch = {}
+    patch[`artwork/${data.original}/forks/${this.key}`] = null
+    patch[`artwork/${this.key}/original`] = null
+    patch[`artwork/${this.key}/submitted`] = null
+    patch[`artwork/${this.key}/owner`] = app.auth.uid
+    for (var key in data.collaborators) {
+      patch[`users/${key}/artwork/${this.key}`] = now
+      if (original.published) {
+        patch[`profiles/${key}/artwork/${this.key}`] = now
+      }
+    }
+    var prefix = original.published ? 'p' : 'd'
+    var tags = (data.tags ? data.tags.split(',') : []).sort()
+    var combos = combinations(tags)
+    combos.forEach(combo => {
+      patch[`search/${prefix}${sep}${combo.join(sep)}/${this.key}`] = now
+    })
+    patch[`artwork/${this.key}/chat`] = null
+    for (key in data.chat) {
+      patch[`chat/${key}`] = null
+    }
+    if (original.published) {
+      patch[`published/${this.key}`] = original.published
+    } else {
+      patch[`drafts/${this.key}`] = now
+    }
+    app.database.write(patch, err => {
+      if (err) {
+        app.error(err.message)
+        return
+      }
+      deleteArtwork(data.original, err => {
+        if (err) {
+          app.error(err.message)
+          return
+        }
+        app.log('Changes merged successfully')
+      })
+    })
+  }
+
+  onpublish () {
+    if (this.busy) {
+      app.log('Please wait...')
+      return
+    } else {
+      this.busy = true
+    }
+    var now = firebase.database.ServerValue.TIMESTAMP
+    var publishing = !this.artwork.data.published
+    var patch = {}
+    patch[`drafts/${this.key}`] = publishing ? null : now
+    patch[`published/${this.key}`] = publishing ? now : null
+    patch[`artwork/${this.key}/published`] = publishing ? now : null
+    for (var key in this.artwork.data.collaborators) {
+      patch[`profiles/${key}/artwork/${this.key}`] = publishing ? now : null
+    }
+    var oldPrefix = publishing ? 'd' : 'p'
+    var newPrefix = publishing ? 'p' : 'd'
+    var previousTags = (this.data.tags ? this.data.tags.split(',') : []).sort()
+    var previousCombos = combinations(previousTags)
+    previousCombos.forEach(combo => {
+      patch[`search/${oldPrefix}${sep}${combo.join(sep)}/${this.key}`] = null
+      patch[`search/${newPrefix}${sep}${combo.join(sep)}/${this.key}`] = now
+    })
+    app.database.write(patch, err => {
+      delete this.busy
+      if (err) {
+        return app.error(err.message)
+      }
+      app.log(publishing
+        ? 'Artwork published succesfully'
+        : 'Artwork unpublished succesfully')
     })
   }
 })

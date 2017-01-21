@@ -7,18 +7,22 @@
     "build": ". ./env.sh && build-js && build-css",
     "start": ". ./env.sh && node src/server",
     "debug": ". ./env.sh && node --inspect --debug-brk src/server",
+    "migrate": ". ./env.sh && node src/migrate",
     "lint": "standard"
   },
   "dependencies": {
+    "combinations": "^0.1.1",
     "custom-elements": "jessetane/custom-elements#0.0.14",
+    "drag-drop": "^2.13.1",
     "elementary": "jessetane/elementary#3.0.0",
     "firebase-admin": "^4.0.3",
-    "hyperbase": "^2.2.4",
+    "hyperbase": "^2.2.8",
     "hyperglue2": "^3.0.0",
     "list-patch": "^3.0.0",
+    "queue": "^4.0.1",
     "rpc-engine": "^2.1.1",
     "twilio": "^2.11.1",
-    "uri-router": "^3.0.3",
+    "uri-router": "^3.0.5",
     "uws": "^0.11.0",
     "websocket-rpc": "jessetane/websocket-rpc#3.2.0"
   },
@@ -32,6 +36,11 @@
       "customElements",
       "HTMLElement",
       "firebase"
+    ]
+  },
+  "browserify": {
+    "include": [
+      "node_modules/hyperbase"
     ]
   },
   "repository": "https://github.com/jessetane/oncart.git",

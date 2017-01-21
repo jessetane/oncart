@@ -26,6 +26,7 @@ export default function (el, opts = {}) {
     start.order = order
     var rect = el.getBoundingClientRect()
     copy = el.cloneNode(true)
+    copy.classList.add('reordering')
     copy.original = el
     copy.style.position = 'fixed'
     copy.style.top = copy.style.left = '0'

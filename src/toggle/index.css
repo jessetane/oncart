@@ -16,7 +16,7 @@ x-toggle .bar {
   height: 1px;
   top: 50%;
   left: 50%;
-  background-color: rgba(0,0,0,0.5);
+  background-color: #FFF;
   transform: translate3d(-50%,-50%,0);
   transition: transform .5s,
               opacity .5s,

@@ -4,32 +4,119 @@
   left: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
   text-align: center;
   width: 100%;
   height: 100%;
-  transition: transform 0.35s, opacity 0.35s;
-  transform: translateX(13vw);
+  transition: transform 0.5s, opacity 0.5s;
+  transform: translate3d(13vw,0,0);
+  -webkit-backface-visibility: hidden;
+  -webkit-perspective: 1000;
   opacity: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-}
-
-.page.hide {
-  transform: translateX(-13vw);
-}
-
-.page.show {
-  transform: translateX(0);
-  opacity: 1;
 }
 
 .page > * {
+  pointer-events: all;
+}
+
+.page.hide {
+  transform: translate3d(-13vw,0,0);
+}
+
+.page.show {
   transform: translate3d(0,0,0);
-  margin-top: auto;
-  margin-bottom: auto;
-  max-width: 768px;
-  padding: 1rem;
+  opacity: 1;
+}
+
+.page .header {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3.75rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #FFF;
+  pointer-events: none;
+}
+
+.page .header > * {
+  pointer-events: all;
+}
+
+.page .header .close,
+.page .header .back,
+.page .header .create {
+  width: 3.75rem;
+  height: 3.75rem;
+  line-height: 1;
+  font-size: 1rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  fill: #FFF;
+  padding: 0.75rem;
+  color: #FFF;
+}
+
+.page .header .close svg,
+.page .header .back svg,
+.page .header .create svg {
+  width: 100%;
+  height: 100%;
+}
+
+.page .title {
+  margin-top: 1.5rem;
+  margin-bottom: 2rem;
+  margin-left: 1rem;
+  margin-right: 1rem;
+  flex-grow: 1;
+  flex-shrink: 1;
+  text-align: center;
+  font-size: 1.75rem;
+  line-height: 1.3;
+}
+
+.page .header:after {
+  content: "";
+  display: block;
+  width: 3.75rem;
+  height: 3.75rem;
   flex-shrink: 0;
+}
+
+.page:before {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 3.75rem;
+  flex-shrink: 0;
+}
+
+.page .scroller {
+  width: 100%;
+  height: calc(100% - 3.75rem);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  background: #FCFCFC;
+}
+
+.page .scroller .content {
+  /*min-width: 320px;*/
+  width: 100%;
+  max-width: 480px;
+  display: flex;
+  flex-direction: column;
+  margin: auto;
+  margin-top: 0;
+  padding: 1rem;
 }

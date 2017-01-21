@@ -1,17 +1,21 @@
-x-auth-signin form {
-  width: 100%;
-  max-width: 300px;
+x-auth-signin.page .scroller .content {
+  margin-top: auto;
 }
 
-x-auth-signin #title {
-  margin-top: 0;
+x-auth-signin.page .title {
+  margin-bottom: 1.5rem;
+}
+
+x-auth-signin form {
+  width: 100%;
 }
 
 x-auth-signin input {
   text-align: center;
+  font-size: 1rem !important;
 }
 
-x-auth-signin button {
+x-auth-signin .form button {
   margin-top: 0.5rem;
 }
 

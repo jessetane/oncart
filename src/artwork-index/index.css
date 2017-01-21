@@ -1,4 +1,88 @@
+x-artwork-index.page .scroller .content {
+  padding: 0.5rem;
+  padding-bottom: 4.25rem;
+  max-width: none;
+}
+
 x-artwork-index #index {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  flex-wrap: wrap;
+  width: 100%;
+  justify-content: center;
+}
+
+x-artwork-index #index:empty:after {
+  content: "No artwork found";
+  margin: 1.5rem;
+  color: #CCC;
+}
+
+x-artwork-index .search {
+  position: absolute;
+  z-index: 1;
+  top: 3.75rem;
+}
+
+x-artwork-index .search x-tagger {
+  background-color: #7333FB;
+  color: #FFF;
+  width: 100%;
+}
+
+x-artwork-index .search x-tagger input {
+  background: transparent;
+  border: 0;
+  color: #FFF;
+  font-size: 1rem;
+  padding: 0.75rem;
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+  height: 2.75rem;
+}
+
+x-artwork-index .search x-tagger input::placeholder {
+  color: rgba(255,255,255,0.75);
+}
+
+x-artwork-index .search x-tagger .tag {
+  background: #9c70fb;
+  color: #FFF;
+}
+
+x-artwork-index #mode {
+  position: fixed;
+  display: flex;
+  bottom: 0;
+  margin-left: auto;
+  margin-right: auto;
+  margin-bottom: 1rem;
+  background-color: #7333FB;
+  box-shadow: 0 0 15px rgba(0,0,0,0.25);
+  left: 50%;
+  transform: translateX(-50%);
+  height: 2.75rem;
+}
+
+x-artwork-index #mode #sep {
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+  width: 1px;
+  background-color: #9c70fb;
+}
+
+x-artwork-index #mode button {
+  border: 0;
+  background: transparent;
+  color: rgba(255,255,255,0.6);
+  padding: 0;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+x-artwork-index #mode button:hover,
+x-artwork-index #mode button.hover {
+  border: 0;
+  background: transparent;
+  color: #FFF;
 }

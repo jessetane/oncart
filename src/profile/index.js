@@ -1,97 +1,126 @@
 import Page from '../page'
 import hg from 'hyperglue2'
-import template from './index.html'
 
 customElements.define('x-profile', class extends Page {
   constructor () {
     super()
-    this.bind('render', 'submit', 'onchange')
+    this.level = 2
+    this.bind('render', 'onchange', 'submit', 'deactivate')
   }
 
   connectedCallback () {
     super.connectedCallback()
     this.classList.add('loading')
-    this.innerHTML = template
+    this.innerHTML = `<div class=header>
+  <x-back></x-back>
+</div>
+<div class=scroller>
+  <div class=content>
+    <h1 class=title>My Profile</h1>
+    <h3 id=number></h3>
+    <form class=form>
+      <label>First</label>
+      <input name="firstname" placeholder="Enter your First Name">
+      <label>Last</label>
+      <input name="lastname" placeholder="Enter your Last Name">
+      <label>Bio</label>
+      <textarea name=bio rows=3 placeholder="Enter your Bio"></textarea>
+      <button id=submit>Save</button>
+    </form>
+    <div id=artwork-index class=form>
+      <label>My Artwork</label>
+      <div id=index>
+        <a id=artwork-row class=light></a>
+      </div>
+    </div>
+    <div id=buttons>
+      <button id=signout>Sign out</button>
+      <button id=deactivate class=special>Deactivate account</button>
+    </div>
+  </div>
+</div>`
     this.patch = {}
-    app.on('change', this.render)
     this.qs('form').on('change', this.onchange)
     this.qs('form').on('submit', this.submit)
+    this.qs('#signout').on('click', this.signout)
+    this.qs('#deactivate').on('click', this.deactivate)
+    app.on('change', this.render)
     this.render()
-    this.qs('#toggle-auth').on('click', () => {
-      app.firebase.auth().signOut()
-    })
   }
 
   disconnectedCallback () {
     app.off('change', this.render)
   }
 
-  onchange (evt) {
-    var target = evt.target
-    var property = target.name
-    var value = target.value
-    this.patch[`profiles/${app.auth.uid}/${property}`] = this.userData[property] = value
-  }
-
   render () {
     if (!app.auth) {
-      app.navigate('/signin', true)
+      app.navigate(`/signin?redirect=${app.uri.pathname}`)
       return
     }
     if (app.database.loading) return
     var user = app.user.serialize()
-    if (!this.userData) {
-      this.userData = user.profile || []
+    if (!this.profile) {
+      this.profile = user.profile || {}
     }
-    var artworksForks = user.artworks || []
-    var artworkPublished = user.profile.artworks || []
+    var artwork = user.artwork || []
     hg(this, {
       _class: {
         loading: false
       },
-      '#artworks-list-fork #artwork-fork': artworksForks.map(artwork => {
-        var status = '(Fork)'
-        var hrefLink = `/artwork/${artwork.key}/edit`
+      '#number': user.number,
+      '#artwork-index': {
+        _class: {
+          hidden: artwork.length === 0
+        }
+      },
+      '#artwork-row': artwork.map(work => {
+        var link = `/artwork/${work.key}`
+        var isFork = work.original ? ' (suggesting changes)' : ''
+        var isPublished = isFork || work.published ? '' : ' (draft)'
         return {
-          _text: `${artwork.title} ${status}` || `${artwork.key} ${status}`,
+          _text: `${work.title || work.key}${isFork}${isPublished}`,
           _attr: {
-            href: hrefLink
+            href: link
           }
         }
       }),
-      '#artworks-list #artwork': artworkPublished.map(artwork => {
-        var status = '(Published)'
-        var hrefLink = `/artwork/${artwork.key}`
-        return {
-          _text: `${artwork.title} ${status}` || `${artwork.key} ${status}`,
-          _attr: {
-            href: hrefLink
-          }
-        }
-      }),
-      '[name = firstname]': {
-        _value: this.userData.firstname
+      '[name=firstname]': {
+        _value: this.profile.firstname
       },
-      '[name = lastname]': {
-        _value: this.userData.lastname
+      '[name=lastname]': {
+        _value: this.profile.lastname
       },
-      '[name = bio]': {
-        _value: this.userData.bio
+      '[name=bio]': {
+        _value: this.profile.bio
       }
     })
+  }
+
+  onchange (evt) {
+    var target = evt.target
+    var property = target.name
+    var value = target.value
+    this.patch[`profiles/${app.auth.uid}/${property}`] = this.profile[property] = value
   }
 
   submit () {
     if (this.busy) {
       app.log('Please wait...')
       return
-    } else {
-      this.busy = true
     }
+    this.busy = true
     app.database.write(this.patch, err => {
       delete this.busy
       if (err) return app.error(err.message)
       app.log('Profile updated successfully')
     })
+  }
+
+  signout () {
+    app.firebase.auth().signOut()
+  }
+
+  deactivate () {
+    app.error('Not implemented')
   }
 })

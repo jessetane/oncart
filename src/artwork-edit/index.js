@@ -1,61 +1,202 @@
 import Page from '../page'
 import hg from 'hyperglue2'
 import patch from 'list-patch'
+import uploadFile from '../upload'
+import { deleteArtwork, deleteImage } from '../artwork-delete'
+import queue from 'queue'
+import combinations from 'combinations'
+import '../tagger'
 import '../artwork-edit-frames-single'
-import upload from '../upload'
-import deleteArtwork from '../artwork-delete'
+import '../chat'
+
+var sep = '􏿿'
 
 customElements.define('x-artwork-edit', class extends Page {
   constructor () {
     super()
-    this.bind('render', 'submit', 'onchange', 'onaddFrame', 'onremoveFrame', 'onreorder', 'ondelete', 'onsubmitToOwner')
+    this.level = 1
+    this.bind(
+      'render',
+      'submit',
+      'onchange',
+      'onaddFrame',
+      'onremoveFrame',
+      'onreorder',
+      'ondelete',
+      'onsubmitFork'
+    )
   }
 
   connectedCallback () {
     super.connectedCallback()
     this.classList.add('loading')
-    this.innerHTML = `<h1 id=title></h1>
-<div id=contributors>
-  <a id=person></a>
+    this.innerHTML = `<div class=header>
+  <x-back></x-back>
 </div>
-<form>
-  <div>Title</div>
-  <input name='title' placeholder='Enter Title'>
-  <div>Topics/tags/keywords</div>
-  <input name='tags' placeholder='Add tags'>
-  <div id=tagnote>*should include treatment, drug names, target locales, etc</div>
-  <div>Storyboard</div>
-  <div id=frames></div>
-  <button id=addFrame type='button'>Add Frame</button>
-  <button id=delete type=button>Delete</button>
-  <button id=submit></button>
-</form>
-<button id=submit-to-owner>SUBMIT TO OWNER</button>
-<a id=close class=button href=/>✖</a>
-<p>Submissions (merge one to publish)</p>
-<div id=submitted-forks>
-  <a id=submitted-fork></a>
+<div class=scroller>
+  <div class=content>
+    <h1 class=title></h1>
+    <form class=form>
+      <label>Collaborators</label>
+      <div id=collaborators-index>
+        <a id=person class=light></a>
+      </div>
+      <label>Title</label>
+      <input name=title placeholder=Title>
+      <label>Tags</label>
+      <div id=tagger></div>
+      <div class=note>* Should include treatment, drug names, target locales, etc</div>
+      <label>Storyboard</label>
+      <div id=frames></div>
+      <button id=add-frame type=button>Add a new frame</button>
+      <div id=controls>
+        <button id=submit></button>
+        <button id=submit-fork type=button></button>
+        <button id=delete type=button class=special>Delete</button>
+      </div>
+    </form>
+    <div id=chat class=form>
+      <label>Chat with owner</label>
+      <x-chat></x-chat>
+    </div>
+  </div>
 </div>`
-
+    this.tagger = document.createElement('x-tagger')
+    this.qs('#tagger').appendChild(this.tagger)
+    this.tagger.notFoundText = 'Not found, add this tag?'
+    this.chat = this.qs('x-chat')
     this.patch = {}
-    this.filesToRemove = []
+    this.filesToDelete = []
     this.key = app.uri.pathname.split('/')[2]
-    app.on('change', this.render)
     this.qs('form').on('change', this.onchange)
     this.qs('form').on('submit', this.submit)
-    this.qs('#addFrame').on('click', this.onaddFrame)
+    this.qs('#add-frame').on('click', this.onaddFrame)
     this.on('removeframe', this.onremoveFrame)
     this.on('reorder', this.onreorder)
     this.qs('#delete').on('click', this.ondelete)
-    this.qs('#submit-to-owner').on('click', this.onsubmitToOwner)
+    this.qs('#submit-fork').on('click', this.onsubmitFork)
+    app.on('change', this.render)
     this.render()
   }
 
   disconnectedCallback () {
     app.off('change', this.render)
+    this.chat.disconnectedCallback()
     if (this.artwork) {
       app.database.unload(this.artwork)
     }
+  }
+
+  render (evt) {
+    if (this.busy) return
+    if (!app.auth) {
+      app.navigate(`/signin?redirect=${app.uri.pathname}`, true)
+      return
+    }
+    if (this.key === 'create') {
+      this.create = true
+      this.key = app.database.create()
+    }
+    if (!this.create && !this.artwork) {
+      this.artwork = app.database.load(this.key, {
+        prefix: 'artwork',
+        link: {
+          collaborators: {
+            type: 'list',
+            each: {
+              prefix: 'profiles'
+            }
+          },
+          frames: {
+            type: 'list',
+            each: {
+              prefix: 'frames',
+              link: {
+                image: {
+                  prefix: 'files'
+                }
+              }
+            }
+          },
+          chat: {
+            type: 'list',
+            each: {
+              prefix: 'chat'
+            }
+          }
+        }
+      })
+    }
+    if (app.database.loading) return
+    if (!this.create && (this.artwork.notFound || this.artwork.data.owner !== app.auth.uid)) {
+      if (this.chat.artwork) {
+        this.chat.disconnectedCallback()
+      }
+      app.navigate(`/artwork/${this.key}`, true)
+      return
+    }
+    var data = this.data
+    var latest = data
+    if (!data) {
+      data = latest = this.data = this.create ? {} : this.artwork.serialize()
+      this.tagger.tags = data.tags ? data.tags.split(',') : []
+      this.tagger.render()
+      if (this.create) {
+        this.onaddFrame()
+      } else {
+        this.chat.artwork = this.artwork
+        this.chat.activate()
+      }
+    } else {
+      latest = this.create ? this.data : this.artwork.serialize()
+    }
+    var title = this.create ? `Create artwork` : `Edit artwork`
+    var action = this.create ? 'Create' : 'Save changes'
+    var collaborators = data.collaborators || []
+    if (collaborators.length === 0) collaborators.push(app.user.serialize().profile)
+    hg(this, {
+      _class: {
+        loading: false
+      },
+      '#collaborators-index #person': collaborators.map(person => {
+        return {
+          _text: person.lastname ? `${person.firstname} ${person.lastname}` : person.firstname,
+          _attr: {
+            href: `/profile/${person.key}`
+          }
+        }
+      }),
+      '[name=title]': {
+        _value: data.title
+      },
+      '.title': title,
+      '#submit': action,
+      '#submit-fork': {
+        _text: latest.submitted ? 'Withdraw submission' : 'Submit changes',
+        _class: {
+          hidden: !data.original
+        }
+      },
+      '#delete': {
+        _class: {
+          hidden: this.create
+        }
+      },
+      '#chat': {
+        _class: {
+          hidden: !data.original
+        }
+      }
+    })
+    var frames = (this.data.frames || [])
+    frames.forEach((frame, i) => {
+      frame.index = i
+    })
+    patch(this.qs('#frames'), {
+      key: 'key',
+      states: frames,
+      createElement: () => document.createElement('x-artwork-edit-frames-single')
+    })
   }
 
   onchange (evt) {
@@ -65,10 +206,16 @@ customElements.define('x-artwork-edit', class extends Page {
     var frameKey = evt.frameKey
     if (frameKey) {
       var frame = this.data.frames.find(frame => frame.key === frameKey)
-      frame[property] = value
-      this.patch[`objects/${frameKey}/${property}`] = value
+      if (property === 'image') {
+        if (frame.image && frame.image.key) {
+          this.filesToDelete.push(frame.image.key)
+        }
+      } else {
+        frame[property] = value
+        this.patch[`frames/${frameKey}/${property}`] = value
+      }
     } else {
-      this.patch[`objects/${this.key}/${property}`] = this.data[property] = value
+      this.patch[`artwork/${this.key}/${property}`] = this.data[property] = value
     }
   }
 
@@ -78,7 +225,7 @@ customElements.define('x-artwork-edit', class extends Page {
       key: app.database.create()
     }
     this.data.frames.push(frame)
-    this.patch[`objects/${this.key}/frames/${frame.key}`] = Date.now()
+    this.patch[`artwork/${this.key}/frames/${frame.key}`] = Date.now()
     this.render()
   }
 
@@ -86,160 +233,40 @@ customElements.define('x-artwork-edit', class extends Page {
     var deletedFrameKey = evt.target.state.key
     this.data.frames = this.data.frames.filter(frame => {
       if (frame.key === deletedFrameKey) {
-        if (frame.image && !frame.image.reference) {
-          this.filesToRemove.push(frame.image.key)
+        if (frame.image && frame.image.key) {
+          this.filesToDelete.push(frame.image.key)
         }
         return false
       } else {
         return true
       }
     })
-    this.patch[`objects/${deletedFrameKey}`] = null
-    this.patch[`objects/${this.key}/frames/${deletedFrameKey}`] = null
+    this.patch[`frames/${deletedFrameKey}`] = null
+    this.patch[`artwork/${this.key}/frames/${deletedFrameKey}`] = null
     this.render()
   }
 
   onreorder (evt) {
     var frameKey = evt.target.state.key
     var newIndex = evt.order
-    var frames = null
+    var frames = frames = Array.from(this.qs('#frames').children)
     if (this.artwork) {
-      frames = this.artwork.children.frames
       Object.assign(
         this.patch,
-        frames.reorder(frameKey, newIndex)
+        this.artwork.children.frames.reorder(frameKey, newIndex)
       )
+      this.data.frames = frames.map(frame => frame.state)
     } else {
       var now = Date.now()
-      frames = Array.from(this.qs('#frames').children)
       this.data.frames = frames.map(frame => {
-        var key = `objects/${this.key}/frames/${frame.state.key}`
+        var key = `artwork/${this.key}/frames/${frame.state.key}`
         if (this.patch[key] !== undefined) {
           this.patch[key] = now++
         }
         return frame.state
       })
     }
-  }
-
-  render (evt) {
-    if (!app.auth) {
-      app.navigate('/signin', true)
-      // TODO: add redirect
-      return
-    }
-    if (this.key === 'create') {
-      this.create = this.key === 'create'
-      this.key = app.database.create()
-    }
-    if (!this.create && !this.artwork) {
-      this.artwork = app.database.load(`objects/${this.key}`, {
-        type: 'map',
-        link: {
-          frames: {
-            type: 'list',
-            each: {
-              type: 'map',
-              prefix: 'objects'
-            }
-          },
-          forks: {
-            type: 'list',
-            each: {
-              type: 'map',
-              prefix: 'objects',
-              link: {
-                owner: {
-                  type: 'map',
-                  prefix: 'profiles'
-                }
-              }
-            }
-          },
-          contributors: {
-            type: 'list',
-            each: {
-              type: 'map',
-              prefix: 'profiles'
-            }
-          }
-        }
-      })
-    }
-    if (app.database.loading) return
-    var data = this.data
-    if (!data) {
-      data = this.data = this.create ? {} : this.artwork.serialize()
-    }
-    var title = this.create ? `Create ArtWork` : `Edit ArtWork`
-    var action = this.create ? 'Create' : 'Save'
-    var contributors = data.contributors || []
-    var submittedForks = data.forks || []
-    var isFork = !!data.parent
-    hg(this, {
-      _class: {
-        loading: false
-      },
-      '#contributors #person': contributors.map(person => {
-        return {
-          _text: person.lastname ? `${person.firstname} ${person.lastname}` : person.firstname,
-          _attr: {
-            href: `/profile/${person.key}`
-          }
-        }
-      }),
-      '[name = title]': {
-        _value: data.title
-      },
-      '[name = tags]': {
-        _value: data.tags
-      },
-      '#title': title,
-      '#submit': action,
-      '#delete': {
-        _class: {
-          hidden: this.create
-        }
-      },
-      '#submit-to-owner': {
-        _class: {
-          hidden: !isFork
-        }
-      },
-      '#submitted-forks #submitted-fork': submittedForks.map(fork => {
-        var title = fork.title ? fork.title : fork.key
-        var owner = (fork.owner.lastname ? `${fork.owner.firstname} ${fork.owner.lastname}` : fork.owner.firstname) || ''
-        return {
-          _text: `${title} by ${owner}`,
-          _attr: {
-            href: `/artwork/${fork.key}`
-          }
-        }
-      })
-    })
-    patch(this.qs('#frames'), {
-      key: 'key',
-      states: this.data.frames || [],
-      createElement: () => document.createElement('x-artwork-edit-frames-single')
-    })
-  }
-
-  onsubmitToOwner () {
-    if (this.busy) {
-      app.log('Please wait...')
-      return
-    } else {
-      this.busy = true
-    }
-    app.database.write({
-      [`objects/${this.key}/submitted`]: true
-    }, err => {
-      delete this.busy
-      if (err) {
-        return app.error(err.message)
-      }
-      app.log('Submitted to the owner')
-    })
+    app.emit('change')
   }
 
   submit (evt) {
@@ -249,82 +276,148 @@ customElements.define('x-artwork-edit', class extends Page {
     } else {
       this.busy = true
     }
-    if (this.create) {
-      this.patch[`artwork/${this.key}`] = Date.now()
-      this.patch[`objects/${this.key}/created`] = Date.now()
-      this.patch[`objects/${this.key}/owner`] = app.auth.uid
-      this.patch[`objects/${this.key}/contributors/${app.auth.uid}`] = Date.now()
-      this.patch[`profiles/${app.auth.uid}/artworks/${this.key}`] = Date.now()
+    if (!this.data.title) {
+      app.error('Missing title')
+      return
     }
-    var n = 0
-    var sawError = false
-    var filesToRemove = this.filesToRemove
-    var filesToUpload = []
-    var frameKeys = []
-    var done = err => {
-      if (sawError) return
-      if (err) {
-        delete this.busy
-        sawError = true
-        app.error(err.message)
+    var data = this.data
+    var patch = this.patch
+    var now = firebase.database.ServerValue.TIMESTAMP
+    var q = queue()
+    // base data
+    if (this.create) {
+      patch[`artwork/${this.key}/created`] = now
+      patch[`artwork/${this.key}/updated`] = now
+      patch[`artwork/${this.key}/owner`] = app.auth.uid
+      patch[`artwork/${this.key}/collaborators`] = { [app.auth.uid]: now }
+      patch[`artwork/${this.key}/title`] = data.title
+      patch[`drafts/${this.key}`] = now
+      patch[`users/${app.auth.uid}/artwork/${this.key}`] = now
+    } else {
+      patch[`artwork/${this.key}/updated`] = now
+    }
+    // tags
+    var prefix = this.data.published ? 'p' : 'd'
+    var previousTags = (this.data.tags ? this.data.tags.split(',') : []).sort()
+    var currentTags = this.tagger.tags.slice().sort()
+    var previousCombos = combinations(previousTags)
+    previousTags.forEach(tag => {
+      if (!currentTags.find(t => t === tag)) {
+        previousCombos.forEach(combo => {
+          if (combo.find(tt => tt === tag)) {
+            patch[`search/${prefix}${sep}${combo.join(sep)}/${this.key}`] = null
+          }
+        })
+      }
+    })
+    var currentCombos = combinations(currentTags)
+    currentTags.forEach(tag => {
+      if (!previousTags.find(t => t === tag)) {
+        currentCombos = currentCombos.filter(combo => {
+          combo = combo.join(sep)
+          if (!previousCombos.find(c => c.join(sep) === combo)) {
+            patch[`search/${prefix}${sep}${combo}/${this.key}`] = now
+            return false
+          }
+        })
+      }
+    })
+    patch[`artwork/${this.key}/tags`] = currentTags.join(',')
+    // file uploads
+    var uploads = []
+    var thumbnail = null
+    this.qsa('x-artwork-edit-frames-single').forEach((frame, i) => {
+      if (!frame.state.workingImage) {
+        thumbnail = i === 0 && frame.state.image && frame.state.image.key
         return
       }
-      if (--n > 0) return
-      this.dosave()
-    }
-    this.qsa('x-artwork-edit-frames-single').forEach(frame => {
-      if (!frame.state.image || frame.state.image.key) return
-      var input = frame.qs('[name="pic"]')
-      filesToUpload.push(input.files[0])
-      frameKeys.push(frame.state.key)
-    })
-    if (filesToUpload.length === 0 && filesToRemove.length === 0) {
-      this.dosave()
-      return
-    } else {
-      n = (filesToUpload.length ? 1 : 0) + filesToRemove.length
-      app.log('Update in progress...')
-    }
-    this.filesToRemove.forEach(key => {
-      app.firebase.storage()
-        .ref(key)
-        .delete()
-        .then(() => done())
-        .catch(done)
-    })
-    if (filesToUpload.length) {
-      var uploads = upload(filesToUpload, (err) => {
-        if (err) {
-          done(err)
-          return
-        }
-        uploads.forEach((upload, i) => {
-          var frameKey = frameKeys[i]
-          this.patch[`objects/${frameKey}/image`] = upload.meta
+      var frameKey = frame.state.key
+      q.push(cb => {
+        var key = app.database.create()
+        thumbnail = thumbnail || key
+        var type = null
+        var sizes = {}
+        var q2 = queue()
+        frame.files.forEach((file, i) => {
+          type = file.type
+          q2.push(cb2 => {
+            uploads.push(
+              uploadFile(`${key}-${i}`, file, (err, url) => {
+                if (err) return cb2(err)
+                sizes[i] = url
+                cb2()
+              })
+            )
+          })
         })
-        done()
+        q2.start(err => {
+          if (err) {
+            app.error(err.message)
+          } else {
+            patch[`frames/${frameKey}/image`] = key
+            patch[`files/${key}`] = {
+              type,
+              sizes,
+              references: {
+                [frameKey]: now
+              }
+            }
+          }
+          cb()
+        })
+      })
+    })
+    // progress
+    if (q.length) {
+      var statusInterval = setInterval(() => {
+        var total = uploads.reduce((acc, upload) => acc + upload.meta.size, 0)
+        var sent = uploads.reduce((acc, upload) => acc + upload.sent, 0)
+        app.log(`${Math.floor(sent / total * 100)}% uploaded...`)
+      }, 1000)
+    }
+    // file removals
+    if (!this.create) {
+      delete this.artwork.cache
+      var artwork = this.artwork.serialize()
+      var frames = artwork.frames || []
+      this.filesToDelete.forEach(fileKey => {
+        var frame = frames.find(frame => frame.image && frame.image.key === fileKey)
+        if (!frame) return
+        deleteImage(frame.image, frame.key, q)
       })
     }
-  }
-
-  dosave () {
-    var backup = this.data
-    delete this.data
-    app.database.write(this.patch, err => {
+    app.log(this.create
+      ? 'Creating artwork...'
+      : 'Updating artwork...')
+    q.start(err => {
       delete this.busy
+      clearInterval(statusInterval)
       if (err) {
-        this.data = backup
         return app.error(err.message)
       }
-      // TODO: navigate to artwork/ or to artwork/${randomKey}?
-      this.patch = {}
-      if (this.create) {
-        app.navigate('/', true)
-        app.log('Created succesfully')
-      } else {
-        app.log('Updated succesfully')
-        this.render()
-      }
+      var backup = this.data
+      delete this.data
+      // set thumbnail
+      patch[`artwork/${this.key}/thumb`] = thumbnail
+      // do write
+      app.database.write(patch, err => {
+        delete this.busy
+        if (err) {
+          this.data = backup
+          return app.error(err.message)
+        }
+        this.patch = {}
+        if (this.create) {
+          app.navigate(`/artwork/${this.key}`)
+          app.log('Artwork created succesfully')
+        } else {
+          this.render()
+          if ((!backup.original && backup.owner === app.auth.uid) || !backup.submitted) {
+            app.navigate(`/artwork/${this.key}`)
+          }
+          app.log('Artwork updated succesfully')
+        }
+      })
     })
   }
 
@@ -340,8 +433,31 @@ customElements.define('x-artwork-edit', class extends Page {
         return app.error(err.message)
       }
       delete this.busy
-      app.navigate('/', true)
+      app.navigate('/')
       app.log('Artwork deleted')
+    })
+  }
+
+  onsubmitFork () {
+    if (this.busy) {
+      app.log('Please wait...')
+      return
+    } else {
+      this.busy = true
+    }
+    var submitting = !this.artwork.data.submitted
+    app.database.write({
+      [`artwork/${this.key}/submitted`]: submitting
+        ? firebase.database.ServerValue.TIMESTAMP
+        : null
+    }, err => {
+      delete this.busy
+      if (err) {
+        return app.error(err.message)
+      }
+      app.log(submitting
+        ? 'Changes submitted succesfully'
+        : 'Submission withdrawn')
     })
   }
 })

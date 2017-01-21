@@ -1,0 +1,57 @@
+x-chat #messages-index {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 1.5rem;
+}
+
+x-chat #messages-index:empty {
+  margin-bottom: 0;
+}
+
+x-chat .message:empty {
+  display: none;
+}
+
+x-chat .message {
+  margin-top: 0.5rem;
+  margin-left: 0.5rem;
+  margin-right: auto;
+  max-width: 75%;
+  background-color: #EEE;
+  border-radius: 1rem;
+  padding: 0.5rem 1rem;
+  position: relative;
+  font-size: 0.9rem;
+  font-weight: 300;
+}
+
+x-chat .message:after {
+  content: "";
+  position: absolute;
+  left: -0.5rem;
+  bottom: 0;
+  width: 0.5rem;
+  height: 1rem;
+  border-right: 0.5rem solid #EEE;
+  border-bottom-right-radius: 1rem 0.5rem;
+}
+
+x-chat .message.me {
+  margin-left: auto;
+  margin-right: 0.5rem;
+  background-color: #7333FB;
+  color: #FFF;
+}
+
+x-chat .message.me:after {
+  left: auto;
+  right: -0.5rem;
+  border-left: 0.5rem solid #7333FB;
+  border-right: 0;
+  border-bottom-left-radius: 1rem 0.5rem;
+  border-bottom-right-radius: 0;
+}
+
+x-chat [name=message] {
+  /*font-weight: 300;*/
+}

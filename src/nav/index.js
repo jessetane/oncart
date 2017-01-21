@@ -8,7 +8,6 @@ customElements.define('x-nav', class extends HTMLElement {
   }
 
   connectedCallback () {
-    this.classList.add('hidden')
     this.innerHTML = `<div id=menu>
   <a id=home href=/>Home</a>
   <a id=about href=/about>About</a>
@@ -29,7 +28,7 @@ customElements.define('x-nav', class extends HTMLElement {
       if (app.auth) {
         app.firebase.auth().signOut()
       } else {
-        app.navigate('/signin?redirect=' + app.uri.pathname)
+        app.navigate(`/signin?redirect=${app.uri.pathname}`)
       }
     })
     setTimeout(() => {
@@ -45,9 +44,6 @@ customElements.define('x-nav', class extends HTMLElement {
       var userName = profile.firstname ? (profile.firstname + (profile.lastname ? (' ' + profile.lastname) : '')) : user.number
     }
     hg(this, {
-      _class: {
-        hidden: false
-      },
       '#toggle-auth': app.auth ? 'Sign out' : 'Sign in',
       '#profile': {
         _text: app.auth ? userName : '',

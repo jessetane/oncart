@@ -2,14 +2,11 @@
 import 'custom-elements'
 import 'elementary'
 
-// there is only one global, and this is it
-window.app = document.querySelector('x-app')
-
 import router from 'uri-router'
 import Rpc from 'websocket-rpc'
 import Hyperbase from 'hyperbase'
 import log from '../log'
-
+import '../header'
 import '../nav'
 import '../auth-signin'
 import '../auth-verify'
@@ -22,6 +19,10 @@ import '../terms'
 import '../artwork-edit'
 import '../artwork-index'
 import '../artwork-single'
+import '../buttons'
+
+// there is only one global, and this is it
+window.app = document.querySelector('x-app')
 
 customElements.define('x-app', class extends HTMLElement {
   constructor () {
@@ -29,6 +30,7 @@ customElements.define('x-app', class extends HTMLElement {
     this.bind('onchange')
     this.on('change', this.onchange)
     this.uri = router.uri
+    this.uris = []
     this.server = new Rpc({
       serialize: JSON.stringify,
       deserialize: JSON.parse
@@ -59,21 +61,18 @@ customElements.define('x-app', class extends HTMLElement {
       var artworkOpts = {
         type: 'list',
         each: {
-          type: 'map',
-          prefix: 'objects'
+          prefix: 'artwork'
         }
       }
       this.user = this.database.load(`users/${auth.uid}`, {
-        type: 'map',
         link: {
           profile: {
-            type: 'map',
             prefix: 'profiles',
             link: {
-              artworks: artworkOpts
+              artwork: artworkOpts
             }
           },
-          artworks: artworkOpts
+          artwork: artworkOpts
         }
       })
     } else {
@@ -99,7 +98,6 @@ customElements.define('x-app', class extends HTMLElement {
     if (this.view) this.view.remove()
     this.lang = window.localStorage.language || navigator.language.split('-')[0]
     var mapOpts = {
-      type: 'map',
       link: {
         [`i18n/${this.lang}`]: {
           type: 'map'
@@ -116,6 +114,12 @@ customElements.define('x-app', class extends HTMLElement {
     this.router = router({
       routes: [
         ['.*', uri => {
+          if (this.replacing) {
+            delete this.replacing
+          } else {
+            if (uri.back) this.uris.pop()
+            this.uris.push(uri)
+          }
           this.uri = uri
           document.documentElement.classList.remove('menu')
           this.emit('change')
@@ -134,8 +138,8 @@ customElements.define('x-app', class extends HTMLElement {
     if (!this.database.loading && this.auth) {
       var user = this.user.serialize()
       if (!user.profile || !user.profile.firstname) {
-        if (pathname !== '/accountsetup') {
-          this.navigate(`/accountsetup?redirect=${app.uri.pathname}`, true)
+        if (pathname !== '/setup') {
+          this.navigate(`/setup?redirect=${app.uri.pathname}`)
           return
         }
       }
@@ -155,7 +159,7 @@ customElements.define('x-app', class extends HTMLElement {
       this.viewName = 'x-auth-signin'
     } else if (/^\/authenticate/.test(pathname)) {
       this.viewName = 'x-auth-verify'
-    } else if (/^\/accountsetup/.test(pathname)) {
+    } else if (/^\/setup/.test(pathname)) {
       this.viewName = 'x-account-setup'
     } else if (/^\/artwork\/create/.test(pathname)) {
       this.viewName = 'x-artwork-edit'
@@ -197,27 +201,53 @@ customElements.define('x-app', class extends HTMLElement {
     var viewName = this.viewName
     var view = this.view
     if (view) {
-      if (view.tagName.toLowerCase() === viewName && pathname === this.pathname) {
+      if (this.wantsReuse || view.tagName.toLowerCase() === viewName && pathname === this.pathname) {
+        delete this.wantsReuse
+        this.pathname = pathname
         return
-      } else if (view.hide) {
+      }
+    }
+    this.pathname = pathname
+    this.view = document.createElement(viewName)
+    var lastLevel = view && view.level || 0
+    var nextLevel = this.view.level || 0
+    this.uri.reverse = this.uri.back || this.wantsBack || lastLevel > nextLevel
+    delete this.wantsBack
+    if (view) {
+      if (view.hide) {
         view.hide(() => view.remove())
       } else {
         view.remove()
       }
     }
-    this.pathname = pathname
-    this.view = document.createElement(viewName)
     this.appendChild(this.view)
   }
 
   // public apis
 
   navigate (location, replace) {
+    if (replace) {
+      this.replacing = true
+    }
     router.push(location, replace)
   }
 
+  search (query, replace) {
+    if (replace) {
+      this.replacing = true
+    }
+    router.search(query, replace)
+  }
+
   back () {
-    router.pop()
+    if (this.uris.length > 1) {
+      this.wantsBack = true
+      this.uris.pop()
+      var uri = this.uris.pop()
+      router.push(uri.pathname + uri.search + uri.hash)
+    } else {
+      router.push('/')
+    }
   }
 
   log () {

@@ -1,9 +1,57 @@
-x-artwork-edit #close {
-  position: absolute;
-  left: 0;
-  margin: 1rem;
+x-artwork-edit.page .scroller .content {
+  text-align: left;
+  max-width: 480px;
 }
-x-artwork-edit #contributors {
+
+x-artwork-edit #collaborators-index {
   display: flex;
   flex-direction: column;
+  align-self: flex-start;
+}
+
+x-artwork-edit .note {
+  margin-top: 0.5rem;
+}
+
+x-artwork-edit #frames {
+  text-align: center;
+}
+
+x-artwork-edit #frames:empty {
+  display: none;
+}
+
+x-artwork-edit #add-frame {
+  align-self: center;
+  margin-top: 1.5rem;
+  padding: 0.5rem;
+  background-color: transparent;
+  color: #C0C0C0;
+}
+
+x-artwork-edit #add-frame:hover {
+  color: #a5a5a5;
+}
+
+x-artwork-edit #controls {
+  display: flex;
+  flex-direction: column;
+  margin-top: 1rem;
+}
+
+x-artwork-edit #chat {
+  margin-top: 2.5rem;
+}
+
+x-artwork-edit x-tagger .tags {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+x-artwork-edit x-tagger #current {
+  padding-bottom: 1rem;
+}
+
+x-artwork-edit x-tagger #suggestions {
+  padding-top: 0.5rem;
 }

@@ -1,22 +1,25 @@
 x-log {
   position: fixed;
   z-index: 2;
-  bottom: 0;
-  right: 0;
+  top: 3.75rem;
+  width: 100%;
+  pointer-events: none;
   display: flex;
-  padding-right: 30px;
-  padding-bottom: 30px;
-  flex-direction: column;
-  font-weight: bold;
+  justify-content: center;
+  padding: 1rem;
+  flex-direction: column-reverse;
 }
 
 x-log .message {
-  background: #333;
+  text-align: center;
+  background: #000;
   padding: 1em;
+  margin: auto;
   margin-bottom: 2px;
-  margin-left: auto;
   min-height: 0;
+  max-width: 480px;
   color: #FFF;
+  opacity: 0.9;
   transition: transform 0.3s,
               opacity 0.3s,
               height 0.3s,
@@ -26,7 +29,7 @@ x-log .message {
 }
 
 x-log .message.before {
-  transform: translate(0, 100%);
+  transform: translate(0, -100%);
   opacity: 0;
   height: 0;
   margin: 0;
@@ -35,12 +38,18 @@ x-log .message.before {
 }
 
 x-log .message.after {
-  transform: translate(0, -100%);
+  transform: translate(0, 100%);
   opacity: 0;
   transition: transform 1s,
               opacity 1s;
 }
 
 x-log .message.error {
-  background: #FF6622;
+  background: #fb334b;
+}
+
+@media (min-width: 768px) {
+  html.show-nav x-log {
+    padding-left: 7.5rem;
+  }
 }

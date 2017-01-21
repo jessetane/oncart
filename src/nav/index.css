@@ -8,14 +8,9 @@ x-nav {
 
 x-nav x-toggle {
   position: absolute;
-/*  top: 0;
-  left: 0;
-  padding: 2rem;*/
-  width: 4rem;
-  height: 4rem;
+  width: 3.75rem;
+  height: 3.75rem;
   right: 0;
-/*  border: 0;
-  background-color: #222;*/
 }
 
 x-nav #menu {
@@ -29,11 +24,17 @@ x-nav #menu {
   flex-direction: column;
   justify-content: flex-end;
   align-items: flex-start;
-  padding: 1rem;
+  padding: 2rem;
   transition: transform 0.35s;
   transform: translateX(100%);
-  background-color: #FFF;
-  box-shadow: 0 0 25px rgba(0,0,0,0.1);
+  background-color: #000;
+  color: #FFF;
+  /*box-shadow: 0 0 25px rgba(0,0,0,0.1);*/
+}
+
+x-nav #menu a {
+  color: #FFF;
+  font-size: 1.5rem;
 }
 
 html.menu x-nav #menu {
@@ -45,5 +46,5 @@ x-nav #email {
 }
 
 x-nav #toggle-auth {
-  margin-top: 0.5rem;
+  margin-top: 2rem;
 }

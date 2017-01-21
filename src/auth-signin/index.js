@@ -8,13 +8,18 @@ customElements.define('x-auth-signin', class extends Page {
 
   connectedCallback () {
     super.connectedCallback()
-    this.innerHTML = `<div>
-  <form>
-    <h1 id=title>Please sign in</h1>
-    <input placeholder="Enter your phone number">
-    <button>Sign in</button>
-    <div id=disclaimer>* Your phone number will only be used for authentication purposes.</div>
-  </form>
+    this.innerHTML = `<div class=header>
+  <x-back></x-back>
+</div>
+<div class=scroller>
+  <div class=content>
+    <h1 class=title>Sign In</h1>
+    <form class=form>
+      <input placeholder="Enter your phone number">
+      <button>Sign in</button>
+      <div id=disclaimer>* Your phone number will only be used for authentication purposes.</div>
+    </form>
+  </div>
 </div>`
     this.on('submit', this.submit)
     setTimeout(() => {
@@ -40,9 +45,8 @@ customElements.define('x-auth-signin', class extends Page {
         app.error(err.message)
         return
       }
-      app.navigate('/authenticate', true)
-      app.log('Authentication code sent')
+      app.navigate(`/authenticate${app.uri.search}`)
     })
-    app.log('Sending authentication code...')
+    app.log('Sending you a code')
   }
 })

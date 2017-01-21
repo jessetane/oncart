@@ -7,7 +7,12 @@ customElements.define('x-artwork-index-row', class extends HTMLElement {
   }
 
   connectedCallback () {
-    this.innerHTML = `<a id='link' href = artwork/${this.state.key}></a>`
+    this.innerHTML = `<a id=link href=artwork/${this.state.key}>
+  <div id=image></div>
+  <div id=tags>
+    <div id=tag></div>
+  </div>
+</a>`
     app.on('change', this.render)
     this.render()
   }
@@ -18,8 +23,23 @@ customElements.define('x-artwork-index-row', class extends HTMLElement {
 
   render () {
     if (app.database.loading) return
+    var state = this.state
+    var image = state.thumb && state.thumb.sizes && state.thumb.sizes[0]
+    var tags = state.tags
+      ? state.tags.split(',').slice(0, 3)
+      : ['?']
+    while (tags.length < 3) tags.push(null)
+    tags = tags.map(tag => tag ? `#${tag.toLowerCase()}` : { _html: '&nbsp;' })
     hg(this, {
-      '#link': this.state.title || this.state.key
+      _class: {
+        empty: !image
+      },
+      '#image': {
+        _attr: {
+          style: image ? `background-image:url('${image}');` : null
+        }
+      },
+      '#tag': tags
     })
   }
 })

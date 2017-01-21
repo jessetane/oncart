@@ -1,13 +1,99 @@
 x-artwork-edit-frames-single {
-  background-color: red;
-  display: block;
-  margin-top: 0.5rem;
-  margin-bottom: 0.5rem;
+  display: block !important;
+  margin-top: 1.5rem;
+  text-align: left;
 }
+
+x-artwork-edit-frames-single:first-child {
+  margin-top: 1rem;
+}
+
+x-artwork-edit-frames-single.reordering {
+  margin-top: 0;
+}
+
+x-artwork-edit-frames-single #header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
 x-artwork-edit-frames-single #grip {
+  color: #C0C0C0;
+  font-size: 0.9rem;
+  flex-grow: 1;
+  padding-bottom: 0.5rem;
   cursor: grab;
 }
-x-artwork-edit-frames-single #output {
+
+x-artwork-edit-frames-single #header #remove-frame {
+  margin: 0;
+  padding: 0;
+  padding-bottom: 0.5rem;
+  background: transparent;
+  color: #C0C0C0;
+  font-size: 0.9rem;
+}
+
+x-artwork-edit-frames-single #header #remove-frame:hover {
+  background: transparent;
+  color: #a5a5a5;
+}
+
+x-artwork-edit-frames-single #image {
   display: block;
+  position: relative;
+  width: 100%;
+}
+
+x-artwork-edit-frames-single #image #icon {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+  justify-content: center;
+  align-items: center;
+}
+
+x-artwork-edit-frames-single #image #icon svg {
+  width: 20%;
+  height: 20%;
+  fill: #d8d8d8;
+}
+
+x-artwork-edit-frames-single #image #background {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+x-artwork-edit-frames-single #image input {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  border: 0;
+  cursor: pointer;
+}
+
+x-artwork-edit-frames-single #image.empty {
+  background-color: #F2F2F2;
+}
+
+x-artwork-edit-frames-single #image.empty #icon {
+  display: flex;
+}
+
+x-artwork-edit-frames-single [name=caption] {
+  margin-top: 0.5rem;
   width: 100%;
 }

@@ -40,23 +40,20 @@ exports.signin = function (number, cb) {
       }
       function createCode () {
         var code = Array.from(crypto.randomBytes(5)).map(c => Math.floor(c / 255 * 15).toString(16)).join('')
-        db.auth.createCustomToken(uid).then(token => {
-          db.child(`auth/${code}`).set({
-            date: db.TIMESTAMP,
-            number,
-            uid,
-            token
-          }, err => {
-            if (err) return cb(err)
-            sms.send(number, `Your authentication code is: ${code}`, err => {
-              if (err) {
-                cb(new Error('Failed to send authentication code'))
-                return
-              }
-              cb()
-            })
+        db.child(`auth/${code}`).set({
+          created: db.TIMESTAMP,
+          number,
+          uid
+        }, err => {
+          if (err) return cb(err)
+          sms.send(number, `Your authentication code is: ${code}`, err => {
+            if (err) {
+              cb(new Error('Failed to send authentication code'))
+              return
+            }
+            cb()
           })
-        }).catch(err => cb(err))
+        })
       }
     })
   })
@@ -77,7 +74,7 @@ exports.authenticate = function (code, cb) {
     if (!grant) {
       return cb(new Error('Invalid code'))
     }
-    db.child(`users/${grant.uid}/date`).transaction(value => {
+    db.child(`users/${grant.uid}/created`).transaction(value => {
       return value || db.TIMESTAMP
     }, err => {
       if (err) return cb(err)
@@ -88,7 +85,9 @@ exports.authenticate = function (code, cb) {
         if (err) return cb(err)
         ref.remove(err => {
           if (err) return cb(err)
-          cb(null, grant.token)
+          db.auth.createCustomToken(grant.uid).then(token => {
+            cb(null, token)
+          }).catch(cb)
         })
       })
     })

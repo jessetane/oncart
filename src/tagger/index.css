@@ -1,0 +1,60 @@
+x-tagger {
+  display: block;
+}
+
+x-tagger .tags {
+  display: flex;
+  flex-wrap: wrap;
+  user-select: none;
+  padding: 0.5rem;
+  padding-top: 0;
+}
+
+x-tagger .tags:empty {
+  padding: 0 !important;
+}
+
+x-tagger input {
+  display: block;
+  width: 100%;
+}
+
+x-tagger .tag {
+  margin-top: 0.5rem;
+  margin-right: 0.5rem;
+  font-size: 0.8rem;
+  display: flex;
+  align-items: center;
+  background-color: #F2F2F2;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  color: #999;
+}
+
+x-tagger .tag:hover {
+  background-color: #E5E5E5;
+}
+
+x-tagger .tag > * {
+  padding: 0.25rem;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+}
+
+x-tagger .tag #remove {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.5rem;
+  margin-left: -0.5rem;
+}
+
+x-tagger .tag.no-results {
+  background-color: transparent !important;
+  cursor: default;
+}
+
+x-tagger .tag.no-results > * {
+  padding-left: 0;
+}

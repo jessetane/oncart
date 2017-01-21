@@ -3,3 +3,15 @@ x-profile-public #close {
   left: 0;
   margin: 1rem;
 }
+
+x-profile-public #artwork-index {
+  margin-top: 1.5rem;
+}
+
+x-profile #artwork-row {
+  margin-top: 0.5rem;
+}
+
+x-profile #artwork-row:first-child {
+  margin-top: 0;
+}

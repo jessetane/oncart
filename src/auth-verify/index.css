@@ -1,22 +1,28 @@
+x-auth-verify.page .scroller .content {
+  margin-top: auto;
+}
+
+x-auth-verify.page .title {
+  margin-bottom: 1.5rem;
+}
+
 x-auth-verify {
   padding: 1rem;
-  display: flex;
-  justify-content: center;
-  align-items: center;
   text-align: center;
 }
 
 x-auth-verify #instructions {
   margin-bottom: 1rem;
+  color: #C0C0C0;
 }
 
 x-auth-verify .row {
   justify-content: center;
 }
 
-x-auth-verify input {
-  width: 3.5rem;
+x-auth-verify .form input {
+  width: 3.25rem;
   display: block;
   text-align: center;
-  font-size: 2.5rem;
+  font-size: 2.25rem;
 }

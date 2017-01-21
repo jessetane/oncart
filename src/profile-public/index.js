@@ -4,20 +4,31 @@ import hg from 'hyperglue2'
 customElements.define('x-profile-public', class extends Page {
   constructor () {
     super()
+    this.level = 2
     this.bind('render')
   }
 
   connectedCallback () {
     super.connectedCallback()
     this.classList.add('loading')
-    this.innerHTML = `<h1 id=title></h1>
-    <h2>Bio:</h2>
-    <p id=bio></p>
-    <h2>My Comics</h2>
-    <div id=artworks-list>
-      <a id=artwork></a>
+    this.innerHTML = `<div class=header>
+  <x-back></x-back>
+</div>
+<div class=scroller>
+  <div class="content text">
+    <h1 class=title></h1>
+    <form class=form>
+      <label>Bio</label>
+      <div id=bio></div>
+      <div id=artwork-index>
+        <label>Their Artwork</label>
+        <div id=index>
+          <a id=artwork-row class=light></a>
+        </div>
+      </div>
     </div>
-    <a id=close class=button href=/>✖</a>`
+  </div>
+</div>`
     this.key = app.uri.pathname.split('/')[2]
     app.on('change', this.render)
     this.render()
@@ -30,13 +41,11 @@ customElements.define('x-profile-public', class extends Page {
   render () {
     if (!this.profile) {
       this.profile = app.database.load(`profiles/${this.key}`, {
-        type: 'map',
         link: {
-          artworks: {
+          artwork: {
             type: 'list',
             each: {
-              type: 'map',
-              prefix: 'objects'
+              prefix: 'artwork'
             }
           }
         }
@@ -44,23 +53,27 @@ customElements.define('x-profile-public', class extends Page {
     }
     if (app.database.loading) return
     var profile = this.profile.serialize()
-    var artworkPublished = profile.artworks || []
+    var artwork = profile.artwork || []
     hg(this, {
       _class: {
         loading: false
       },
-      '#artworks-list #artwork': artworkPublished.map(artwork => {
-        var status = '(Published)'
-        var hrefLink = `/artwork/${artwork.key}`
+      '.title': profile.lastname === undefined ? `${profile.firstname}` : `${profile.firstname} ${profile.lastname}`,
+      '#bio': profile.bio || 'None yet',
+      '#artwork-index': {
+        _class: {
+          hidden: artwork.length === 0
+        }
+      },
+      '#artwork-row': artwork.map(work => {
+        var hrefLink = `/artwork/${work.key}`
         return {
-          _text: `${artwork.title} ${status}` || `${artwork.key} ${status}`,
+          _text: `${work.title || work.key}`,
           _attr: {
             href: hrefLink
           }
         }
-      }),
-      '#title': profile.lastname !== 'undefined' ? `Profile of ${profile.firstname}` : `Profile of ${profile.firstname} ${profile.lastname}`,
-      '#bio': profile.bio
+      })
     })
   }
 })

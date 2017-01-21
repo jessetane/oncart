@@ -1,6 +1,5 @@
 import Page from '../page'
 import hg from 'hyperglue2'
-import template from './index.html'
 
 customElements.define('x-account-setup', class extends Page {
   constructor () {
@@ -11,15 +10,27 @@ customElements.define('x-account-setup', class extends Page {
   connectedCallback () {
     super.connectedCallback()
     this.classList.add('loading')
-    this.innerHTML = template
+    this.innerHTML = `<div class=header>
+  <x-back></x-back>
+  <h1 class=title>Account Setup</h1>
+</div>
+<div class=scroller>
+  <div class=content>
+    <form class=form>
+      <label>First name</label>
+      <input name=firstname placeholder="Enter your First Name">
+      <label>Last name</label>
+      <input name=lastname placeholder="Enter your Last Name">
+      <button>Submit</button>
+    </form>
+    <x-comics-index></x-comics-index>
+  </div>
+</div>`
     this.patch = {}
     app.on('change', this.render)
     this.qs('form').on('change', this.onchange)
     this.qs('form').on('submit', this.submit)
     this.render()
-    this.qs('#toggle-auth').on('click', () => {
-      app.firebase.auth().signOut()
-    })
   }
 
   disconnectedCallback () {
@@ -35,7 +46,7 @@ customElements.define('x-account-setup', class extends Page {
 
   render () {
     if (!app.auth) {
-      app.navigate('/signin', true)
+      app.navigate('/signin')
       return
     }
     if (app.database.loading) return
@@ -66,9 +77,8 @@ customElements.define('x-account-setup', class extends Page {
     app.database.write(this.patch, err => {
       delete this.busy
       if (err) return app.error(err.message)
-      app.log('Account set up successfully')
+      app.log(`Welcome  ${this.userData.firstname}`)
       app.navigate(app.uri.query.redirect || '/', true)
     })
   }
-
 })

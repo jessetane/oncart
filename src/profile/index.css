@@ -1,13 +1,29 @@
-x-profile #close {
-  position: absolute;
-  left: 0;
-  margin: 1rem;
+x-profile #artwork-index {
+  margin-top: 2.5rem;
 }
-x-profile #artworks-list {
+
+x-profile #artwork-row {
+  margin-top: 0.5rem;
+}
+
+x-profile #artwork-row:first-child {
+  margin-top: 0;
+}
+
+x-profile #artwork-index #index {
   display: flex;
   flex-direction: column;
+  text-align: left;
 }
-x-profile #artworks-list-fork {
-  display: flex;
-  flex-direction: column;
+
+x-profile button {
+  margin-top: 0.5rem;
+}
+
+x-profile #buttons {
+  margin-top: 2rem;
+}
+
+x-profile #buttons button {
+  width: 100%;
 }
