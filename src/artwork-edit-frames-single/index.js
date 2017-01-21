@@ -77,20 +77,24 @@ customElements.define('x-artwork-edit-frames-single', class extends HTMLElement 
     img.onload = () => {
       window.URL.revokeObjectURL(url)
       var ratio = img.width / img.height
-      var sizes = [ 640, 960, 1536 ]
+      var sizes = [
+        [640, 0.65],
+        [960, 0.75],
+        [1536,0.95]
+      ]
       var q = queue({ concurrency: 1 })
       this.files = []
       sizes.forEach(size => {
         q.push(cb => {
           var canvas = document.createElement('canvas')
-          var w = canvas.width = ratio * size
-          var h = canvas.height = size
+          var w = canvas.width = ratio * size[0]
+          var h = canvas.height = size[0]
           var ctx = canvas.getContext('2d')
           ctx.drawImage(img, 0, 0, w, h)
           canvas.toBlob(blob => {
             this.files.push(blob)
             cb()
-          }, 'image/jpeg', 0.9)
+          }, 'image/jpeg', size[1])
         })
       })
       q.start(err => {
