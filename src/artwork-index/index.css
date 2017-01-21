@@ -9,6 +9,7 @@ x-artwork-index #index {
 }
 
 x-artwork-index #index:empty:after {
+  display: block;
   content: "No artwork found";
   margin: 1.5rem;
   color: #CCC;
