@@ -1,5 +1,6 @@
 x-auth-verify.page .scroller .content {
   margin-top: auto;
+  max-width: 320px;
 }
 
 x-auth-verify.page .title {

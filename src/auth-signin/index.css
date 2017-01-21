@@ -1,5 +1,6 @@
 x-auth-signin.page .scroller .content {
   margin-top: auto;
+  max-width: 320px;
 }
 
 x-auth-signin.page .title {
