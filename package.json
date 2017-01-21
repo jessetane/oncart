@@ -13,7 +13,6 @@
   "dependencies": {
     "combinations": "^0.1.1",
     "custom-elements": "jessetane/custom-elements#0.0.14",
-    "drag-drop": "^2.13.1",
     "elementary": "jessetane/elementary#3.0.0",
     "firebase-admin": "^4.0.3",
     "hyperbase": "^2.2.8",
