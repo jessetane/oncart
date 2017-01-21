@@ -1,6 +1,7 @@
 // shims
 import 'custom-elements'
 import 'elementary'
+import '../shims/canvas-to-blob'
 
 import router from 'uri-router'
 import Rpc from 'websocket-rpc'
