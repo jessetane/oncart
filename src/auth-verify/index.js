@@ -76,7 +76,7 @@ customElements.define('x-auth-verify', class extends Page {
         }
         app.firebase.auth().signInWithCustomToken(token).then(() => {
           app.once('change', () => {
-            app.navigate(app.uri.query.redirect || '/')
+            app.navigate(app.uri.query.redirect || '/', true)
             app.log('Welcome')
           })
         }).catch(err => {

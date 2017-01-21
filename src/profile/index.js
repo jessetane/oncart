@@ -4,7 +4,6 @@ import hg from 'hyperglue2'
 customElements.define('x-profile', class extends Page {
   constructor () {
     super()
-    this.level = 2
     this.bind('render', 'onchange', 'submit', 'deactivate')
   }
 
@@ -54,7 +53,7 @@ customElements.define('x-profile', class extends Page {
 
   render () {
     if (!app.auth) {
-      app.navigate(`/signin?redirect=${app.uri.pathname}`)
+      app.navigate(`/signin?redirect=${app.uri.pathname}`, true)
       return
     }
     if (app.database.loading) return

@@ -6,7 +6,6 @@ import text from './index.md'
 customElements.define('x-terms', class extends Page {
   constructor () {
     super()
-    this.level = 2
     this.bind('render')
   }
 

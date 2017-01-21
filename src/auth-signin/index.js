@@ -45,7 +45,7 @@ customElements.define('x-auth-signin', class extends Page {
         app.error(err.message)
         return
       }
-      app.navigate(`/authenticate${app.uri.search}`)
+      app.navigate(`/authenticate${app.uri.search}`, true)
     })
     app.log('Sending you a code')
   }

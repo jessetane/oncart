@@ -139,7 +139,7 @@ customElements.define('x-app', class extends HTMLElement {
       var user = this.user.serialize()
       if (!user.profile || !user.profile.firstname) {
         if (pathname !== '/setup') {
-          this.navigate(`/setup?redirect=${app.uri.pathname}`)
+          this.navigate(`/setup?redirect=${app.uri.pathname}`, true)
           return
         }
       }
@@ -240,8 +240,8 @@ customElements.define('x-app', class extends HTMLElement {
   }
 
   back () {
+    this.wantsBack = true
     if (this.uris.length > 1) {
-      this.wantsBack = true
       this.uris.pop()
       var uri = this.uris.pop()
       router.push(uri.pathname + uri.search + uri.hash)

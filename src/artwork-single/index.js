@@ -9,7 +9,6 @@ var sep = '􏿿'
 customElements.define('x-artwork-single', class extends Page {
   constructor () {
     super()
-    this.level = 1
     this.bind(
       'render',
       'onaction1',
@@ -271,7 +270,7 @@ customElements.define('x-artwork-single', class extends Page {
   fork (sync) {
     if (!app.auth) {
       app.log('To collaborate you must sign in first')
-      app.navigate(`/signin?redirect=${app.uri.pathname}`)
+      app.navigate(`/signin?redirect=${app.uri.pathname}`, true)
       return
     }
     if (this.busy) {

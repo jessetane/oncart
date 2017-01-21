@@ -4,7 +4,6 @@ import hg from 'hyperglue2'
 customElements.define('x-profile-public', class extends Page {
   constructor () {
     super()
-    this.level = 2
     this.bind('render')
   }
 

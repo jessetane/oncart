@@ -28,7 +28,7 @@ customElements.define('x-nav', class extends HTMLElement {
       if (app.auth) {
         app.firebase.auth().signOut()
       } else {
-        app.navigate(`/signin?redirect=${app.uri.pathname}`)
+        app.navigate(`/signin?redirect=${app.uri.pathname}`, true)
       }
     })
     setTimeout(() => {

@@ -14,7 +14,6 @@ var sep = '􏿿'
 customElements.define('x-artwork-edit', class extends Page {
   constructor () {
     super()
-    this.level = 1
     this.bind(
       'render',
       'submit',
