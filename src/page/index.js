@@ -8,7 +8,6 @@ export default class Page extends HTMLElement {
         this.classList.add('hide')
       }
       window.getComputedStyle(this).display
-      delete this._showPending
       this.classList.remove('hide')
       this.classList.add('show')
       this.once('transitionend', () => {
@@ -30,11 +29,6 @@ export default class Page extends HTMLElement {
     if (!app.uri.reverse) {
       this.classList.add('hide')
     }
-    if (this._showPending) {
-      clearTimeout(this._showPending)
-      cb()
-    } else {
-      this.once('transitionend', cb)
-    }
+    this.once('transitionend', cb)
   }
 }
