@@ -29,6 +29,12 @@ customElements.define('x-artwork-single', class extends Page {
     <div id=collaborators>
       <a id=person class=light></a>
     </div>
+    <div id=collaborations class=form>
+      <label>Submissions</label>
+      <div class=index>
+        <a id=submission class=light></a>
+      </div>
+    </div>
     <div id=tags>
       <div class=tag></div>
     </div>
@@ -45,12 +51,6 @@ customElements.define('x-artwork-single', class extends Page {
       <button id=action1></button>
       <button id=action2></button>
       <button id=publish></button>
-    </div>
-    <div id=collaborations class=form>
-      <label>Submissions</label>
-      <div class=index>
-        <a id=submission class=light></a>
-      </div>
     </div>
     <div id=chat class=form>
       <label>Chat with collaborator</label>
@@ -166,6 +166,10 @@ customElements.define('x-artwork-single', class extends Page {
       if (artwork.original && artwork.original.updated > artwork.created) {
         action2 = 'Sync'
       }
+      if (artwork.original && !this.chat.artwork) {
+        this.chat.artwork = this.artwork
+        this.chat.activate()
+      }
     } else if (isOwnerOfOriginal) {
       action1 = 'Merge changes'
       if (!this.chat.artwork) {
@@ -191,6 +195,15 @@ customElements.define('x-artwork-single', class extends Page {
           _text: person.lastname ? `${person.firstname} ${person.lastname}` : person.firstname,
           _attr: {
             href: `/profile/${person.key}`
+          }
+        }
+      }),
+      '#collaborations #submission': forks.map(fork => {
+        var owner = (fork.owner.lastname ? `${fork.owner.firstname} ${fork.owner.lastname}` : fork.owner.firstname) || ''
+        return {
+          _text: `By ${owner} on ${new Date(fork.submitted).toLocaleString()}`,
+          _attr: {
+            href: `/artwork/${fork.key}`
           }
         }
       }),
@@ -235,25 +248,16 @@ customElements.define('x-artwork-single', class extends Page {
           hidden: !isOwner || artwork.original
         }
       },
-      '#chat': {
-        _class: {
-          hidden: !isOwnerOfOriginal
-        }
-      },
       '#collaborations': {
         _class: {
           hidden: forks.length === 0
         }
       },
-      '#collaborations #submission': forks.map(fork => {
-        var owner = (fork.owner.lastname ? `${fork.owner.firstname} ${fork.owner.lastname}` : fork.owner.firstname) || ''
-        return {
-          _text: `By ${owner} on ${new Date(fork.submitted).toLocaleString()}`,
-          _attr: {
-            href: `/artwork/${fork.key}`
-          }
+      '#chat': {
+        _class: {
+          hidden: !isOwner || !artwork.original && !isOwnerOfOriginal
         }
-      })
+      }
     })
   }
 

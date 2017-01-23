@@ -171,6 +171,11 @@ customElements.define('x-artwork-edit', class extends Page {
           }
         }
       }),
+      '#chat': {
+        _class: {
+          hidden: !data.original
+        }
+      },
       '[name=title]': {
         _value: data.title
       },

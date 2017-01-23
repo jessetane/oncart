@@ -16,6 +16,24 @@ x-artwork-single #collaborators:not(:empty):before {
   margin-right: 0.5rem;
 }
 
+x-artwork-single #collaborations {
+  margin-top: 2rem;
+  text-align: left;
+}
+
+x-artwork-single #collaborations #index:empty:after {
+  content: "No submissions yet";
+}
+
+x-artwork-single #collaborations #submission {
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+x-artwork-single #collaborations #submission:last-child {
+  margin-bottom: 0;
+}
+
 x-artwork-single #tags {
   margin-top: 2rem;
   margin-left: -0.25rem;
@@ -68,20 +86,6 @@ x-artwork-single #caption {
 
 x-artwork-single #caption:empty {
   margin-top: 0;
-}
-
-x-artwork-single #collaborations {
-  margin-top: 2.5rem;
-  text-align: left;
-}
-
-x-artwork-single #collaborations #index:empty:after {
-  content: "No submissions yet";
-}
-
-x-artwork-single #collaborations #submission {
-  display: block;
-  margin-bottom: 0.5rem;
 }
 
 x-artwork-single #chat {
