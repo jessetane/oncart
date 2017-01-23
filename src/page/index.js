@@ -1,7 +1,7 @@
 export default class Page extends HTMLElement {
   connectedCallback () {
     this.classList.add('page')
-    if (app.uri.init) {
+    if (app.init) {
       this.classList.add('show', 'ready')
     } else {
       if (app.uri.reverse) {
@@ -17,7 +17,6 @@ export default class Page extends HTMLElement {
         }
       })
     }
-    app.uri.init = false
   }
 
   hide (cb) {

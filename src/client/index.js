@@ -116,6 +116,11 @@ customElements.define('x-app', class extends HTMLElement {
     this.router = router({
       routes: [
         ['.*', uri => {
+          if (this.init === undefined) {
+            this.init = true
+          } else {
+            this.init = false
+          }
           if (this.replacing) {
             delete this.replacing
           } else {
