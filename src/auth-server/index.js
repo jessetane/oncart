@@ -2,6 +2,9 @@ var crypto = require('crypto')
 var db = require('../database')
 var sms = require('../sms')
 
+var admins = {}
+db.on('value', snap => admins = snap.val())
+
 if (process.env.NODE_ENV !== 'production') {
   sms.lookup = function (number, cb) {
     cb(null, number)
@@ -78,9 +81,11 @@ exports.authenticate = function (code, cb) {
       return value || db.TIMESTAMP
     }, err => {
       if (err) return cb(err)
+      var admin = admins[grant.uid] ? true : false
       db.child(`users/${grant.uid}`).update({
         number: grant.number,
-        profile: grant.uid
+        profile: grant.uid,
+        admin
       }, err => {
         if (err) return cb(err)
         ref.remove(err => {
