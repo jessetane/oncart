@@ -13,7 +13,7 @@ customElements.define('x-nav', class extends HTMLElement {
   <a id=about href=/about>About</a>
   <a id=terms href=/terms>Terms</a>
   <a id=profile href=/profile></a>
-  <button id=toggle-auth></button>
+  <button id=toggle-auth class=hidden></button>
 </div>
 <x-toggle></x-toggle>`
     this.qs('x-toggle').on('click', () => {
@@ -44,7 +44,12 @@ customElements.define('x-nav', class extends HTMLElement {
       var userName = profile.firstname ? (profile.firstname + (profile.lastname ? (' ' + profile.lastname) : '')) : user.number
     }
     hg(this, {
-      '#toggle-auth': app.auth ? 'Sign out' : 'Sign in',
+      '#toggle-auth': {
+        _text: app.auth ? 'Sign out' : 'Sign in',
+        _class: {
+          hidden: false
+        }
+      },
       '#profile': {
         _text: app.auth ? userName : '',
         _class: {
