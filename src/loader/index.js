@@ -1,5 +1,9 @@
 customElements.define('x-loader', class extends HTMLElement {
   connectedCallback () {
+    if (this.loaded) {
+      this.unload(true)
+      return
+    }
     this.delay = setTimeout(() => {
       this.classList.add('animate')
       this.innerHTML = `<svg id=spinner>
@@ -9,12 +13,16 @@ customElements.define('x-loader', class extends HTMLElement {
   }
 
   set loaded (loaded) {
+    this.unload(loaded)
+  }
+
+  unload (loaded) {
     if (!loaded || this.classList.contains('loaded')) return
     clearTimeout(this.delay)
     window.getComputedStyle(this).display
     if (this.classList.contains('animate')) {
-      this.classList.add('loaded')
       this.once('transitionend', () => this.remove())
+      this.classList.add('loaded')
     } else {
       this.remove()
     }
