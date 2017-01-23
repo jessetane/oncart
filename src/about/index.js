@@ -11,7 +11,6 @@ customElements.define('x-about', class extends Page {
 
   connectedCallback () {
     super.connectedCallback()
-    this.classList.add('loading')
     this.innerHTML = `<div class=header>
   <x-back></x-back>
 </div>
@@ -20,7 +19,8 @@ customElements.define('x-about', class extends Page {
       <h1 class=title>About</h1>
       <div class=text></div>
     </div>
-</div>`
+</div>
+<x-loader></x-loader>`
     app.on('change', this.render)
     this.render()
   }
@@ -30,9 +30,12 @@ customElements.define('x-about', class extends Page {
   }
 
   render () {
+    if (app.database.loading) return
     hg(this, {
-      _class: {
-        loading: false
+      'x-loader': {
+        _prop: {
+          loaded: true
+        }
       },
       '.text': {
         _html: umd(text)

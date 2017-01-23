@@ -9,7 +9,6 @@ customElements.define('x-account-setup', class extends Page {
 
   connectedCallback () {
     super.connectedCallback()
-    this.classList.add('loading')
     this.innerHTML = `<div class=header></div>
 <div class=scroller>
   <div class=content>
@@ -24,7 +23,8 @@ customElements.define('x-account-setup', class extends Page {
     </form>
     <x-comics-index></x-comics-index>
   </div>
-</div>`
+</div>
+<x-loader></x-loader>`
     this.patch = {}
     app.on('change', this.render)
     this.qs('form').on('change', this.onchange)
@@ -54,8 +54,10 @@ customElements.define('x-account-setup', class extends Page {
       this.userData = user.profile || {}
     }
     hg(this, {
-      _class: {
-        loading: false
+      'x-loader': {
+        _prop: {
+          loaded: true
+        }
       },
       '#number': user.number,
       '[name = firstname]': {

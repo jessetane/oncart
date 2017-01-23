@@ -21,6 +21,7 @@ import '../artwork-edit'
 import '../artwork-index'
 import '../artwork-single'
 import '../buttons'
+import '../loader'
 
 // there is only one global, and this is it
 window.app = document.querySelector('x-app')

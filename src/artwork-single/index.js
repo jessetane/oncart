@@ -19,7 +19,6 @@ customElements.define('x-artwork-single', class extends Page {
 
   connectedCallback () {
     super.connectedCallback()
-    this.classList.add('loading')
     this.key = app.uri.pathname.split('/')[2]
     this.innerHTML = `<div class=header>
   <x-back></x-back>
@@ -55,7 +54,8 @@ customElements.define('x-artwork-single', class extends Page {
       <x-chat></x-chat>
     </div>
   </div>
-</div>`
+</div>
+<x-loader></x-loader>`
     this.chat = this.qs('x-chat')
     this.qs('#action1').on('click', this.onaction1)
     this.qs('#action2').on('click', this.onaction2)
@@ -177,8 +177,10 @@ customElements.define('x-artwork-single', class extends Page {
     var collaborators = artwork.collaborators || []
     var forks = isOwner ? (artwork.forks || []).filter(fork => fork.submitted) : []
     hg(this, {
-      _class: {
-        loading: false
+      'x-loader': {
+        _prop: {
+          loaded: true
+        }
       },
       '.title': artwork.title,
       '#collaborators #person': collaborators.map(person => {

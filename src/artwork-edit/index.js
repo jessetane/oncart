@@ -28,7 +28,6 @@ customElements.define('x-artwork-edit', class extends Page {
 
   connectedCallback () {
     super.connectedCallback()
-    this.classList.add('loading')
     this.innerHTML = `<div class=header>
   <x-back></x-back>
 </div>
@@ -59,7 +58,8 @@ customElements.define('x-artwork-edit', class extends Page {
       <x-chat></x-chat>
     </div>
   </div>
-</div>`
+</div>
+<x-loader></x-loader>`
     this.tagger = document.createElement('x-tagger')
     this.qs('#tagger').appendChild(this.tagger)
     this.tagger.notFoundText = 'Not found, add this tag?'
@@ -154,8 +154,10 @@ customElements.define('x-artwork-edit', class extends Page {
     var collaborators = data.collaborators || []
     if (collaborators.length === 0) collaborators.push(app.user.serialize().profile)
     hg(this, {
-      _class: {
-        loading: false
+      'x-loader': {
+        _prop: {
+          loaded: true
+        }
       },
       '#collaborators-index #person': collaborators.map(person => {
         return {

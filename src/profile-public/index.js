@@ -9,7 +9,6 @@ customElements.define('x-profile-public', class extends Page {
 
   connectedCallback () {
     super.connectedCallback()
-    this.classList.add('loading')
     this.innerHTML = `<div class=header>
   <x-back></x-back>
 </div>
@@ -27,7 +26,8 @@ customElements.define('x-profile-public', class extends Page {
       </div>
     </div>
   </div>
-</div>`
+</div>
+<x-loader></x-loader>`
     this.key = app.uri.pathname.split('/')[2]
     app.on('change', this.render)
     this.render()
@@ -54,8 +54,10 @@ customElements.define('x-profile-public', class extends Page {
     var profile = this.profile.serialize()
     var artwork = profile.artwork || []
     hg(this, {
-      _class: {
-        loading: false
+      'x-loader': {
+        _prop: {
+          loaded: true
+        }
       },
       '.title': profile.lastname === undefined ? `${profile.firstname}` : `${profile.firstname} ${profile.lastname}`,
       '#bio': profile.bio || 'None yet',

@@ -9,7 +9,6 @@ customElements.define('x-profile', class extends Page {
 
   connectedCallback () {
     super.connectedCallback()
-    this.classList.add('loading')
     this.innerHTML = `<div class=header>
   <x-back></x-back>
 </div>
@@ -37,7 +36,8 @@ customElements.define('x-profile', class extends Page {
       <button id=deactivate class=special>Deactivate account</button>
     </div>
   </div>
-</div>`
+</div>
+<x-loader></x-loader>`
     this.patch = {}
     this.qs('form').on('change', this.onchange)
     this.qs('form').on('submit', this.submit)
@@ -63,8 +63,10 @@ customElements.define('x-profile', class extends Page {
     }
     var artwork = user.artwork || []
     hg(this, {
-      _class: {
-        loading: false
+      'x-loader': {
+        _prop: {
+          loaded: true
+        }
       },
       '#number': user.number,
       '#artwork-index': {

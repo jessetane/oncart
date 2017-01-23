@@ -27,7 +27,6 @@ customElements.define('x-artwork-index', class extends Page {
 
   connectedCallback () {
     super.connectedCallback()
-    this.classList.add('loading')
     this.innerHTML = `<div class=header>
   <a class="create button" href=/artwork/create>${plus}</a>
 </div>
@@ -41,7 +40,8 @@ customElements.define('x-artwork-index', class extends Page {
   <button id=published>Published</button>
   <div id=sep></div>
   <button id=drafts>Drafts</button>
-</div>`
+</div>
+<x-loader></x-loader>`
     this.scroller = this.qs('.scroller')
     this.tagger = document.createElement('x-tagger')
     this.qs('.search').appendChild(this.tagger)
@@ -117,8 +117,10 @@ customElements.define('x-artwork-index', class extends Page {
     if (app.database.loading) return
     var settings = app.settings.serialize()
     hg(this, {
-      _class: {
-        loading: false
+      'x-loader': {
+        _prop: {
+          loaded: true
+        }
       },
       '.title': settings.title || 'Title',
       '#mode button': {
