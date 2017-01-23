@@ -48,8 +48,8 @@ customElements.define('x-artwork-edit', class extends Page {
       <div id=frames></div>
       <div class=link-group>
         <button id=add-frame type=button>Add a new frame</button>
-        <span> | </span>
-        <a id=show-preview class=button>Show preview</a>
+        <span class=edit-only> | </span>
+        <a id=show-preview class="button edit-only">Show preview</a>
       </div>
       <div class=button-group>
         <button id=submit></button>
@@ -161,6 +161,11 @@ customElements.define('x-artwork-edit', class extends Page {
       'x-loader': {
         _prop: {
           loaded: true
+        }
+      },
+      '.edit-only': {
+        _class: {
+          hidden: this.create
         }
       },
       '#collaborators-index #person': collaborators.map(person => {
