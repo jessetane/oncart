@@ -22,7 +22,6 @@ x-loader.loaded {
 }
 
 #spinner {
-  position: absolute;
   width: 4rem;
   height: 4rem;
   fill: none;
@@ -31,7 +30,7 @@ x-loader.loaded {
 }
 
 #path {
-  stroke-width: 0.5rem;
+  stroke-width: 8;
   stroke-miterlimit: 10;
   animation: dash 2.5s ease-in-out infinite;
 }
