@@ -38,7 +38,10 @@ customElements.define('x-artwork-single', class extends Page {
         <div id=caption class=text></div>
       </div>
     </div>
-    <div id=controls class=form>
+    <div class=link-group>
+      <a id=show-original class=button>Show original</a>
+    </div>
+    <div class=button-group>
       <button id=action1></button>
       <button id=action2></button>
       <button id=publish></button>
@@ -206,6 +209,14 @@ customElements.define('x-artwork-single', class extends Page {
           }
         }
       }),
+      '#show-original': {
+        _class: {
+          hidden: !artwork.original
+        },
+        _attr: {
+          href: artwork.original ? `/artwork/${artwork.original.key}` : null
+        }
+      },
       '#action1': {
         _text: action1 || '',
         _class: {

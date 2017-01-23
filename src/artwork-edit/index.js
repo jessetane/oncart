@@ -46,8 +46,12 @@ customElements.define('x-artwork-edit', class extends Page {
       <div class=note>* Should include treatment, drug names, target locales, etc</div>
       <label>Storyboard</label>
       <div id=frames></div>
-      <button id=add-frame type=button>Add a new frame</button>
-      <div id=controls>
+      <div class=link-group>
+        <button id=add-frame type=button>Add a new frame</button>
+        <span> | </span>
+        <a id=show-preview class=button>Show preview</a>
+      </div>
+      <div class=button-group>
         <button id=submit></button>
         <button id=submit-fork type=button></button>
         <button id=delete type=button class=special>Delete</button>
@@ -183,9 +187,9 @@ customElements.define('x-artwork-edit', class extends Page {
           hidden: this.create
         }
       },
-      '#chat': {
-        _class: {
-          hidden: !data.original
+      '#show-preview': {
+        _attr: {
+          href: `/artwork/${this.key}`
         }
       }
     })

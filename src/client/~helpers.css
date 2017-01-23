@@ -82,3 +82,36 @@ h1, h2, h3, h4, h5, h6 {
 .hidden {
   display: none !important;
 }
+
+.link-group {
+  margin-top: 1.5rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #E5E5E5;
+}
+
+.link-group button,
+.link-group .button {
+  margin: 0;
+  align-self: center;
+  padding: 0.5rem;
+  background-color: transparent;
+  color: #C0C0C0;
+}
+
+.link-group button:hover,
+.link-group .button:hover {
+  color: #a5a5a5;
+  text-decoration: underline;
+}
+
+.button-group {
+  display: flex;
+  flex-direction: column;
+  margin-top: 1rem;
+}
+
+.button-group > * {
+  margin-top: 0.5rem;
+}

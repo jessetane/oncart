@@ -70,12 +70,6 @@ x-artwork-single #caption:empty {
   margin-top: 0;
 }
 
-x-artwork-single #controls {
-  margin-top: 2rem;
-  display: flex;
-  flex-direction: column;
-}
-
 x-artwork-single #collaborations {
   margin-top: 2.5rem;
   text-align: left;

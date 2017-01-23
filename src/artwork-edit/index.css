@@ -21,24 +21,6 @@ x-artwork-edit #frames:empty {
   display: none;
 }
 
-x-artwork-edit #add-frame {
-  align-self: center;
-  margin-top: 1.5rem;
-  padding: 0.5rem;
-  background-color: transparent;
-  color: #C0C0C0;
-}
-
-x-artwork-edit #add-frame:hover {
-  color: #a5a5a5;
-}
-
-x-artwork-edit #controls {
-  display: flex;
-  flex-direction: column;
-  margin-top: 1rem;
-}
-
 x-artwork-edit #chat {
   margin-top: 2.5rem;
 }
