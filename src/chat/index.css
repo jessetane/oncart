@@ -17,11 +17,11 @@ x-chat .message {
   margin-left: 0.5rem;
   margin-right: auto;
   max-width: 75%;
-  background-color: #E5E5E5;
+  background-color: #F2F2F2;
   border-radius: 1rem;
   padding: 0.5rem 1rem;
   position: relative;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   font-weight: 300;
 }
 
@@ -32,7 +32,7 @@ x-chat .message:after {
   bottom: 0;
   width: 0.5rem;
   height: 1rem;
-  border-right: 0.5rem solid #E5E5E5;
+  border-right: 0.5rem solid #F2F2F2;
   border-bottom-right-radius: 1rem 0.5rem;
 }
 
