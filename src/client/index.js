@@ -190,7 +190,7 @@ customElements.define('x-app', class extends HTMLElement {
       this.viewName = 'x-about'
     } else if (/^\/terms/.test(pathname)) {
       this.viewName = 'x-terms'
-    } else if (/^\//.test(pathname)) {
+    } else if (/^\/$/.test(pathname)) {
       this.viewName = 'x-artwork-index'
     } else {
       this.viewName = 'x-not-found'
