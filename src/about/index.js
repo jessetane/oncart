@@ -14,11 +14,11 @@ customElements.define('x-about', class extends Page {
     this.innerHTML = `<div class=header>
   <x-back></x-back>
 </div>
-  <div class=scroller>
-    <div class=content>
-      <h1 class=title>About</h1>
-      <div class=text></div>
-    </div>
+<div class=scroller>
+  <div class=content>
+    <h1 class=title>About</h1>
+    <div class=text></div>
+  </div>
 </div>
 <x-loader></x-loader>`
     app.on('change', this.render)

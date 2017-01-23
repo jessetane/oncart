@@ -18,9 +18,9 @@ customElements.define('x-terms', class extends Page {
   <div class=content>
     <h1 class=title>Terms</h1>
     <div class=text></div>
-    </div>
   </div>
-</div>`
+</div>
+<x-loader></x-loader>`
     app.on('change', this.render)
     this.render()
   }
