@@ -1,17 +1,20 @@
 x-loader {
-  display: block;
   position: absolute;
+  z-index: 1;
   top: 0;
   left: 0;
   width: 100%;
   height: calc(100% - 3.75rem);
-  z-index: 2;
   margin-top: 3.75rem;
   background-color: #FAFAFA;
-  transition: opacity 0.25s;
   display: flex;
   justify-content: center;
   align-items: center;
+  overflow: hidden;
+}
+
+x-loader.animate {
+  transition: opacity 0.25s;
 }
 
 x-loader.loaded {
@@ -19,12 +22,12 @@ x-loader.loaded {
 }
 
 #spinner {
-  animation: rotate 3s linear infinite;
   position: absolute;
   width: 4rem;
   height: 4rem;
-  stroke: #7333FB;
   fill: none;
+  stroke: #7333FB;
+  animation: rotate 3s linear infinite;
 }
 
 #path {
