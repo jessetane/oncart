@@ -54,7 +54,7 @@ customElements.define('x-artwork-edit', class extends Page {
       <div class=button-group>
         <button id=submit></button>
         <button id=submit-fork type=button></button>
-        <button id=delete type=button class=special>Delete</button>
+        <button id=delete type=button class="special edit-only">Delete</button>
       </div>
     </form>
     <div id=chat class=form>
@@ -190,11 +190,6 @@ customElements.define('x-artwork-edit', class extends Page {
         _text: latest.submitted ? 'Withdraw submission' : 'Submit changes',
         _class: {
           hidden: !data.original
-        }
-      },
-      '#delete': {
-        _class: {
-          hidden: this.create
         }
       },
       '#show-preview': {
