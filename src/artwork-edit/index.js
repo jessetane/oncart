@@ -435,6 +435,10 @@ customElements.define('x-artwork-edit', class extends Page {
     } else {
       this.busy = true
     }
+    if (!window.confirm('Are you sure? This cannot be undone.')) {
+      this.busy = false
+      return
+    }
     deleteArtwork(this.key, err => {
       if (err) {
         return app.error(err.message)
