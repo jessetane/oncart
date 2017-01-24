@@ -54,7 +54,7 @@ customElements.define('x-tagger', class extends HTMLElement {
             .limitToFirst(1)
             .once('value', snap => {
               if (snap.val() === null) {
-                this.render()
+                this.update()
               }
             })
           ref = ref.limitToFirst(5)
@@ -115,7 +115,7 @@ customElements.define('x-tagger', class extends HTMLElement {
     this.all.push(tag)
     this.all.sort()
     this.suggestions = this.all.slice(0, 5)
-    this.render()
+    this.update()
   }
 
   ontag (tag) {
@@ -134,12 +134,12 @@ customElements.define('x-tagger', class extends HTMLElement {
     this.render()
   }
 
-  render () {
+  update () {
     clearTimeout(this.debounce2)
-    this.debounce2 = setTimeout(() => this._render(), 75)
+    this.debounce2 = setTimeout(() => this.render(), 75)
   }
 
-  _render () {
+  render () {
     this.tags.sort()
     var suggestions = this.search.value && this.suggestions.length === 0
       ? [ this.notFoundText ]
