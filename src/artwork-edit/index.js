@@ -123,8 +123,9 @@ customElements.define('x-artwork-edit', class extends Page {
           },
           chat: {
             type: 'list',
+            prefix: 'chats',
             each: {
-              prefix: 'chat'
+              prefix: 'messages'
             }
           }
         }

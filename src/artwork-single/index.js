@@ -102,8 +102,9 @@ customElements.define('x-artwork-single', class extends Page {
           },
           chat: {
             type: 'list',
+            prefix: 'chats',
             each: {
-              prefix: 'chat'
+              prefix: 'messages'
             }
           }
         }
@@ -395,9 +396,10 @@ customElements.define('x-artwork-single', class extends Page {
       patch[`search/${prefix}${sep}${combo.join(sep)}/${this.key}`] = now
     })
     patch[`artwork/${this.key}/chat`] = null
-    for (key in data.chat) {
-      patch[`chat/${key}`] = null
-    }
+    Object.assign(
+      patch,
+      this.artwork.children.chat.delete()
+    )
     if (original.published) {
       patch[`published/${this.key}`] = original.published
     } else {

@@ -19,17 +19,25 @@ customElements.define('x-chat', class extends HTMLElement {
         app.error('Missing message')
         return
       }
-      var now = Date.now()
       var key = app.database.create()
       var artwork = this.artwork.serialize()
-      app.database.write({
-        [`artwork/${this.artwork.key}/submitted`]: artwork.submitted || now,
-        [`artwork/${this.artwork.key}/chat/${key}`]: now,
-        [`chat/${key}`]: {
-          message,
-          sender: app.auth.uid
+      var patch = {
+        [`chats/${artwork.key}/${key}`]: firebase.database.ServerValue.TIMESTAMP,
+        [`messages/${key}`]: {
+          artwork: artwork.key,
+          to: app.auth.uid === artwork.owner
+            ? artwork.original.owner
+            : artwork.owner,
+          message
         }
-      }, err => {
+      }
+      if (!artwork.chat) {
+        patch[`artwork/${artwork.key}/chat`] = artwork.key
+      }
+      if (!artwork.submitted) {
+        patch[`artwork/${artwork.key}/submitted`] = firebase.database.ServerValue.TIMESTAMP
+      }
+      app.database.write(patch, err => {
         if (err) {
           console.error(err)
           app.error('Message failed to send')
@@ -62,10 +70,10 @@ customElements.define('x-chat', class extends HTMLElement {
       each: el => {
         var state = el.state
         el.textContent = state.message
-        if (state.sender === app.auth.uid) {
-          el.classList.add('me')
-        } else {
+        if (state.to === app.auth.uid) {
           el.classList.remove('me')
+        } else {
+          el.classList.add('me')
         }
       }
     })

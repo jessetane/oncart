@@ -23,6 +23,13 @@ export function deleteArtwork (key, cb, q = null) {
         each: {
           prefix: 'artwork'
         }
+      },
+      chat: {
+        type: 'list',
+        prefix: 'chats',
+        each: {
+          prefix: 'messages'
+        }
       }
     }
   })
