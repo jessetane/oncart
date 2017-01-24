@@ -22,7 +22,7 @@ customElements.define('x-profile', class extends Page {
       <label>Last</label>
       <input name="lastname" placeholder="Enter your Last Name" autocomplete=off>
       <label>Bio</label>
-      <textarea name=bio rows=3 placeholder="Enter your Bio"></textarea>
+      <textarea name=bio rows=3 placeholder="Enter your Bio" autocomplete=off></textarea>
       <button id=submit>Save</button>
     </form>
     <div id=artwork-index class=form>

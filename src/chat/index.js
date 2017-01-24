@@ -9,7 +9,7 @@ customElements.define('x-chat', class extends HTMLElement {
   connectedCallback () {
     this.innerHTML = `<form class=form>
   <div id=messages-index></div>
-  <input name=message placeholder="Type your message">
+  <input name=message placeholder="Type your message" autocomplete=off>
   <button>Send</button>
 </form>`
     this.on('submit', evt => {

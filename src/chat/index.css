@@ -13,45 +13,52 @@ x-chat .message:empty {
 }
 
 x-chat .message {
+  position: relative;
+  z-index: 0;
+  align-self: flex-start;
   margin-top: 0.5rem;
-  margin-left: 0.5rem;
   margin-right: auto;
   max-width: 75%;
-  background-color: #F2F2F2;
+  background-color: #EBEBEB;
   border-radius: 1rem;
   padding: 0.5rem 1rem;
-  position: relative;
   font-size: 0.85rem;
   font-weight: 300;
+  line-height: 1.25rem
 }
 
 x-chat .message:after {
-  content: "";
   position: absolute;
-  left: -0.5rem;
+  z-index: -1;
+  left: 0;
   bottom: 0;
   width: 0.5rem;
-  height: 1rem;
-  border-right: 0.5rem solid #F2F2F2;
-  border-bottom-right-radius: 1rem 0.5rem;
+  content: "";
+  border-top: 0;
+  border-bottom: 1rem solid transparent;
+  border-left: 3rem solid #EBEBEB;
 }
 
 x-chat .message.me {
   margin-left: auto;
-  margin-right: 0.5rem;
+  margin-right: 0;
   background-color: #7333FB;
   color: #FFF;
 }
 
 x-chat .message.me:after {
   left: auto;
-  right: -0.5rem;
-  border-left: 0.5rem solid #7333FB;
-  border-right: 0;
-  border-bottom-left-radius: 1rem 0.5rem;
-  border-bottom-right-radius: 0;
+  right: 0;
+  border-left: 0;
+  border-right: 3rem solid #7333FB;
 }
 
-x-chat [name=message] {
-  /*font-weight: 300;*/
+x-chat input[name=message] {
+  background-color: #EBEBEB;
+  font-weight: 300;
+}
+
+x-chat input[name=message]::placeholder {
+  font-weight: 400;
+  color: #C0C0C0;
 }
