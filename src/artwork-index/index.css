@@ -33,8 +33,8 @@ x-artwork-index .search x-tagger input {
   color: #FFF;
   font-size: 1rem;
   padding: 0.75rem;
-  padding-top: 1rem;
-  padding-bottom: 1rem;
+  padding-top: 0;
+  padding-bottom: 0;
   height: 2.75rem;
 }
 
