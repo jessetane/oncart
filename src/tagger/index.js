@@ -22,7 +22,7 @@ customElements.define('x-tagger', class extends HTMLElement {
     <div id=remove>╳</div>
   </div>
 </div>
-<input name=search autocomplete=off>
+<input name=search autocomplete=off autocapitalize=off>
 <div id=suggestions class=tags>
   <div class=tag>
     <div id=label></div>
@@ -30,16 +30,16 @@ customElements.define('x-tagger', class extends HTMLElement {
 </div>`
     this.search = this.qs('[name=search]')
     this.search.on('keydown', () => {
-      setTimeout(() => {
-        var search = this.search.value
+      clearTimeout(this.debounce1)
+      this.debounce1 = setTimeout(() => {
+        var search = this.search.value.toLowerCase()
+        if (this.refs) {
+          this.refs.forEach(ref => ref.off('child_added', this.onsuggestion))
+        }
         if (!search) {
           this.suggestions = []
           this.render()
           return
-        }
-        search = search.toLowerCase()
-        if (this.refs) {
-          this.refs.forEach(ref => ref.off('child_added', this.onsuggestion))
         }
         this.refs = []
         this.all = []
@@ -62,7 +62,7 @@ customElements.define('x-tagger', class extends HTMLElement {
           ref
             .on('child_added', this.onsuggestion)
         })
-      })
+      }, 150)
     })
     this.search.on('keypress', evt => {
       var keyWasEnter = evt.keyCode === 13
@@ -115,8 +115,7 @@ customElements.define('x-tagger', class extends HTMLElement {
     this.all.push(tag)
     this.all.sort()
     this.suggestions = this.all.slice(0, 5)
-    clearTimeout(this.debounce)
-    this.debounce = setTimeout(() => this.render(), 150)
+    this.render()
   }
 
   ontag (tag) {
@@ -136,6 +135,11 @@ customElements.define('x-tagger', class extends HTMLElement {
   }
 
   render () {
+    clearTimeout(this.debounce2)
+    this.debounce2 = setTimeout(() => this._render(), 75)
+  }
+
+  _render () {
     this.tags.sort()
     var suggestions = this.search.value && this.suggestions.length === 0
       ? [ this.notFoundText ]
