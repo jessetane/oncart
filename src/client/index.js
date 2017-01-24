@@ -2,6 +2,7 @@
 import 'custom-elements'
 import 'elementary'
 import '../shims/canvas-to-blob'
+import '../shims/ios-surpress-body-scroll'
 
 import router from 'uri-router'
 import Rpc from 'websocket-rpc'
