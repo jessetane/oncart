@@ -1,15 +1,26 @@
 export default document.querySelector('x-log')
 
 customElements.define('x-log', class extends HTMLElement {
-  alert (html, className) {
-    var message = document.createElement('DIV')
-    message.classList.add('message', 'before', className)
+  alert (html, opts = {}) {
+    var message = null
+    if (opts.update) {
+      message = this.querySelector(opts.update)
+    }
+    if (!message || message.classList.contains('after')) {
+      message = document.createElement('DIV')
+      message.classList.add.apply(
+        message.classList,
+        [ 'message', 'before' ].concat(opts.classList || [])
+      )
+      this.appendChild(message)
+      setTimeout(() => {
+        message.classList.remove('before')
+      }, 20)
+    } else {
+      clearTimeout(message.timeout)
+    }
     message.innerHTML = html
-    this.appendChild(message)
-    setTimeout(function () {
-      message.classList.remove('before')
-    }, 20)
-    setTimeout(function () {
+    message.timeout = setTimeout(() => {
       message.classList.add('after')
       message.addEventListener('transitionend', onend)
       function onend () {
@@ -20,6 +31,6 @@ customElements.define('x-log', class extends HTMLElement {
   }
 
   error (message) {
-    this.alert(message, 'error')
+    this.alert(message, { classList: [ 'error' ] })
   }
 })

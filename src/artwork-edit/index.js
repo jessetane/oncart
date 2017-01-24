@@ -386,7 +386,10 @@ customElements.define('x-artwork-edit', class extends Page {
       var statusInterval = setInterval(() => {
         var total = uploads.reduce((acc, upload) => acc + upload.meta.size, 0)
         var sent = uploads.reduce((acc, upload) => acc + upload.sent, 0)
-        app.log(`${Math.floor(sent / total * 100)}% uploaded...`)
+        app.log(`${Math.floor(sent / total * 100)}% uploaded...`, {
+          update: `.log-${this.key}`,
+          classList: [ `log-${this.key}` ]
+        })
       }, 1000)
     }
     // file removals
