@@ -12,23 +12,23 @@ x-toggle #bars {
 
 x-toggle .bar {
   position: absolute;
-  width: 32px;
+  width: 1.75rem;
   height: 1px;
   top: 50%;
   left: 50%;
   background-color: #FFF;
   transform: translate3d(-50%,-50%,0);
-  transition: transform .5s,
-              opacity .5s,
-              width .5s;
+  transition: transform .35s,
+              opacity .35s,
+              width .35s;
 }
 
 x-toggle .bar:nth-child(1) {
-  transform: translate3d(-50%,calc(-50% - 7px),0);
+  transform: translate3d(-50%,calc(-50% - 6px),0);
 }
 
 x-toggle .bar:nth-child(3) {
-  transform: translate3d(-50%,calc(-50% + 7px),0);
+  transform: translate3d(-50%,calc(-50% + 6px),0);
 }
 
 html.menu x-toggle .bar:nth-child(1) {
