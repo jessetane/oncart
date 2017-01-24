@@ -340,7 +340,9 @@ customElements.define('x-artwork-edit', class extends Page {
     var thumbnail = null
     this.qsa('x-artwork-edit-frames-single').forEach((frame, i) => {
       if (!frame.state.workingImage) {
-        thumbnail = i === 0 && frame.state.image && frame.state.image.key
+        if (i === 0 && frame.state.image) {
+          thumbnail = frame.state.image.key
+        }
         return
       }
       var frameKey = frame.state.key
