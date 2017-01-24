@@ -17,8 +17,7 @@ x-nav #menu {
   position: absolute;
   top: 0;
   right: 0;
-  width: 25vw;
-  min-width: 280px;
+  width: 75vw;
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -29,7 +28,6 @@ x-nav #menu {
   transform: translateX(100%);
   background-color: #000;
   color: #FFF;
-  /*box-shadow: 0 0 25px rgba(0,0,0,0.1);*/
 }
 
 x-nav #menu a {
@@ -47,4 +45,11 @@ x-nav #email {
 
 x-nav #toggle-auth {
   margin-top: 2rem;
+}
+
+@media (min-width: 480px) {
+  x-nav #menu {
+    width: 25vw;
+    min-width: 280px;
+  }
 }
