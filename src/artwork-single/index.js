@@ -255,7 +255,7 @@ customElements.define('x-artwork-single', class extends Page {
       },
       '#chat': {
         _class: {
-          hidden: !isOwner || !artwork.original && !isOwnerOfOriginal
+          hidden: !artwork.original || !isOwnerOfOriginal && !isOwner
         }
       }
     })
