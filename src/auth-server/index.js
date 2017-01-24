@@ -3,17 +3,9 @@ var db = require('../database')
 var sms = require('../sms')
 
 var admins = {}
-db.on('value', snap => admins = snap.val())
-
-if (process.env.NODE_ENV !== 'production') {
-  sms.lookup = function (number, cb) {
-    cb(null, number)
-  }
-  sms.send = function (number, msg, cb) {
-    console.log(msg)
-    cb()
-  }
-}
+db.child('admins').on('value', snap => {
+  admins = snap.val()
+})
 
 exports.signin = function (number, cb) {
   if (!number) {

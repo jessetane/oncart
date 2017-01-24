@@ -7,8 +7,13 @@ var lookups = new Twilio.LookupsClient(
   process.env.TWILIO_ACCOUNT_SID,
   process.env.TWILIO_AUTH_TOKEN
 )
+var isProduction = process.env.NODE_ENV !== 'production'
 
 exports.lookup = function (number, cb) {
+  if (!isProduction) {
+    cb(null, number)
+    return
+  }
   lookups.phoneNumbers(number).get({
     type: 'carrier'
   }, (err, number) => {
@@ -19,6 +24,11 @@ exports.lookup = function (number, cb) {
 }
 
 exports.send = function (number, message, cb) {
+  if (!isProduction) {
+    console.log(`to ${number}: ${msg}`)
+    cb()
+    return
+  }
   twilio.sendMessage({
     to: number,
     from: process.env.TWILIO_NUMBER,
