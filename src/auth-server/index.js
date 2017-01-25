@@ -69,16 +69,23 @@ exports.authenticate = function (code, cb) {
     if (!grant) {
       return cb(new Error('Invalid code'))
     }
+    var wasCreated = false
     db.child(`users/${grant.uid}/created`).transaction(value => {
+      wasCreated = !value
       return value || db.TIMESTAMP
     }, err => {
       if (err) return cb(err)
-      var admin = admins[grant.uid] ? true : false
-      db.child(`users/${grant.uid}`).update({
+      var admin = !!admins[grant.uid]
+      var patch = {
         number: grant.number,
         profile: grant.uid,
         admin
-      }, err => {
+      }
+      if (wasCreated) {
+        patch.chatNotifications = true
+        patch.suggestionNotifications = true
+      }
+      db.child(`users/${grant.uid}`).update(patch, err => {
         if (err) return cb(err)
         ref.remove(err => {
           if (err) return cb(err)

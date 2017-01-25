@@ -23,6 +23,16 @@ customElements.define('x-profile', class extends Page {
       <input name="lastname" placeholder="Enter your Last Name" autocomplete=off>
       <label>Bio</label>
       <textarea name=bio rows=3 placeholder="Enter your Bio" autocomplete=off></textarea>
+      <div id=notifications>
+        <label class=checkbox>
+          <input name=suggestionNotifications type=checkbox class=private>
+          <div class=label>Send suggestion notifications</div>
+        </label>
+        <label class=checkbox>
+          <input name=chatNotifications type=checkbox class=private>
+          <div class=label>Send chat notifications</div>
+        </label>
+      </div>
       <button id=submit>Save</button>
     </form>
     <div id=artwork-index class=form>
@@ -58,6 +68,9 @@ customElements.define('x-profile', class extends Page {
     }
     if (app.database.loading) return
     var user = app.user.serialize()
+    if (!this.user) {
+      this.user = user
+    }
     if (!this.profile) {
       this.profile = user.profile || {}
     }
@@ -93,6 +106,16 @@ customElements.define('x-profile', class extends Page {
       },
       '[name=bio]': {
         _value: this.profile.bio
+      },
+      '[name=suggestionNotifications]': {
+        _prop: {
+          checked: this.user.suggestionNotifications
+        }
+      },
+      '[name=chatNotifications]': {
+        _prop: {
+          checked: this.user.chatNotifications
+        }
       }
     })
   }
@@ -100,8 +123,12 @@ customElements.define('x-profile', class extends Page {
   onchange (evt) {
     var target = evt.target
     var property = target.name
-    var value = target.value
-    this.patch[`profiles/${app.auth.uid}/${property}`] = this.profile[property] = value
+    var value = target.type === 'checkbox' ? target.checked : target.value
+    if (target.classList.contains('private')) {
+      this.patch[`users/${app.auth.uid}/${property}`] = this.user[property] = value
+    } else {
+      this.patch[`profiles/${app.auth.uid}/${property}`] = this.profile[property] = value
+    }
   }
 
   submit () {

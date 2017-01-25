@@ -70,30 +70,13 @@
   margin-top: 0;
 }
 
-.form .radiogroup {
-  display: flex;
-  flex-wrap: wrap;
-}
-
-.form .radiogroup label {
-  margin-top: 0.25rem;
-  margin-bottom: 0.25rem;
-  margin-right: 1rem;
-  white-space: nowrap;
-  font-size: 0.8rem;
-  cursor: pointer;
-}
-
-.form .radiogroup label span {
-  margin-left: 0.5rem;
-}
-
-.form .radiogroup label:last-child {
-  margin-right: 0;
-}
-
-.form .radiogroup input {
+.form .checkbox input {
+  display: block;
   margin: 0;
-  margin-left: 0.1rem;
-  padding: 0;
+  margin-top: -1px;
+}
+
+.form .checkbox .label {
+  margin-left: 0.75rem;
+  cursor: pointer;
 }

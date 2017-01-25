@@ -2,18 +2,31 @@ x-profile #artwork-index {
   margin-top: 2.5rem;
 }
 
+x-profile #artwork-index #index {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+
 x-profile #artwork-row {
   margin-top: 0.5rem;
+  align-self: flex-start;
 }
 
 x-profile #artwork-row:first-child {
   margin-top: 0;
 }
 
-x-profile #artwork-index #index {
+x-profile #notifications {
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
   display: flex;
   flex-direction: column;
-  text-align: left;
+}
+
+x-profile #notifications label {
+  margin-top: 0.75rem;
+  margin-bottom: 0.75rem;
 }
 
 x-profile button {
