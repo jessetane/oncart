@@ -7,7 +7,7 @@ var lookups = new Twilio.LookupsClient(
   process.env.TWILIO_ACCOUNT_SID,
   process.env.TWILIO_AUTH_TOKEN
 )
-var isProduction = process.env.NODE_ENV !== 'production'
+var isProduction = process.env.NODE_ENV === 'production'
 
 exports.lookup = function (number, cb) {
   if (!isProduction) {
@@ -25,7 +25,7 @@ exports.lookup = function (number, cb) {
 
 exports.send = function (number, message, cb) {
   if (!isProduction) {
-    console.log(`to ${number}: ${msg}`)
+    console.log(`to ${number}: ${message}`)
     cb()
     return
   }
