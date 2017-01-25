@@ -4,8 +4,8 @@ var sms = require('../sms')
 var appName = process.env.APP_NAME
 var appUrl = process.env.APP_URL
 var debounce = {
-  suggestion: 5 * 1000,
-  chat: 5 * 1000
+  suggestion: parseInt(process.env.SUGGESTION_DEBOUNCE || 5 * 1000),
+  chat: parseInt(process.env.CHAT_DEBOUNCE || 10 * 1000)
 }
 var queue = []
 
