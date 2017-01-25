@@ -1,6 +1,9 @@
-x-profile #artwork-index {
-  /*margin-top: 2.5rem;*/
+x-profile #number {
   margin-bottom: 1.5rem;
+}
+
+x-profile #artwork-index {
+  margin-bottom: 2.5rem;
 }
 
 x-profile #artwork-index #index {
