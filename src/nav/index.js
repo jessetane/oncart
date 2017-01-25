@@ -12,7 +12,7 @@ customElements.define('x-nav', class extends HTMLElement {
   <a id=home href=/>Home</a>
   <a id=about href=/about>About</a>
   <a id=terms href=/terms>Terms</a>
-  <a id=profile href=/profile></a>
+  <a id=profile href=/profile>Profile</a>
   <button id=toggle-auth class=hidden></button>
 </div>
 <x-toggle></x-toggle>`
@@ -39,9 +39,9 @@ customElements.define('x-nav', class extends HTMLElement {
   render () {
     if (app.auth) {
       if (app.database.loading) return
-      var user = app.user ? app.user.serialize() : {}
-      var profile = user.profile || {}
-      var userName = profile.firstname ? (profile.firstname + (profile.lastname ? (' ' + profile.lastname) : '')) : user.number
+      // var user = app.user ? app.user.serialize() : {}
+      // var profile = user.profile || {}
+      // var userName = profile.firstname ? (profile.firstname + (profile.lastname ? (' ' + profile.lastname) : '')) : user.number
     }
     hg(this, {
       '#toggle-auth': {
@@ -51,7 +51,7 @@ customElements.define('x-nav', class extends HTMLElement {
         }
       },
       '#profile': {
-        _text: app.auth ? userName : '',
+        // _text: app.auth ? userName : '',
         _class: {
           hidden: !app.auth
         }
