@@ -1,3 +1,4 @@
+export APP_NAME="OncArt!"
 export APP_URL="http://localhost:8080"
 export FIREBASE_APP_ID="xxx"
 export FIREBASE_CLIENT_ID="xxx"
