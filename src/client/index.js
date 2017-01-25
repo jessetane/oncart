@@ -36,7 +36,8 @@ customElements.define('x-app', class extends HTMLElement {
     this.uris = []
     this.server = new Rpc({
       serialize: JSON.stringify,
-      deserialize: JSON.parse
+      deserialize: JSON.parse,
+      timeout: 10000
     })
     this.server.connect()
     this.firebase = firebase.initializeApp({
