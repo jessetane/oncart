@@ -16,13 +16,19 @@ customElements.define('x-profile', class extends Page {
   <div class=content>
     <h1 class=title>My Profile</h1>
     <h3 id=number></h3>
+    <div id=artwork-index class=form>
+      <label>My artwork</label>
+      <div id=index>
+        <a id=artwork-row class=light></a>
+      </div>
+    </div>
     <form class=form>
-      <label>First</label>
-      <input name="firstname" placeholder="Enter your First Name" autocomplete=off>
-      <label>Last</label>
-      <input name="lastname" placeholder="Enter your Last Name" autocomplete=off>
+      <label>First name</label>
+      <input name="firstname" placeholder="First name" autocomplete=off>
+      <label>Last name</label>
+      <input name="lastname" placeholder="Last name" autocomplete=off>
       <label>Bio</label>
-      <textarea name=bio rows=3 placeholder="Enter your Bio" autocomplete=off></textarea>
+      <textarea name=bio rows=3 placeholder="Bio" autocomplete=off></textarea>
       <div id=notifications>
         <label class=checkbox>
           <input name=suggestionNotifications type=checkbox class=private>
@@ -35,15 +41,9 @@ customElements.define('x-profile', class extends Page {
       </div>
       <button id=submit>Save</button>
     </form>
-    <div id=artwork-index class=form>
-      <label>My Artwork</label>
-      <div id=index>
-        <a id=artwork-row class=light></a>
-      </div>
-    </div>
     <div id=buttons>
-      <button id=signout>Sign out</button>
-      <button id=deactivate class=special>Deactivate account</button>
+      <button id=signout class=special>Sign out</button>
+      <!-- <button id=deactivate class=special>Deactivate account</button> -->
     </div>
   </div>
 </div>
@@ -52,7 +52,7 @@ customElements.define('x-profile', class extends Page {
     this.qs('form').on('change', this.onchange)
     this.qs('form').on('submit', this.submit)
     this.qs('#signout').on('click', this.signout)
-    this.qs('#deactivate').on('click', this.deactivate)
+    // this.qs('#deactivate').on('click', this.deactivate)
     app.on('change', this.render)
     this.render()
   }

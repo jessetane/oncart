@@ -1,5 +1,6 @@
 x-profile #artwork-index {
-  margin-top: 2.5rem;
+  /*margin-top: 2.5rem;*/
+  margin-bottom: 1.5rem;
 }
 
 x-profile #artwork-index #index {
@@ -31,10 +32,6 @@ x-profile #notifications label {
 
 x-profile button {
   margin-top: 0.5rem;
-}
-
-x-profile #buttons {
-  margin-top: 2rem;
 }
 
 x-profile #buttons button {
