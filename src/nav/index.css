@@ -44,7 +44,7 @@ x-nav #email {
 }
 
 x-nav #toggle-auth {
-  margin-top: 2rem;
+  margin-top: 1.5rem;
 }
 
 @media (min-width: 480px) {
