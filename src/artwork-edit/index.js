@@ -183,7 +183,7 @@ customElements.define('x-artwork-edit', class extends Page {
       '#submit-fork': {
         _text: latest.submission ? 'Withdraw submission' : 'Submit to owner',
         _class: {
-          hidden: !data.original
+          hidden: !data.original || latest.updated === latest.created
         }
       },
       '#show-preview': {
