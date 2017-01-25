@@ -69,6 +69,7 @@ customElements.define('x-artwork-single', class extends Page {
 
   disconnectedCallback () {
     app.off('change', this.render)
+    this.chat.disconnectedCallback()
     if (this.artwork) {
       app.database.unload(this.artwork)
     }
@@ -118,7 +119,8 @@ customElements.define('x-artwork-single', class extends Page {
     var user = app.user ? app.user.serialize() : {}
     var artwork = this.artwork.data
     if (artwork.original && !artwork.submitted && (!app.auth || app.auth.uid !== artwork.owner)) {
-      app.navigate(`/artwork/${artwork.original.key}`)
+      app.wantsBack = true
+      app.navigate(`/artwork/${artwork.original}`, true)
       return
     }
     var isOwner = app.auth && app.auth.uid === artwork.owner

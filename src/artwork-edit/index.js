@@ -133,9 +133,7 @@ customElements.define('x-artwork-edit', class extends Page {
     }
     if (app.database.loading) return
     if (!this.create && (this.artwork.notFound || this.artwork.data.owner !== app.auth.uid)) {
-      if (this.chat.artwork) {
-        this.chat.disconnectedCallback()
-      }
+      app.wantsBack = true
       app.navigate(`/artwork/${this.key}`, true)
       return
     }
@@ -429,9 +427,10 @@ customElements.define('x-artwork-edit', class extends Page {
           app.navigate(`/artwork/${this.key}`)
           app.log('Artwork created succesfully')
         } else {
-          this.render()
           if ((!backup.original && backup.owner === app.auth.uid) || !backup.submitted) {
             app.navigate(`/artwork/${this.key}`)
+          } else {
+            this.render()
           }
           app.log('Artwork updated succesfully')
         }
@@ -447,14 +446,14 @@ customElements.define('x-artwork-edit', class extends Page {
       this.busy = true
     }
     if (!window.confirm('Are you sure? This cannot be undone.')) {
-      this.busy = false
+      delete this.busy
       return
     }
     deleteArtwork(this.key, err => {
+      delete this.busy
       if (err) {
         return app.error(err.message)
       }
-      delete this.busy
       app.navigate('/')
       app.log('Artwork deleted')
     })
@@ -477,6 +476,7 @@ customElements.define('x-artwork-edit', class extends Page {
       if (err) {
         return app.error(err.message)
       }
+      this.render()
       app.log(submitting
         ? 'Changes submitted succesfully'
         : 'Submission withdrawn')
