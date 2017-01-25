@@ -175,18 +175,13 @@ customElements.define('x-artwork-edit', class extends Page {
           }
         }
       }),
-      '#chat': {
-        _class: {
-          hidden: !data.original
-        }
-      },
       '[name=title]': {
         _value: data.title
       },
       '.title': title,
       '#submit': action,
       '#submit-fork': {
-        _text: latest.submitted ? 'Withdraw submission' : 'Submit changes',
+        _text: latest.submission ? 'Withdraw submission' : 'Submit to owner',
         _class: {
           hidden: !data.original
         }
@@ -194,6 +189,11 @@ customElements.define('x-artwork-edit', class extends Page {
       '#show-preview': {
         _attr: {
           href: `/artwork/${this.key}`
+        }
+      },
+      '#chat': {
+        _class: {
+          hidden: !data.original || !latest.submission
         }
       }
     })
@@ -427,7 +427,7 @@ customElements.define('x-artwork-edit', class extends Page {
           app.navigate(`/artwork/${this.key}`)
           app.log('Artwork created succesfully')
         } else {
-          if ((!backup.original && backup.owner === app.auth.uid) || !backup.submitted) {
+          if (!backup.original) {
             app.navigate(`/artwork/${this.key}`)
           } else {
             this.render()
@@ -466,10 +466,10 @@ customElements.define('x-artwork-edit', class extends Page {
     } else {
       this.busy = true
     }
-    var submitting = !this.artwork.data.submitted
+    var submitting = !this.artwork.data.submission
     app.database.write({
-      [`artwork/${this.key}/submitted`]: submitting
-        ? firebase.database.ServerValue.TIMESTAMP
+      [`artwork/${this.key}/submission`]: submitting
+        ? { date: firebase.database.ServerValue.TIMESTAMP }
         : null
     }, err => {
       delete this.busy
@@ -479,7 +479,7 @@ customElements.define('x-artwork-edit', class extends Page {
       this.render()
       app.log(submitting
         ? 'Changes submitted succesfully'
-        : 'Submission withdrawn')
+        : 'Submission withdrawn succesfully')
     })
   }
 })

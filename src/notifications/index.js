@@ -11,10 +11,9 @@ var queue = []
 
 db.child('artwork').on('child_changed', snap => {
   var data = snap.val()
-  if (data.original) {
-    unscheduleNotification(snap.key, 'suggestion')
-  }
-  if (!data.submitted) return
+  if (data.submission && data.submission.notified) return
+  unscheduleNotification(snap.key, 'suggestion')
+  if (!data.submission || data.submission.seen) return
   readArtwork(snap.key, (err, fork) => {
     if (err) {
       console.error(err)
@@ -45,6 +44,9 @@ db.child('artwork').on('child_changed', snap => {
       sms.send(number, message, err => {
         if (err) console.error(err)
       })
+    })
+    db.child(`artwork/${fork.key}/submission/notified`).set(true, err => {
+      if (err) console.error(err)
     })
   })
 })

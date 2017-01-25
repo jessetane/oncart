@@ -36,8 +36,10 @@ customElements.define('x-chat', class extends HTMLElement {
       if (!artwork.chat) {
         patch[`artwork/${artwork.key}/chat`] = artwork.key
       }
-      if (!artwork.submitted) {
-        patch[`artwork/${artwork.key}/submitted`] = firebase.database.ServerValue.TIMESTAMP
+      if (!artwork.submission) {
+        patch[`artwork/${artwork.key}/submission`] = {
+          date: firebase.database.ServerValue.TIMESTAMP
+        }
       }
       app.database.write(patch, err => {
         if (err) {

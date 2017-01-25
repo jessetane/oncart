@@ -118,7 +118,7 @@ customElements.define('x-artwork-single', class extends Page {
     }
     var user = app.user ? app.user.serialize() : {}
     var artwork = this.artwork.data
-    if (artwork.original && !artwork.submitted && (!app.auth || app.auth.uid !== artwork.owner)) {
+    if (artwork.original && !artwork.submission && (!app.auth || app.auth.uid !== artwork.owner)) {
       app.wantsBack = true
       app.navigate(`/artwork/${artwork.original}`, true)
       return
@@ -161,6 +161,13 @@ customElements.define('x-artwork-single', class extends Page {
     if (app.database.loading) return
     artwork = this.artwork.serialize()
     var isOwnerOfOriginal = artwork.original && app.auth && app.auth.uid === artwork.original.owner
+    if (isOwnerOfOriginal && !artwork.submission.seen) {
+      app.database.write({
+        [`artwork/${this.key}/submission/seen`]: true
+      }, err => {
+        if (err) console.error(err)
+      })
+    }
     var isOwnerOfFork = !artwork.original && (user.artwork || []).find(work => work.original === this.key)
     var action1 = 'Suggest changes?'
     var action2 = null
@@ -185,7 +192,7 @@ customElements.define('x-artwork-single', class extends Page {
     var tags = artwork.tags ? artwork.tags.split(',') : []
     var frames = artwork.frames || []
     var collaborators = artwork.collaborators || []
-    var forks = isOwner ? (artwork.forks || []).filter(fork => fork.submitted) : []
+    var forks = isOwner ? (artwork.forks || []).filter(fork => fork.submission) : []
     hg(this, {
       'x-loader': {
         _prop: {
@@ -204,7 +211,7 @@ customElements.define('x-artwork-single', class extends Page {
       '#collaborations #submission': forks.map(fork => {
         var owner = (fork.owner.lastname ? `${fork.owner.firstname} ${fork.owner.lastname}` : fork.owner.firstname) || ''
         return {
-          _text: `By ${owner} on ${new Date(fork.submitted).toLocaleString()}`,
+          _text: `By ${owner} on ${new Date(fork.submission.date).toLocaleString()}`,
           _attr: {
             href: `/artwork/${fork.key}`
           }
@@ -383,7 +390,7 @@ customElements.define('x-artwork-single', class extends Page {
     var patch = {}
     patch[`artwork/${data.original}/forks/${this.key}`] = null
     patch[`artwork/${this.key}/original`] = null
-    patch[`artwork/${this.key}/submitted`] = null
+    patch[`artwork/${this.key}/submission`] = null
     patch[`artwork/${this.key}/owner`] = app.auth.uid
     for (var key in data.collaborators) {
       patch[`users/${key}/artwork/${this.key}`] = now
