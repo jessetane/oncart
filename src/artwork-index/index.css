@@ -9,6 +9,10 @@ x-artwork-index #index {
   text-align: left;
 }
 
+x-artwork-index #index:empty {
+  text-align: center;
+}
+
 x-artwork-index #index:empty:after {
   display: block;
   content: "No artwork found";
