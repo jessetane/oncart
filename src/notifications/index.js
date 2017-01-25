@@ -144,8 +144,11 @@ function readArtwork (key, cb) {
       }
     }
   })
+  var once = false
   artwork.on('change', () => {
     if (artwork.loading) return
+    if (once) return
+    once = true
     if (artwork.notFound) return cb(new Error('not found'))
     cb(null, artwork.serialize())
     db.hyperbase.unload(artwork)
