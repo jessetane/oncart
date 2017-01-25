@@ -6,6 +6,7 @@ x-artwork-index.page .scroller .content {
 
 x-artwork-index #index {
   width: 100%;
+  text-align: left;
 }
 
 x-artwork-index #index:empty:after {
