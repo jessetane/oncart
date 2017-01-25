@@ -16,9 +16,9 @@ customElements.define('x-account-setup', class extends Page {
     <h3 id=number></h3>
     <form class=form>
       <label>First name</label>
-      <input name=firstname placeholder="Enter your First Name">
+      <input name=firstname placeholder="First name">
       <label>Last name</label>
-      <input name=lastname placeholder="Enter your Last Name">
+      <input name=lastname placeholder="Last name">
       <button>Submit</button>
     </form>
     <x-comics-index></x-comics-index>
