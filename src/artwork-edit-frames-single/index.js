@@ -71,7 +71,7 @@ customElements.define('x-artwork-edit-frames-single', class extends HTMLElement 
   }
 
   resize (file) {
-    var img = new Image()
+    var img = new window.Image()
     var url = window.URL.createObjectURL(file)
     img.src = url
     img.onload = () => {
@@ -80,7 +80,7 @@ customElements.define('x-artwork-edit-frames-single', class extends HTMLElement 
       var sizes = [
         [640, 0.65],
         [960, 0.75],
-        [1536,0.95]
+        [1536, 0.95]
       ]
       var q = queue({ concurrency: 1 })
       this.files = []
