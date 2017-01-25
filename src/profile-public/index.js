@@ -18,7 +18,7 @@ customElements.define('x-profile-public', class extends Page {
     <form class=form>
       <label>Bio</label>
       <div id=bio></div>
-      <div id=artwork-index>
+      <div id=artwork-index class=form>
         <label>Their Artwork</label>
         <div id=index>
           <a id=artwork-row class=light></a>

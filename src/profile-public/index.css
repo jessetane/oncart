@@ -1,17 +1,18 @@
-x-profile-public #close {
-  position: absolute;
-  left: 0;
-  margin: 1rem;
-}
-
 x-profile-public #artwork-index {
   margin-top: 1.5rem;
 }
 
-x-profile #artwork-row {
-  margin-top: 0.5rem;
+x-profile-public #artwork-index #index {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
 }
 
-x-profile #artwork-row:first-child {
+x-profile-public #artwork-row {
+  margin-top: 0.5rem;
+  align-self: flex-start;
+}
+
+x-profile-public #artwork-row:first-child {
   margin-top: 0;
 }
