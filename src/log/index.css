@@ -20,7 +20,7 @@ x-log .message {
   min-height: 0;
   max-width: 480px;
   color: #FFF;
-  opacity: 0.9;
+  opacity: 1;
   transition: transform 0.3s,
               opacity 0.3s,
               height 0.3s,
