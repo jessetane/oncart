@@ -1,6 +1,7 @@
 var crypto = require('crypto')
 var Firebase = require('firebase-admin')
 var serviceAccount = require('../../google.json')
+var Hyperbase = require('hyperbase')
 
 var firebase = Firebase.initializeApp({
   credential: Firebase.credential.cert(serviceAccount),
@@ -18,5 +19,9 @@ db.genId = function (n = 8) {
     crypto.randomBytes(n)
   ).map(c => c.toString(16)).join('')
 }
+
+db.hyperbase = new Hyperbase({
+  storage: db
+})
 
 module.exports = db
