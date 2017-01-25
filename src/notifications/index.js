@@ -11,10 +11,11 @@ var queue = []
 
 db.child('artwork').on('child_changed', snap => {
   var data = snap.val()
-  if (data.original) {
+  if (data.original && !data.submission ||
+      data.submission && data.submission.seen) {
     unscheduleNotification(snap.key, 'suggestion')
   }
-  if (!data.submission || data.submission.seen || data.submission.notified) return
+  if (!data.submission || data.submission.notified) return
   readArtwork(snap.key, (err, fork) => {
     if (err) {
       console.error(err)
