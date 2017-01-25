@@ -68,7 +68,6 @@ customElements.define('x-artwork-edit', class extends Page {
     this.qs('#tagger').appendChild(this.tagger)
     this.tagger.notFoundText = 'Not found, add this tag?'
     this.chat = this.qs('x-chat')
-    this.patch = {}
     this.filesToDelete = []
     this.key = app.uri.pathname.split('/')[2]
     this.qs('form').on('change', this.onchange)
@@ -209,6 +208,7 @@ customElements.define('x-artwork-edit', class extends Page {
   }
 
   onchange (evt) {
+    this.patch = this.patch || {}
     var target = evt.target
     var property = target.name
     var value = target.value
@@ -234,6 +234,7 @@ customElements.define('x-artwork-edit', class extends Page {
       key: app.database.create()
     }
     this.data.frames.push(frame)
+    this.patch = this.patch || {}
     this.patch[`artwork/${this.key}/frames/${frame.key}`] = Date.now()
     this.render()
   }
@@ -250,6 +251,7 @@ customElements.define('x-artwork-edit', class extends Page {
         return true
       }
     })
+    this.patch = this.patch || {}
     delete this.patch[`frames/${deletedFrameKey}/image`]
     delete this.patch[`frames/${deletedFrameKey}/caption`]
     this.patch[`frames/${deletedFrameKey}`] = null
@@ -258,6 +260,7 @@ customElements.define('x-artwork-edit', class extends Page {
   }
 
   onreorder (evt) {
+    this.patch = this.patch || {}
     var frameKey = evt.target.state.key
     var newIndex = evt.order
     var frames = frames = Array.from(this.qs('#frames').children)
@@ -281,6 +284,10 @@ customElements.define('x-artwork-edit', class extends Page {
   }
 
   submit (evt) {
+    if (!this.patch) {
+      app.error('No changes')
+      return
+    }
     if (!this.data.title) {
       app.error('Missing title')
       return
