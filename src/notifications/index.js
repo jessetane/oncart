@@ -94,7 +94,9 @@ db.child('artwork').on('child_changed', snap => {
     }
     var number = original.owner.number
     var message = `Hi ${getName(original.owner)}, ${getName(fork.owner, true)} has just suggested changes for your ${appName} post "${title}": ${appUrl}/artwork/${fork.key}`
+    var chatKey = fork.key + original.owner.key
     scheduleNotification(fork.key, 'suggestion', debounce.suggestion, () => {
+      unscheduleNotification(chatKey, 'chat')
       sms.send(number, message, err => {
         if (err) console.error(err)
       })
