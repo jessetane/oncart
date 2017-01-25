@@ -1,0 +1,174 @@
+var db = require('../database')
+var sms = require('../sms')
+
+var appName = process.env.APP_NAME
+var appUrl = process.env.APP_URL
+var debounce = {
+  suggestion: 5 * 1000,
+  chat: 5 * 1000
+}
+var queue = []
+
+db.child('messages').orderByChild('created').limitToLast(1).on('child_added', snap => {
+  var data = snap.val()
+  if (!data.artwork || !data.to || !data.created) {
+    console.error('chat added with missing data', data)
+    return
+  }
+  if (Date.now() - data.created > 30 * 1000) return
+  readArtwork(data.artwork, (err, fork) => {
+    if (err) {
+      console.error(err)
+      return
+    }
+    var original = fork.original
+    if (!fork.owner ||
+        !fork.owner.number ||
+        !original ||
+        !original.owner ||
+        !original.owner.number) {
+      console.error('loaded data for chat notification but required data was missing', fork)
+      return
+    }
+    var to = null
+    var from = null
+    if (data.to === fork.owner.key) {
+      to = fork.owner
+      from = original.owner
+    } else {
+      to = original.owner
+      from = fork.owner
+    }
+    if (!to.chatNotifications) {
+      unscheduleNotification(data.artwork + data.to, 'chat')
+      return
+    }
+    var number = to.number
+    var message = `Hi ${getName(to)}, ${getName(from, true)} just sent you a message on ${appName}: ${appUrl}/artwork/${fork.key}`
+    scheduleNotification(data.artwork + data.to, 'chat', debounce.chat, () => {
+      sms.send(number, message, err => {
+        if (err) console.error(err)
+      })
+    })
+  })
+})
+
+db.child('messages').on('child_changed', snap => {
+  var data = snap.val()
+  if (!data.artwork || !data.to) {
+    console.error('chat changed with missing data', data)
+    return
+  }
+  if (data.read) {
+    unscheduleNotification(data.artwork + data.to, 'chat')
+  }
+})
+
+db.child('artwork').on('child_changed', snap => {
+  var data = snap.val()
+  if (data.original) {
+    unscheduleNotification(snap.key, 'suggestion')
+  }
+  if (!data.submitted) return
+  readArtwork(snap.key, (err, fork) => {
+    if (err) {
+      console.error(err)
+      return
+    }
+    var original = fork.original
+    if (!fork.owner ||
+        !fork.owner.number ||
+        !original ||
+        !original.owner ||
+        !original.owner.number) {
+      console.error('loaded data for suggestion notification but required data was missing', fork)
+      return
+    }
+    if (!original.owner.suggestionNotifications) {
+      unscheduleNotification(fork.key, 'suggestion')
+      return
+    }
+    var title = original.title || original.key
+    if (title.length > 32) {
+      title = title.slice(0, 32) + '...'
+    }
+    var number = original.owner.number
+    var message = `Hi ${getName(original.owner)}, ${getName(fork.owner, true)} has just suggested changes for your ${appName} post "${title}": ${appUrl}/artwork/${fork.key}`
+    scheduleNotification(fork.key, 'suggestion', debounce.suggestion, () => {
+      sms.send(number, message, err => {
+        if (err) console.error(err)
+      })
+    })
+  })
+})
+
+db.child('artwork').on('child_removed', snap => {
+  var data = snap.val()
+  if (data.original) {
+    unscheduleNotification(snap.key, 'suggestion')
+  }
+})
+
+function readArtwork (key, cb) {
+  var artwork = db.hyperbase.load(key, {
+    prefix: 'artwork',
+    link: {
+      owner: {
+        prefix: 'users',
+        link: {
+          profile: {
+            prefix: 'profiles'
+          }
+        }
+      },
+      original: {
+        prefix: 'artwork',
+        link: {
+          owner: {
+            prefix: 'users',
+            link: {
+              profile: {
+                prefix: 'profiles'
+              }
+            }
+          }
+        }
+      }
+    }
+  })
+  artwork.on('change', () => {
+    if (artwork.loading) return
+    if (artwork.notFound) return cb(new Error('not found'))
+    cb(null, artwork.serialize())
+    db.hyperbase.unload(artwork)
+  })
+}
+
+function scheduleNotification (key, type, delay, fn) {
+  console.log(`scheduling ${type} notification about ${key} +${delay}`)
+  queue.push({
+    key,
+    type,
+    timeout: setTimeout(() => {
+      queue = queue.filter(n => n.key !== key || n.type !== type)
+      console.log(`dispatching ${type} notification about ${key}`)
+      fn()
+    }, delay)
+  })
+}
+
+function unscheduleNotification (key, type) {
+  queue = queue.filter(n => {
+    if (n.key !== key || n.type !== type) return true
+    clearTimeout(n.timeout)
+    console.log(`unscheduled ${type} notification about ${key}`)
+    return false
+  })
+}
+
+function getName (user, fullname) {
+  var profile = user.profile || {}
+  return fullname && profile.firstname && profile.lastname
+    ? `${profile.firstname} ${profile.lastname}`
+    : profile.firstname || profile.lastname || user.number
+}

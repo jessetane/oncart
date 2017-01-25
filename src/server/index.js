@@ -1,9 +1,10 @@
-var ecstatic = require('ecstatic')
 var http = require('http')
+var path = require('path')
 var ws = require('uws')
+var ecstatic = require('ecstatic')
 var RPCEngine = require('rpc-engine')
 var auth = require('../auth-server')
-var path = require('path')
+require('../notifications')
 
 var port = process.env.PORT || 8080
 var connections = {}
