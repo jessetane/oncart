@@ -64,7 +64,7 @@ db.child('messages').orderByChild('created').limitToLast(1).on('child_added', sn
     console.error('chat added with missing data', data)
     return
   }
-  if (Date.now() - data.created > 30 * 1000) return
+  if (data.read) return
   readArtwork(data.artwork, (err, fork) => {
     if (err) {
       console.error(err)
