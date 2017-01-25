@@ -9,6 +9,53 @@ var debounce = {
 }
 var queue = []
 
+db.child('artwork').on('child_changed', snap => {
+  var data = snap.val()
+  if (data.original) {
+    unscheduleNotification(snap.key, 'suggestion')
+  }
+  if (!data.submitted) return
+  readArtwork(snap.key, (err, fork) => {
+    if (err) {
+      console.error(err)
+      return
+    }
+    var original = fork.original
+    if (!fork.owner ||
+        !fork.owner.number ||
+        !original ||
+        !original.owner ||
+        !original.owner.number) {
+      console.error('loaded data for suggestion notification but required data was missing', fork)
+      return
+    }
+    if (!original.owner.suggestionNotifications) {
+      unscheduleNotification(fork.key, 'suggestion')
+      return
+    }
+    var title = original.title || original.key
+    if (title.length > 32) {
+      title = title.slice(0, 32) + '...'
+    }
+    var number = original.owner.number
+    var message = `Hi ${getName(original.owner)}, ${getName(fork.owner, true)} has just suggested changes for your ${appName} post "${title}": ${appUrl}/artwork/${fork.key}`
+    var chatKey = fork.key + original.owner.key
+    scheduleNotification(fork.key, 'suggestion', debounce.suggestion, () => {
+      unscheduleNotification(chatKey, 'chat')
+      sms.send(number, message, err => {
+        if (err) console.error(err)
+      })
+    })
+  })
+})
+
+db.child('artwork').on('child_removed', snap => {
+  var data = snap.val()
+  if (data.original) {
+    unscheduleNotification(snap.key, 'suggestion')
+  }
+})
+
 db.child('messages').orderByChild('created').limitToLast(1).on('child_added', snap => {
   var data = snap.val()
   if (!data.artwork || !data.to || !data.created) {
@@ -61,53 +108,6 @@ db.child('messages').on('child_changed', snap => {
   }
   if (data.read) {
     unscheduleNotification(data.artwork + data.to, 'chat')
-  }
-})
-
-db.child('artwork').on('child_changed', snap => {
-  var data = snap.val()
-  if (data.original) {
-    unscheduleNotification(snap.key, 'suggestion')
-  }
-  if (!data.submitted) return
-  readArtwork(snap.key, (err, fork) => {
-    if (err) {
-      console.error(err)
-      return
-    }
-    var original = fork.original
-    if (!fork.owner ||
-        !fork.owner.number ||
-        !original ||
-        !original.owner ||
-        !original.owner.number) {
-      console.error('loaded data for suggestion notification but required data was missing', fork)
-      return
-    }
-    if (!original.owner.suggestionNotifications) {
-      unscheduleNotification(fork.key, 'suggestion')
-      return
-    }
-    var title = original.title || original.key
-    if (title.length > 32) {
-      title = title.slice(0, 32) + '...'
-    }
-    var number = original.owner.number
-    var message = `Hi ${getName(original.owner)}, ${getName(fork.owner, true)} has just suggested changes for your ${appName} post "${title}": ${appUrl}/artwork/${fork.key}`
-    var chatKey = fork.key + original.owner.key
-    scheduleNotification(fork.key, 'suggestion', debounce.suggestion, () => {
-      unscheduleNotification(chatKey, 'chat')
-      sms.send(number, message, err => {
-        if (err) console.error(err)
-      })
-    })
-  })
-})
-
-db.child('artwork').on('child_removed', snap => {
-  var data = snap.val()
-  if (data.original) {
-    unscheduleNotification(snap.key, 'suggestion')
   }
 })
 
