@@ -19,6 +19,7 @@ x-chat .message {
   margin-top: 0.5rem;
   margin-right: auto;
   max-width: 75%;
+  min-width: 3rem;
   background-color: #EBEBEB;
   border-radius: 1rem;
   padding: 0.5rem 1rem;

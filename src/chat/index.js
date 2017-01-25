@@ -21,12 +21,14 @@ customElements.define('x-chat', class extends HTMLElement {
       }
       var key = app.database.create()
       var artwork = this.artwork.serialize()
+      var timestamp = firebase.database.ServerValue.TIMESTAMP
       var patch = {
-        [`chats/${artwork.key}/${key}`]: firebase.database.ServerValue.TIMESTAMP,
+        [`chats/${artwork.key}/${key}`]: timestamp,
         [`messages/${key}`]: {
+          created: timestamp,
           artwork: artwork.key,
           to: app.auth.uid === artwork.owner
-            ? artwork.original.owner
+            ? artwork.collaborators[0].key
             : artwork.owner,
           message
         }
@@ -54,11 +56,13 @@ customElements.define('x-chat', class extends HTMLElement {
   }
 
   disconnectedCallback () {
+    this.artwork = null
     app.off('change', this.render)
   }
 
   render () {
     var states = this.artwork.serialize().chat || []
+    var lastMessageToMe = null
     patch(this.qs('#messages-index'), {
       key: 'key',
       states,
@@ -72,10 +76,18 @@ customElements.define('x-chat', class extends HTMLElement {
         el.textContent = state.message
         if (state.to === app.auth.uid) {
           el.classList.remove('me')
+          lastMessageToMe = state
         } else {
           el.classList.add('me')
         }
       }
     })
+    if (lastMessageToMe && !lastMessageToMe.read) {
+      app.database.write({
+        [`messages/${lastMessageToMe.key}/read`]: true
+      }, err => {
+        if (err) console.error('failed to send read receipt', err)
+      })
+    }
   }
 })
