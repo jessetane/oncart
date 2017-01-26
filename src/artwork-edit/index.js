@@ -85,7 +85,7 @@ customElements.define('x-artwork-edit', class extends Page {
     app.off('change', this.render)
     this.chat.disconnectedCallback()
     if (this.artwork) {
-      app.database.unload(this.artwork)
+      app.database.unwatch(this.artwork)
     }
   }
 
@@ -100,7 +100,7 @@ customElements.define('x-artwork-edit', class extends Page {
       this.key = app.database.create()
     }
     if (!this.create && !this.artwork) {
-      this.artwork = app.database.load(this.key, {
+      this.artwork = app.database.watch(this.key, {
         prefix: 'artwork',
         link: {
           collaborators: {
@@ -139,7 +139,7 @@ customElements.define('x-artwork-edit', class extends Page {
     var data = this.data
     var latest = data
     if (!data) {
-      data = latest = this.data = this.create ? {} : this.artwork.serialize()
+      data = latest = this.data = this.create ? {} : this.artwork.denormalize()
       this.tagger.tags = data.tags ? data.tags.split(',') : []
       this.tagger.render()
       if (this.create) {
@@ -149,12 +149,12 @@ customElements.define('x-artwork-edit', class extends Page {
         this.chat.activate()
       }
     } else {
-      latest = this.create ? this.data : this.artwork.serialize()
+      latest = this.create ? this.data : this.artwork.denormalize()
     }
     var title = this.create ? `Create artwork` : `Edit artwork`
     var action = this.create ? 'Create' : 'Save changes'
     var collaborators = data.collaborators || []
-    if (collaborators.length === 0) collaborators.push(app.user.serialize().profile)
+    if (collaborators.length === 0) collaborators.push(app.user.denormalize().profile)
     hg(this, {
       'x-loader': {
         _prop: {
@@ -401,7 +401,7 @@ customElements.define('x-artwork-edit', class extends Page {
     // file removals
     if (!this.create) {
       delete this.artwork.cache
-      var artwork = this.artwork.serialize()
+      var artwork = this.artwork.denormalize()
       var frames = artwork.frames || []
       this.filesToDelete.forEach(fileKey => {
         var frame = frames.find(frame => frame.image && frame.image.key === fileKey)

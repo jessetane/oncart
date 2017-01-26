@@ -68,7 +68,7 @@ customElements.define('x-app', class extends HTMLElement {
           prefix: 'artwork'
         }
       }
-      this.user = this.database.load(`users/${auth.uid}`, {
+      this.user = this.database.watch(`users/${auth.uid}`, {
         link: {
           profile: {
             prefix: 'profiles',
@@ -81,7 +81,7 @@ customElements.define('x-app', class extends HTMLElement {
       })
     } else {
       if (this.user) {
-        this.database.unload(this.user)
+        this.database.unwatch(this.user)
       }
       delete this.user
       delete this.auth
@@ -96,7 +96,7 @@ customElements.define('x-app', class extends HTMLElement {
   loadData () {
     this.database.mounts.forEach(m => {
       if (m !== this.user) {
-        this.database.unload(m)
+        this.database.unwatch(m)
       }
     })
     if (this.view) this.view.remove()
@@ -108,7 +108,7 @@ customElements.define('x-app', class extends HTMLElement {
         }
       }
     }
-    this.settings = this.database.load('settings', mapOpts)
+    this.settings = this.database.watch('settings', mapOpts)
     if (!this.router) {
       this.setupRouting()
     }
@@ -145,7 +145,7 @@ customElements.define('x-app', class extends HTMLElement {
     }
 
     if (!this.database.loading && this.auth) {
-      var user = this.user.serialize()
+      var user = this.user.denormalize()
       if (!user.profile || !user.profile.firstname) {
         if (pathname !== '/setup') {
           this.navigate(`/setup?redirect=${app.uri.pathname}`, true)

@@ -71,14 +71,14 @@ customElements.define('x-artwork-single', class extends Page {
     app.off('change', this.render)
     this.chat.disconnectedCallback()
     if (this.artwork) {
-      app.database.unload(this.artwork)
+      app.database.unwatch(this.artwork)
     }
   }
 
   render () {
     if (this.busy) return
     if (!this.artwork) {
-      this.artwork = app.database.load(this.key, {
+      this.artwork = app.database.watch(this.key, {
         prefix: 'artwork',
         link: {
           frames: {
@@ -116,7 +116,7 @@ customElements.define('x-artwork-single', class extends Page {
       this.classList.add('not-found')
       return
     }
-    var user = app.user ? app.user.serialize() : {}
+    var user = app.user ? app.user.denormalize() : {}
     var artwork = this.artwork.data
     if (artwork.original && !artwork.submission && (!app.auth || app.auth.uid !== artwork.owner)) {
       app.wantsBack = true
@@ -159,7 +159,7 @@ customElements.define('x-artwork-single', class extends Page {
       this.artwork.link = Object.assign(this.artwork.link, opts)
     }
     if (app.database.loading) return
-    artwork = this.artwork.serialize()
+    artwork = this.artwork.denormalize()
     var isOwnerOfOriginal = artwork.original && app.auth && app.auth.uid === artwork.original.owner
     if (isOwnerOfOriginal && !artwork.submission.seen) {
       app.database.write({
@@ -277,7 +277,7 @@ customElements.define('x-artwork-single', class extends Page {
         app.navigate(`/artwork/${this.key}/edit`)
         break
       case 'Go to my fork':
-        var artwork = app.user.serialize().artwork || []
+        var artwork = app.user.denormalize().artwork || []
         var fork = artwork.find(work => work.original === this.key)
         app.navigate(`/artwork/${fork.key}`)
         break
@@ -306,7 +306,7 @@ customElements.define('x-artwork-single', class extends Page {
     } else {
       this.busy = true
     }
-    var original = sync || this.artwork.serialize()
+    var original = sync || this.artwork.denormalize()
     var forkKey = app.database.create()
     var now = firebase.database.ServerValue.TIMESTAMP
     var inc = 0
@@ -346,7 +346,7 @@ customElements.define('x-artwork-single', class extends Page {
         return app.error(err.message)
       }
       if (sync) {
-        app.database.unload(this.artwork)
+        app.database.unwatch(this.artwork)
         delete this.artwork
         this.key = forkKey
         app.wantsReuse = true
@@ -371,20 +371,20 @@ customElements.define('x-artwork-single', class extends Page {
       delete this.busy
       return
     }
-    var original = this.artwork.serialize().original
+    var original = this.artwork.denormalize().original
     deleteArtwork(this.key, err => {
       if (err) {
         app.error(err.message)
         return
       }
-      app.database.unload(this.artwork)
+      app.database.unwatch(this.artwork)
       delete this.busy
       this.fork(original)
     })
   }
 
   merge () {
-    var original = this.artwork.serialize().original
+    var original = this.artwork.denormalize().original
     var data = this.artwork.data
     var now = firebase.database.ServerValue.TIMESTAMP
     var patch = {}

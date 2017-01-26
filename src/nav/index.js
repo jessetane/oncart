@@ -39,7 +39,7 @@ customElements.define('x-nav', class extends HTMLElement {
   render () {
     if (app.auth) {
       if (app.database.loading) return
-      // var user = app.user ? app.user.serialize() : {}
+      // var user = app.user ? app.user.denormalize() : {}
       // var profile = user.profile || {}
       // var userName = profile.firstname ? (profile.firstname + (profile.lastname ? (' ' + profile.lastname) : '')) : user.number
     }

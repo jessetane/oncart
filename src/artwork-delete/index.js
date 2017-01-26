@@ -4,7 +4,7 @@ import combinations from 'combinations'
 var sep = '􏿿'
 
 export function deleteArtwork (key, cb, q = null) {
-  var artwork = app.database.load(key, {
+  var artwork = app.database.watch(key, {
     prefix: 'artwork',
     link: {
       frames: {
@@ -84,7 +84,7 @@ export function deleteImage (image, refKey, patch, q) {
 }
 
 function _deleteArtwork (artwork, cb, q) {
-  var data = artwork.serialize()
+  var data = artwork.denormalize()
   var forks = data.forks || []
   forks.forEach(fork => {
     deleteArtwork(fork.key, null, q)
@@ -111,6 +111,6 @@ function _deleteArtwork (artwork, cb, q) {
     if (!frame.image) return
     deleteImage(frame.image, frame.key, patch, q)
   })
-  app.database.unload(artwork)
+  app.database.unwatch(artwork)
   app.database.write(patch, cb)
 }

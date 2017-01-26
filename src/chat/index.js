@@ -20,7 +20,7 @@ customElements.define('x-chat', class extends HTMLElement {
         return
       }
       var key = app.database.create()
-      var artwork = this.artwork.serialize()
+      var artwork = this.artwork.denormalize()
       var timestamp = firebase.database.ServerValue.TIMESTAMP
       var patch = {
         [`chats/${artwork.key}/${key}`]: timestamp,
@@ -63,7 +63,7 @@ customElements.define('x-chat', class extends HTMLElement {
   }
 
   render () {
-    var states = this.artwork.serialize().chat || []
+    var states = this.artwork.denormalize().chat || []
     var lastMessageToMe = null
     patch(this.qs('#messages-index'), {
       key: 'key',

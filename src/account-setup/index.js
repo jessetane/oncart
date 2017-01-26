@@ -49,7 +49,7 @@ customElements.define('x-account-setup', class extends Page {
       return
     }
     if (app.database.loading) return
-    var user = app.user.serialize()
+    var user = app.user.denormalize()
     if (!this.userData) {
       this.userData = user.profile || {}
     }

@@ -75,11 +75,11 @@ customElements.define('x-artwork-index', class extends Page {
   disconnectedCallback () {
     app.off('change', this.render)
     if (this.search) {
-      app.database.unload(this.search)
+      app.database.unwatch(this.search)
     }
     if (this.drafts) {
-      app.database.unload(this.drafts)
-      app.database.unload(this.published)
+      app.database.unwatch(this.drafts)
+      app.database.unwatch(this.published)
     }
   }
 
@@ -99,23 +99,23 @@ customElements.define('x-artwork-index', class extends Page {
     if (searchKey) {
       if (!this.search || this.search.key !== searchKey) {
         if (this.search) {
-          app.database.unload(this.search)
+          app.database.unwatch(this.search)
         }
-        this.search = app.database.load(searchKey, Object.assign({
+        this.search = app.database.watch(searchKey, Object.assign({
           prefix: 'search'
         }, listOpts))
       }
     } else {
       if (this.search) {
-        app.database.unload(this.search)
+        app.database.unwatch(this.search)
       }
     }
     if (!this.drafts) {
-      this.drafts = app.database.load('drafts', listOpts)
-      this.published = app.database.load('published', listOpts)
+      this.drafts = app.database.watch('drafts', listOpts)
+      this.published = app.database.watch('published', listOpts)
     }
     if (app.database.loading) return
-    var settings = app.settings.serialize()
+    var settings = app.settings.denormalize()
     hg(this, {
       'x-loader': {
         _prop: {
@@ -135,10 +135,10 @@ customElements.define('x-artwork-index', class extends Page {
       }
     })
     var artwork = tags.length
-      ? this.search.serialize()
+      ? this.search.denormalize()
       : mode === 'drafts'
-        ? this.drafts.serialize()
-        : this.published.serialize()
+        ? this.drafts.denormalize()
+        : this.published.denormalize()
     patch(this.qs('#index'), {
       key: 'key',
       states: artwork,

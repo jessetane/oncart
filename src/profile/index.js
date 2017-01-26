@@ -67,7 +67,7 @@ customElements.define('x-profile', class extends Page {
       return
     }
     if (app.database.loading) return
-    var user = app.user.serialize()
+    var user = app.user.denormalize()
     if (!this.user) {
       this.user = user
     }

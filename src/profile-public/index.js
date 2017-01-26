@@ -39,7 +39,7 @@ customElements.define('x-profile-public', class extends Page {
 
   render () {
     if (!this.profile) {
-      this.profile = app.database.load(`profiles/${this.key}`, {
+      this.profile = app.database.watch(`profiles/${this.key}`, {
         link: {
           artwork: {
             type: 'list',
@@ -51,7 +51,7 @@ customElements.define('x-profile-public', class extends Page {
       })
     }
     if (app.database.loading) return
-    var profile = this.profile.serialize()
+    var profile = this.profile.denormalize()
     var artwork = profile.artwork || []
     hg(this, {
       'x-loader': {
