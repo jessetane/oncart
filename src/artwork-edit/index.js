@@ -281,6 +281,7 @@ customElements.define('x-artwork-edit', class extends Page {
     object.i18n = object.i18n || {}
     object.i18n[language] = object.i18n[language] || { key: localizedKey }
     if (value) {
+      this.patch[`i18n/${localizedKey}/${property}`] = value
       object.i18n[language][property] = object[property] = value
       return localizedKey
     } else {
@@ -316,7 +317,9 @@ customElements.define('x-artwork-edit', class extends Page {
           this.filesToDelete.push(frame.image.key)
         }
         for (var language in frame.i18n) {
-          this.patch[`i18n/${frame.i18n[language].key}`] = null
+          var localizedKey = frame.i18n[language].key
+          delete this.patch[`i18n/${localizedKey}/caption`]
+          this.patch[`i18n/${localizedKey}`] = null
         }
         return false
       } else {
