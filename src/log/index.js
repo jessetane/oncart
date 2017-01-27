@@ -20,14 +20,18 @@ customElements.define('x-log', class extends HTMLElement {
       clearTimeout(message.timeout)
     }
     message.innerHTML = html
-    message.timeout = setTimeout(() => {
+    message.timeout = setTimeout(ontimeout, 5020)
+    message.on('click', ontimeout)
+    function ontimeout () {
+      if (message.classList.contains('after')) return
       message.classList.add('after')
       message.addEventListener('transitionend', onend)
       function onend () {
         message.removeEventListener('transitionend', onend)
         message.parentNode.removeChild(message)
       }
-    }, 5020)
+      clearTimeout(ontimeout)
+    }
   }
 
   error (message) {
