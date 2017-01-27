@@ -1,5 +1,7 @@
 import Page from '../page'
 import hg from 'hyperglue2'
+import { parse as umd } from 'micromarkdown'
+import terms from '../terms/index.md'
 
 customElements.define('x-account-setup', class extends Page {
   constructor () {
@@ -19,9 +21,10 @@ customElements.define('x-account-setup', class extends Page {
       <input name=firstname placeholder="First name">
       <label>Last name</label>
       <input name=lastname placeholder="Last name">
-      <button>Submit</button>
+      <button>Create account</button>
+      <div class=note>* By creating an account, you agree to the Terms of Service below.</div>
     </form>
-    <x-comics-index></x-comics-index>
+    <div id=terms>${umd(terms)}</div>
   </div>
 </div>
 <x-loader></x-loader>`
