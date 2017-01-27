@@ -24,7 +24,7 @@ customElements.define('x-account-setup', class extends Page {
       <button>Create account</button>
       <div class=note>* By creating an account, you agree to the Terms of Service below.</div>
     </form>
-    <div id=terms>${umd(terms)}</div>
+    <div id=terms>${terms}</div>
   </div>
 </div>
 <x-loader></x-loader>`

@@ -38,7 +38,7 @@ customElements.define('x-terms', class extends Page {
         }
       },
       '.text': {
-        _html: umd(text)
+        _html: text
       }
     })
   }
