@@ -490,6 +490,7 @@ customElements.define('x-artwork-single', class extends Page {
       if (err) {
         return app.error(err.message)
       }
+      this.render()
       app.log(publishing
         ? 'Artwork published succesfully'
         : 'Artwork unpublished succesfully')
