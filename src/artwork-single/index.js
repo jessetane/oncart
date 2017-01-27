@@ -81,11 +81,17 @@ customElements.define('x-artwork-single', class extends Page {
       this.artwork = app.database.watch(this.key, {
         prefix: 'artwork',
         link: {
+          'i18n/*': {
+            wild: [ app.i18nOpts ]
+          },
           frames: {
             type: 'list',
             each: {
               prefix: 'frames',
               link: {
+                'i18n/*': {
+                  wild: [ app.i18nOpts ]
+                },
                 image: {
                   prefix: 'files'
                 }
@@ -168,7 +174,7 @@ customElements.define('x-artwork-single', class extends Page {
         if (err) console.error(err)
       })
     }
-    var isOwnerOfFork = !artwork.original && (user.artwork || []).find(work => work.original === this.key)
+    var isOwnerOfFork = !artwork.original && Object.keys(app.user.data.artwork || {}).find(key => key === this.key)
     var action1 = 'Suggest changes?'
     var action2 = null
     if (isOwner) {

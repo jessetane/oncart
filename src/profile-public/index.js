@@ -44,7 +44,12 @@ customElements.define('x-profile-public', class extends Page {
           artwork: {
             type: 'list',
             each: {
-              prefix: 'artwork'
+              prefix: 'artwork',
+              link: {
+                'i18n/*': {
+                  wild: [app.i18nOpts]
+                }
+              }
             }
           }
         }

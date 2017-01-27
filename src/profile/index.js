@@ -1,5 +1,6 @@
 import Page from '../page'
 import hg from 'hyperglue2'
+import '../languages'
 
 customElements.define('x-profile', class extends Page {
   constructor () {
@@ -24,11 +25,12 @@ customElements.define('x-profile', class extends Page {
     </div>
     <form class=form>
       <label>First name</label>
-      <input name="firstname" placeholder="First name" autocomplete=off>
+      <input name=firstname placeholder="First name" autocomplete=off>
       <label>Last name</label>
-      <input name="lastname" placeholder="Last name" autocomplete=off>
+      <input name=lastname placeholder="Last name" autocomplete=off>
       <label>Bio</label>
       <textarea name=bio rows=3 placeholder="Bio" autocomplete=off></textarea>
+      <label id=languages-label>Preferred language</label>
       <div id=notifications>
         <label class=checkbox>
           <input name=suggestionNotifications type=checkbox class=private>
@@ -49,6 +51,17 @@ customElements.define('x-profile', class extends Page {
 </div>
 <x-loader></x-loader>`
     this.patch = {}
+    this.languages = document.createElement('x-languages')
+    this.qs('form').insertBefore(
+      this.languages,
+      this.qs('#languages-label').nextSibling
+    )
+    // this.languages.on('change', evt => {
+    //   delete app.user.languages
+    //   app.setupLanguages(this.languages.language)
+    //   this.loadArtwork(true)
+    // })
+    this.languages.language = app.languages[0]
     this.qs('form').on('change', this.onchange)
     this.qs('form').on('submit', this.submit)
     this.qs('#signout').on('click', this.signout)
@@ -61,11 +74,29 @@ customElements.define('x-profile', class extends Page {
     app.off('change', this.render)
   }
 
+  loadArtwork (reload) {
+    var userLink = app.user.link
+    if (userLink.artwork && !reload) return
+    userLink.artwork = {
+      type: 'list',
+      each: {
+        prefix: 'artwork',
+        link: {
+          'i18n/*': {
+            wild: [app.i18nOpts]
+          }
+        }
+      }
+    }
+    app.user.link = userLink
+  }
+
   render () {
     if (!app.auth) {
       app.navigate(`/signin?redirect=${app.uri.pathname}`, true)
       return
     }
+    this.loadArtwork()
     if (app.database.loading) return
     var user = app.user.denormalize()
     if (!this.user) {
@@ -137,10 +168,19 @@ customElements.define('x-profile', class extends Page {
       return
     }
     this.busy = true
+    var oldLanguage = app.languages[0]
+    var newLanguage = this.languages.language
     app.database.write(this.patch, err => {
       delete this.busy
       if (err) return app.error(err.message)
       app.log('Profile updated successfully')
+      if (newLanguage !== oldLanguage) {
+        try {
+          localStorage.languages = newLanguage
+        } catch (err) {}
+        app.initialize()
+        this.loadArtwork(true)
+      }
     })
   }
 

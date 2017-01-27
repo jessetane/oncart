@@ -62,56 +62,79 @@ customElements.define('x-app', class extends HTMLElement {
   onauth (auth) {
     if (auth) {
       this.auth = auth
-      var artworkOpts = {
-        type: 'list',
-        each: {
-          prefix: 'artwork'
-        }
-      }
-      this.user = this.database.watch(`users/${auth.uid}`, {
-        link: {
-          profile: {
-            prefix: 'profiles',
-            link: {
-              artwork: artworkOpts
-            }
-          },
-          artwork: artworkOpts
-        }
-      })
     } else {
-      if (this.user) {
-        this.database.unwatch(this.user)
-      }
-      delete this.user
       delete this.auth
     }
-    if (this.settings) {
+    if (this.router) {
+      this.setupUser()
       this.emit('change')
     } else {
-      this.loadData()
+      this.initialize()
     }
   }
 
-  loadData () {
+  initialize () {
+    if (this.view) {
+      this.view.remove()
+      delete this.view
+    }
     this.database.mounts.forEach(m => {
-      if (m !== this.user) {
-        this.database.unwatch(m)
-      }
+      this.database.unwatch(m)
     })
-    if (this.view) this.view.remove()
-    this.lang = window.localStorage.language || navigator.language.split('-')[0]
-    var mapOpts = {
+    delete this.user
+    this.setupLanguages()
+    this.setupUser()
+    this.settings = this.database.watch('settings', {
       link: {
-        [`i18n/${this.lang}`]: {
-          type: 'map'
+        'i18n/*': {
+          wild: [ this.i18nOpts ],
+          prefix: 'i18n'
         }
       }
-    }
-    this.settings = this.database.watch('settings', mapOpts)
-    if (!this.router) {
+    })
+    if (this.router) {
+      // this.emit('change')
+    } else {
       this.setupRouting()
     }
+  }
+
+  setupUser () {
+    if (this.auth) {
+      if (this.user) return
+      this.user = this.database.watch(this.auth.uid, {
+        prefix: 'users',
+        link: {
+          profile: {
+            prefix: 'profiles'
+          }
+        }
+      })
+    } else {
+      if (!this.user) return
+      this.database.unwatch(this.user)
+      delete this.user
+    }
+  }
+
+  setupLanguages (languages = window.localStorage.languages) {
+    if (languages) {
+      this.languages = languages.split(',')
+    } else if (window.navigator.languages) {
+      this.languages = window.navigator.languages.map(l => l.toLowerCase())
+    } else if (window.navigator.language) {
+      this.languages = [ window.navigator.language.toLowerCase() ]
+    } else {
+      this.languages = [ 'en-us' ]
+    }
+    var lastLanguage = this.languages.slice(-1)[0]
+    if (lastLanguage.length > 2) {
+      this.languages.push(lastLanguage.slice(0, 2))
+    }
+    this.i18nOpts = this.languages.map(language => {
+      return language.length > 2 ? language : new RegExp(language + '.*')
+    })
+    this.i18nOpts.push(/.*/)
   }
 
   setupRouting () {
@@ -148,7 +171,7 @@ customElements.define('x-app', class extends HTMLElement {
       var user = this.user.denormalize()
       if (!user.profile || !user.profile.firstname) {
         if (pathname !== '/setup') {
-          this.navigate(`/setup?redirect=${app.uri.pathname}`, true)
+          this.navigate(`/setup?redirect=${this.uri.pathname}`, true)
           return
         }
       }
@@ -188,7 +211,7 @@ customElements.define('x-app', class extends HTMLElement {
       }
     } else if (/^\/profile/.test(pathname)) {
       if (!this.auth) {
-        this.navigate(`/signin?redirect=${app.uri.pathname}`, true)
+        this.navigate(`/signin?redirect=${this.uri.pathname}`, true)
       } else {
         this.navigate('/profile/' + this.auth.uid, true)
       }

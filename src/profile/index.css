@@ -21,9 +21,17 @@ x-profile #artwork-row:first-child {
   margin-top: 0;
 }
 
+x-profile .form {
+  text-align: left;
+}
+
+x-profile x-languages select {
+  max-width: 100%;
+}
+
 x-profile #notifications {
-  margin-top: 1rem;
-  margin-bottom: 0.5rem;
+  margin-top: 1.5rem;
+  margin-bottom: 1rem;
   display: flex;
   flex-direction: column;
 }

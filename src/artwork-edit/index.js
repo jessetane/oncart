@@ -5,6 +5,7 @@ import uploadFile from '../upload'
 import { deleteArtwork, deleteImage } from '../artwork-delete'
 import queue from 'queue'
 import combinations from 'combinations'
+import '../languages'
 import '../tagger'
 import '../artwork-edit-frames-single'
 import '../chat'
@@ -26,6 +27,10 @@ customElements.define('x-artwork-edit', class extends Page {
     )
   }
 
+  get language () {
+    return this.languages.language
+  }
+
   connectedCallback () {
     super.connectedCallback()
     this.innerHTML = `<div class=header>
@@ -39,11 +44,12 @@ customElements.define('x-artwork-edit', class extends Page {
       <div id=collaborators-index>
         <a id=person class=light></a>
       </div>
+      <label id=languages-label>Locale</label>
       <label>Title</label>
       <input name=title placeholder=Title autocomplete=off>
       <label>Tags</label>
       <div id=tagger></div>
-      <div class=note>* Should include treatment, drug names, target locales, etc</div>
+      <div class=note>* Diseases, treatments, drugs, languages, etc</div>
       <label>Storyboard</label>
       <div id=frames></div>
       <div class=link-group>
@@ -64,6 +70,12 @@ customElements.define('x-artwork-edit', class extends Page {
   </div>
 </div>
 <x-loader></x-loader>`
+    this.languages = document.createElement('x-languages')
+    this.qs('form').insertBefore(
+      this.languages,
+      this.qs('#languages-label').nextSibling
+    )
+    this.languages.language = app.languages[0]
     this.tagger = document.createElement('x-tagger')
     this.qs('#tagger').appendChild(this.tagger)
     this.tagger.notFoundText = 'Not found, add this tag?'
@@ -103,6 +115,7 @@ customElements.define('x-artwork-edit', class extends Page {
       this.artwork = app.database.watch(this.key, {
         prefix: 'artwork',
         link: {
+          'i18n/*': true,
           collaborators: {
             type: 'list',
             each: {
@@ -114,6 +127,7 @@ customElements.define('x-artwork-edit', class extends Page {
             each: {
               prefix: 'frames',
               link: {
+                'i18n/*': true,
                 image: {
                   prefix: 'files'
                 }
@@ -131,10 +145,15 @@ customElements.define('x-artwork-edit', class extends Page {
       })
     }
     if (app.database.loading) return
-    if (!this.create && (this.artwork.notFound || this.artwork.data.owner !== app.auth.uid)) {
-      app.wantsBack = true
-      app.navigate(`/artwork/${this.key}`, true)
-      return
+    if (!this.create) {
+      if (this.artwork.notFound || this.artwork.data.owner !== app.auth.uid) {
+        app.wantsBack = true
+        app.navigate(`/artwork/${this.key}`, true)
+        return
+      }
+      if (!this.artwork.languages) {
+        this.artwork.languages = [this.language]
+      }
     }
     var data = this.data
     var latest = data
@@ -208,10 +227,19 @@ customElements.define('x-artwork-edit', class extends Page {
   }
 
   onchange (evt) {
-    this.patch = this.patch || {}
     var target = evt.target
     var property = target.name
     var value = target.value
+    if (property === 'language') {
+      this.languages.language = value
+      if (!this.create) {
+        this.artwork.languages = [value]
+        this.artwork.denormalize(2)
+      }
+      this.render()
+      return
+    }
+    this.patch = this.patch || {}
     var frameKey = evt.frameKey
     if (frameKey) {
       var frame = this.data.frames.find(frame => frame.key === frameKey)
@@ -219,10 +247,17 @@ customElements.define('x-artwork-edit', class extends Page {
         if (frame.image && frame.image.key) {
           this.filesToDelete.push(frame.image.key)
         }
+      } else if (property === 'caption') {
+        var localizedKey = seti18nProperty(this.language, frame, property, value)
+        this.patch[`frames/${frameKey}/i18n/${this.language}`] = localizedKey
+        this.patch[`frames/${localizedKey}/${property}`] = frame[property] = value
       } else {
-        frame[property] = value
-        this.patch[`frames/${frameKey}/${property}`] = value
+        this.patch[`frames/${frameKey}/${property}`] = frame[property] = value
       }
+    } else if (property === 'title') {
+      var localizedKey = seti18nProperty(this.language, this.data, property, value)
+      this.patch[`artwork/${this.key}/i18n/${this.language}`] = localizedKey
+      this.patch[`artwork/${localizedKey}/${property}`] = this.data[property] = value
     } else {
       this.patch[`artwork/${this.key}/${property}`] = this.data[property] = value
     }
@@ -308,7 +343,6 @@ customElements.define('x-artwork-edit', class extends Page {
       patch[`artwork/${this.key}/updated`] = now
       patch[`artwork/${this.key}/owner`] = app.auth.uid
       patch[`artwork/${this.key}/collaborators`] = { [app.auth.uid]: now }
-      patch[`artwork/${this.key}/title`] = data.title
       patch[`drafts/${this.key}`] = now
       patch[`users/${app.auth.uid}/artwork/${this.key}`] = now
     } else {
@@ -490,3 +524,12 @@ customElements.define('x-artwork-edit', class extends Page {
     })
   }
 })
+
+function seti18nProperty (language, object, property, value) {
+  var localized = object.i18n && object.i18n[language]
+  var localizedKey = localized ? localized.key : app.database.create()
+  object.i18n = object.i18n || {}
+  object.i18n[language] = object.i18n[language] || { key: localizedKey }
+  object.i18n[language][property] = value
+  return localizedKey
+}
