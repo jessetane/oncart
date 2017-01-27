@@ -5,8 +5,11 @@ import uploadFile from '../upload'
 import { deleteArtwork, deleteImage } from '../artwork-delete'
 import queue from 'queue'
 import combinations from 'combinations'
-import getAvailableLanguages from '../artwork-get-available-languages'
-import '../languages'
+import {
+  languages,
+  getAvailableLanguages,
+  getClosestLanguage
+} from '../languages'
 import '../tagger'
 import '../artwork-edit-frames-single'
 import '../chat'
@@ -33,7 +36,9 @@ customElements.define('x-artwork-edit', class extends Page {
   }
 
   get availableLanguages () {
-    return getAvailableLanguages(this.artwork)
+    return getAvailableLanguages(this.create
+      ? this.data
+      : this.artwork.denormalize())
   }
 
   connectedCallback () {
@@ -50,6 +55,7 @@ customElements.define('x-artwork-edit', class extends Page {
         <a id=person class=light></a>
       </div>
       <label id=languages-label>Locale</label>
+      <div id=available-languages class=note></div>
       <label>Title</label>
       <input name=title placeholder=Title autocomplete=off>
       <label>Tags</label>
@@ -153,33 +159,29 @@ customElements.define('x-artwork-edit', class extends Page {
       })
     }
     if (app.database.loading) return
-    if (!this.create) {
-      if (this.artwork.notFound || this.artwork.data.owner !== app.auth.uid) {
-        app.wantsBack = true
-        app.navigate(`/artwork/${this.key}`, true)
-        return
-      }
-      if (!this.artwork.languages) {
-        var preferredLanguage = app.languages[0]
-        var availableLanguages = this.availableLanguages
-        this.languages.language = availableLanguages[preferredLanguage]
-          ? preferredLanguage
-          : 'en-us'
-        this.artwork.languages = [this.language]
-      }
+    if (!this.create && (this.artwork.notFound || this.artwork.data.owner !== app.auth.uid)) {
+      app.wantsBack = true
+      app.navigate(`/artwork/${this.key}`, true)
+      return
     }
     var data = this.data
     var latest = data
     if (!data) {
-      data = latest = this.data = this.create ? {} : this.artwork.denormalize()
-      this.tagger.tags = data.tags ? data.tags.split(',') : []
-      this.tagger.render()
       if (this.create) {
+        this.languages.language = app.languages[0]
+        this.data = data = latest = {}
         this.onaddFrame()
       } else {
+        if (!this.languages._language) {
+          this.languages.language = getClosestLanguage(app.languages, this.artwork.data)
+        }
+        this.artwork.languages = [this.languages.language]
+        this.data = data = latest = this.artwork.denormalize()
         this.chat.artwork = this.artwork
         this.chat.activate()
       }
+      this.tagger.tags = data.tags ? data.tags.split(',') : []
+      this.tagger.render()
     } else {
       latest = this.create ? this.data : this.artwork.denormalize()
     }
@@ -187,6 +189,7 @@ customElements.define('x-artwork-edit', class extends Page {
     var action = this.create ? 'Create' : 'Save changes'
     var collaborators = data.collaborators || []
     if (collaborators.length === 0) collaborators.push(app.user.denormalize().profile)
+    var availableLanguages = Object.keys(this.availableLanguages).map(code => languages[code]).join(', ')
     hg(this, {
       'x-loader': {
         _prop: {
@@ -206,6 +209,9 @@ customElements.define('x-artwork-edit', class extends Page {
           }
         }
       }),
+      '#available-languages': availableLanguages.length
+        ? `Currently available in: ${availableLanguages}`
+        : '',
       '[name=title]': {
         _value: data.title
       },
@@ -245,7 +251,18 @@ customElements.define('x-artwork-edit', class extends Page {
     var value = target.value
     if (property === 'language') {
       this.languages.language = value
-      if (!this.create) {
+      if (this.create) {
+        var localized = this.data.i18n && this.data.i18n[value]
+        this.data.title = localized ? localized.title : ''
+        this.data.frames.forEach(frame => {
+          var localized = frame.i18n && frame.i18n[value]
+          frame.caption = localized ? localized.caption : ''
+        })
+      } else {
+        delete this.data.title
+        this.data.frames.forEach(frame => {
+          delete frame.caption
+        })
         this.artwork.languages = [value]
         this.artwork.denormalize(2)
       }

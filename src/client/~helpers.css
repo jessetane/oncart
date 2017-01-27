@@ -42,6 +42,10 @@ h1, h2, h3, h4, h5, h6 {
   color: #C0C0C0;
 }
 
+.note:empty {
+  display: none;
+}
+
 .pre {
   white-space: pre-wrap;
 }

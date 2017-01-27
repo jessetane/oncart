@@ -34,6 +34,14 @@ x-artwork-single #collaborations #submission:last-child {
   margin-bottom: 0;
 }
 
+x-artwork-single #languages-preview {
+  margin-top: 2rem;
+}
+
+x-artwork-single #languages-preview select {
+  font-size: 1rem;
+}
+
 x-artwork-single #tags {
   margin-top: 2rem;
   margin-left: -0.25rem;

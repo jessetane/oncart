@@ -143,7 +143,50 @@ var languages = {
   "zu": "Zulu - isiZulu"
 }
 
-export default languages
+export { languages }
+
+export function getAvailableLanguages (data) {
+  var codes = {}
+  for (var code in data.i18n) {
+    codes[code] = true
+  }
+  data.frames.forEach(frame => {
+    for (code in frame.i18n) {
+      codes[code] = true
+    }
+  })
+  return codes
+}
+
+export function getClosestLanguage (languages, data) {
+  var generalizations = null
+  var closest = null
+  var i = -1
+  while (!closest && ++i < languages.length) {
+    var language = languages[i]
+    if (language.length === 2) {
+      if (!generalizations) {
+        generalizations = {}
+        for (var knownLanguage in data.i18n) {
+          var generalization = knownLanguage
+          if (generalization.length > 2) {
+            generalization = knownLanguage.slice(0, 2)
+          }
+          if (!generalizations[generalization]) {
+            generalizations[generalization] = knownLanguage
+          }
+        }
+      }
+      closest = generalizations[language]
+    } else {
+      closest = data.i18n[language] ? language : null
+    }
+  }
+  if (!closest && languages.length > 1) {
+    closest = Object.keys(data.i18n)[0]
+  }
+  return closest
+}
 
 var HMap = require('hyperbase/map')
 
@@ -156,33 +199,9 @@ HMap.prototype.denormalize = function (cacheBehavior = 1) {
   var languages = this.languages
   var data = denormalize.call(this, cacheBehavior)
   if (!data.i18n) return data
-  var generalizations = null
-  var localization = null
-  var i = -1
-  while (!localization && ++i < languages.length) {
-    var language = languages[i]
-    if (language.length === 2) {
-      if (!generalizations) {
-        generalizations = {}
-        for (var knownLanguage in data.i18n) {
-          var generalization = knownLanguage
-          if (generalization.length > 2) {
-            generalization = knownLanguage.slice(0, 2)
-          }
-          if (!generalizations[generalization]) {
-            generalizations[generalization] = data.i18n[knownLanguage]
-          }
-        }
-      }
-      localization = generalizations[language]
-    } else {
-      localization = data.i18n[language]
-    }
-  }
-  if (!localization) {
-    localization = data.i18n[Object.keys(data.i18n)[0]]
-  }
-  if (localization) {
+  var closestLanguage = getClosestLanguage(languages, data)
+  if (closestLanguage) {
+    var localization = data.i18n[closestLanguage]
     for (var property in localization) {
       if (property !== 'key') {
         data[property] = localization[property]
