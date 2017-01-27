@@ -16,7 +16,7 @@ customElements.define('x-terms', class extends Page {
 </div>
 <div class=scroller>
   <div class=content>
-    <h1 class=title>Terms</h1>
+    <h1 class=title>Terms of Service</h1>
     <div class=text></div>
   </div>
 </div>
