@@ -1,5 +1,4 @@
-<h3>LICENSING AGREEMENT FOR DUPLICATION AND DISTRIBUTION OF ARTISTIC WORKS</h3>
-<div>
+<h3>LICENSING AGREEMENT FOR DUPLICATION AND DISTRIBUTION OF ARTISTIC WORKS</h3><div>
 This licensing agreement (“Agreement”) for duplication and distribution of artistic works is made between OncArt, a nonprofit organization based in Boston and active globally (“OncArt”), and (“Contributor”), a contributing artist or clinician residing.
 
 1. OncArt’s mission is to distribute culturally-relevant works of art (“Artwork”) to heighten awareness of the benefits of medical attention among populations that confront challenges in obtaining appropriate medical care. Clinicians submit cases (“Cases”) which artists use to create original Artwork for OncArt to distribute in support of its mission.

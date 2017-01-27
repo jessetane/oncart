@@ -21,4 +21,5 @@ x-account-setup #terms {
   text-align: left;
   font-weight: 300;
   width: 100%;
+  white-space: pre-wrap;
 }
