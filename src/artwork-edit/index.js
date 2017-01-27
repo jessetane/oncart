@@ -115,7 +115,9 @@ customElements.define('x-artwork-edit', class extends Page {
       this.artwork = app.database.watch(this.key, {
         prefix: 'artwork',
         link: {
-          'i18n/*': true,
+          'i18n/*': {
+            prefix: 'i18n'
+          },
           collaborators: {
             type: 'list',
             each: {
@@ -127,7 +129,9 @@ customElements.define('x-artwork-edit', class extends Page {
             each: {
               prefix: 'frames',
               link: {
-                'i18n/*': true,
+                'i18n/*': {
+                  prefix: 'i18n'
+                },
                 image: {
                   prefix: 'files'
                 }
@@ -250,14 +254,14 @@ customElements.define('x-artwork-edit', class extends Page {
       } else if (property === 'caption') {
         var localizedKey = seti18nProperty(this.language, frame, property, value)
         this.patch[`frames/${frameKey}/i18n/${this.language}`] = localizedKey
-        this.patch[`frames/${localizedKey}/${property}`] = frame[property] = value
+        this.patch[`i18n/${localizedKey}/${property}`] = frame[property] = value
       } else {
         this.patch[`frames/${frameKey}/${property}`] = frame[property] = value
       }
     } else if (property === 'title') {
       var localizedKey = seti18nProperty(this.language, this.data, property, value)
       this.patch[`artwork/${this.key}/i18n/${this.language}`] = localizedKey
-      this.patch[`artwork/${localizedKey}/${property}`] = this.data[property] = value
+      this.patch[`i18n/${localizedKey}/${property}`] = this.data[property] = value
     } else {
       this.patch[`artwork/${this.key}/${property}`] = this.data[property] = value
     }
@@ -276,19 +280,21 @@ customElements.define('x-artwork-edit', class extends Page {
 
   onremoveFrame (evt) {
     var deletedFrameKey = evt.target.state.key
+    this.patch = this.patch || {}
     this.data.frames = this.data.frames.filter(frame => {
       if (frame.key === deletedFrameKey) {
         if (frame.image && frame.image.key) {
           this.filesToDelete.push(frame.image.key)
+        }
+        for (var language in frame.i18n) {
+          this.patch[`i18n/${frame.i18n[language].key}`] = null
         }
         return false
       } else {
         return true
       }
     })
-    this.patch = this.patch || {}
     delete this.patch[`frames/${deletedFrameKey}/image`]
-    delete this.patch[`frames/${deletedFrameKey}/caption`]
     this.patch[`frames/${deletedFrameKey}`] = null
     this.patch[`artwork/${this.key}/frames/${deletedFrameKey}`] = null
     this.render()

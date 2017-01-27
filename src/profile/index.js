@@ -15,7 +15,7 @@ customElements.define('x-profile', class extends Page {
 </div>
 <div class=scroller>
   <div class=content>
-    <h1 class=title>My Profile</h1>
+    <h1 class=title>My profile</h1>
     <h3 id=number></h3>
     <div id=artwork-index class=form>
       <label>My artwork</label>
@@ -76,13 +76,14 @@ customElements.define('x-profile', class extends Page {
 
   loadArtwork (reload) {
     var userLink = app.user.link
-    if (userLink.artwork && !reload) return
+    if (userLink.artwork.each.link && !reload) return
     userLink.artwork = {
       type: 'list',
       each: {
         prefix: 'artwork',
         link: {
           'i18n/*': {
+            prefix: 'i18n',
             wild: [app.i18nOpts]
           }
         }
@@ -173,11 +174,11 @@ customElements.define('x-profile', class extends Page {
     app.database.write(this.patch, err => {
       delete this.busy
       if (err) return app.error(err.message)
+      try {
+        localStorage.languages = newLanguage
+      } catch (err) {}
       app.log('Profile updated successfully')
       if (newLanguage !== oldLanguage) {
-        try {
-          localStorage.languages = newLanguage
-        } catch (err) {}
         app.initialize()
         this.loadArtwork(true)
       }

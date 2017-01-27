@@ -7,13 +7,17 @@ export function deleteArtwork (key, cb, q = null) {
   var artwork = app.database.watch(key, {
     prefix: 'artwork',
     link: {
-      'i18n/*': true,
+      'i18n/*': {
+        prefix: 'i18n'
+      },
       frames: {
         type: 'list',
         each: {
           prefix: 'frames',
           link: {
-            'i18n/*': true,
+            'i18n/*': {
+              prefix: 'i18n'
+            },
             image: {
               prefix: 'files'
             }

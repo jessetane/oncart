@@ -105,6 +105,12 @@ customElements.define('x-app', class extends HTMLElement {
       this.user = this.database.watch(this.auth.uid, {
         prefix: 'users',
         link: {
+          artwork: {
+            type: 'list',
+            each: {
+              prefix: 'artwork'
+            }
+          },
           profile: {
             prefix: 'profiles'
           }

@@ -2,6 +2,7 @@ import Page from '../page'
 import hg from 'hyperglue2'
 import { deleteArtwork } from '../artwork-delete'
 import combinations from 'combinations'
+import languages from '../languages'
 import '../chat'
 
 var sep = '􏿿'
@@ -82,6 +83,7 @@ customElements.define('x-artwork-single', class extends Page {
         prefix: 'artwork',
         link: {
           'i18n/*': {
+            prefix: 'i18n',
             wild: [ app.i18nOpts ]
           },
           frames: {
@@ -90,6 +92,7 @@ customElements.define('x-artwork-single', class extends Page {
               prefix: 'frames',
               link: {
                 'i18n/*': {
+                  prefix: 'i18n',
                   wild: [ app.i18nOpts ]
                 },
                 image: {
@@ -130,39 +133,20 @@ customElements.define('x-artwork-single', class extends Page {
       return
     }
     var isOwner = app.auth && app.auth.uid === artwork.owner
-    if (isOwner) {
-      var opts = {
-        forks: {
-          type: 'list',
-          each: {
-            prefix: 'artwork',
-            link: {
-              owner: {
-                prefix: 'profiles'
-              }
-            }
-          }
-        }
-      }
-      if (artwork.original) {
-        opts.original = {
+    var link = this.artwork.link
+    if (isOwner && !link.forks) {
+      link.forks = {
+        type: 'list',
+        each: {
           prefix: 'artwork',
           link: {
-            frames: {
-              type: 'list',
-              each: {
-                prefix: 'frames',
-                link: {
-                  image: {
-                    prefix: 'files'
-                  }
-                }
-              }
+            owner: {
+              prefix: 'profiles'
             }
           }
         }
       }
-      this.artwork.link = Object.assign(this.artwork.link, opts)
+      this.artwork.link = link
     }
     if (app.database.loading) return
     artwork = this.artwork.denormalize()
@@ -174,7 +158,7 @@ customElements.define('x-artwork-single', class extends Page {
         if (err) console.error(err)
       })
     }
-    var isOwnerOfFork = !artwork.original && Object.keys(app.user.data.artwork || {}).find(key => key === this.key)
+    var isOwnerOfFork = !artwork.original && (user.artwork || []).find(work => work.original === this.key)
     var action1 = 'Suggest changes?'
     var action2 = null
     if (isOwner) {
@@ -312,56 +296,90 @@ customElements.define('x-artwork-single', class extends Page {
     } else {
       this.busy = true
     }
-    var original = sync || this.artwork.denormalize()
-    var forkKey = app.database.create()
-    var now = firebase.database.ServerValue.TIMESTAMP
-    var inc = 0
-    var patch = {}
-    patch[`users/${app.auth.uid}/artwork/${forkKey}`] = now
-    patch[`artwork/${original.key}/forks/${forkKey}`] = now
-    patch[`artwork/${forkKey}/original`] = original.key
-    patch[`artwork/${forkKey}/created`] = now
-    patch[`artwork/${forkKey}/updated`] = now
-    patch[`artwork/${forkKey}/owner`] = app.auth.uid
-    patch[`artwork/${forkKey}/title`] = original.title
-    patch[`artwork/${forkKey}/tags`] = original.tags
-    var collaborators = patch[`artwork/${forkKey}/collaborators`] = {}
-    var originalCollaborators = sync
-      ? original.collaborators
-      : this.artwork.data.collaborators
-    for (var key in originalCollaborators) {
-      collaborators[key] = inc++
-    }
-    collaborators[app.auth.uid] = inc
-    // frames
-    if (original.frames) {
-      var frames = patch[`artwork/${forkKey}/frames`] = {}
-      original.frames.forEach(frame => {
-        var frameKey = app.database.create()
-        var copy = patch[`frames/${frameKey}`] = { caption: frame.caption || '' }
-        if (frame.image) {
-          copy.image = frame.image.key
-          patch[`files/${frame.image.key}/references/${frameKey}`] = now
+    var original = app.database.read(sync || this.artwork.key, {
+      prefix: 'artwork',
+      link: {
+        'i18n/*': {
+          prefix: 'i18n'
+        },
+        frames: {
+          type: 'list',
+          each: {
+            prefix: 'frames',
+            link: {
+              'i18n/*': {
+                prefix: 'i18n'
+              },
+              image: {
+                prefix: 'files'
+              }
+            }
+          }
         }
-        frames[frameKey] = inc++
-      })
-    }
-    app.database.write(patch, err => {
-      delete this.busy
+      }
+    }, (err, data) => {
       if (err) {
+        delete this.busy
         return app.error(err.message)
       }
-      if (sync) {
-        app.database.unwatch(this.artwork)
-        delete this.artwork
-        this.key = forkKey
-        app.wantsReuse = true
-        app.navigate(`/artwork/${forkKey}`, true)
-        app.log('Artwork synced successfully')
-      } else {
-        app.navigate(`/artwork/${forkKey}/edit`)
-        app.log('Artwork copied successfully')
+      var forkKey = app.database.create()
+      var now = firebase.database.ServerValue.TIMESTAMP
+      var inc = 0
+      var patch = {}
+      patch[`users/${app.auth.uid}/artwork/${forkKey}`] = now
+      patch[`artwork/${original.key}/forks/${forkKey}`] = now
+      patch[`artwork/${forkKey}/original`] = original.key
+      patch[`artwork/${forkKey}/created`] = now
+      patch[`artwork/${forkKey}/updated`] = now
+      patch[`artwork/${forkKey}/owner`] = app.auth.uid
+      patch[`artwork/${forkKey}/tags`] = data.tags
+      // i18n
+      for (var language in data.i18n) {
+        var i18nKey = app.database.create()
+        patch[`i18n/${i18nKey}`] = data.i18n[language]
+        patch[`artwork/${forkKey}/i18n/${language}`] = i18nKey
       }
+      // collaborators
+      var collaborators = patch[`artwork/${forkKey}/collaborators`] = {}
+      for (var key in data.collaborators) {
+        collaborators[key] = inc++
+      }
+      collaborators[app.auth.uid] = inc
+      // frames
+      if (data.frames) {
+        var frames = patch[`artwork/${forkKey}/frames`] = {}
+        data.frames.forEach(frame => {
+          var frameKey = app.database.create()
+          var copy = patch[`frames/${frameKey}`] = { i18n: {} }
+          for (language in frame.i18n) {
+            i18nKey = app.database.create()
+            copy.i18n[language] = i18nKey
+            patch[`i18n/${i18nKey}`] = frame.i18n[language]
+          }
+          if (frame.image) {
+            copy.image = frame.image.key
+            patch[`files/${frame.image.key}/references/${frameKey}`] = now
+          }
+          frames[frameKey] = inc++
+        })
+      }
+      app.database.write(patch, err => {
+        delete this.busy
+        if (err) {
+          return app.error(err.message)
+        }
+        if (sync) {
+          app.database.unwatch(this.artwork)
+          delete this.artwork
+          this.key = forkKey
+          app.wantsReuse = true
+          app.navigate(`/artwork/${forkKey}`, true)
+          app.log('Artwork synced successfully')
+        } else {
+          app.navigate(`/artwork/${forkKey}/edit`)
+          app.log('Artwork copied successfully')
+        }
+      })
     })
   }
 
@@ -377,7 +395,7 @@ customElements.define('x-artwork-single', class extends Page {
       delete this.busy
       return
     }
-    var original = this.artwork.denormalize().original
+    var original = this.artwork.denormalize().original.key
     deleteArtwork(this.key, err => {
       if (err) {
         app.error(err.message)
@@ -390,6 +408,13 @@ customElements.define('x-artwork-single', class extends Page {
   }
 
   merge () {
+    var availableLanguages = Object.keys(this.artwork.data.i18n).map(code => languages[code])
+    if (availableLanguages.length > 1) {
+      var prompt = `This post is available in ${availableLanguages.length} languages: (${availableLanguages.join(', ')}), have you reviewed them all? You can switch languages in your profile.`
+      if (!window.confirm(prompt)) {
+        return
+      }
+    }
     var original = this.artwork.denormalize().original
     var data = this.artwork.data
     var now = firebase.database.ServerValue.TIMESTAMP
