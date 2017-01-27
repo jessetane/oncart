@@ -179,11 +179,11 @@ export function getClosestLanguage (languages, data) {
       }
       closest = generalizations[language]
     } else {
-      closest = data.i18n[language] ? language : null
+      closest = data.i18n && data.i18n[language] ? language : null
     }
   }
   if (!closest && languages.length > 1) {
-    closest = Object.keys(data.i18n)[0]
+    closest = Object.keys(data.i18n || {})[0]
   }
   return closest
 }
