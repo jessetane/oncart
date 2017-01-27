@@ -185,7 +185,7 @@ export function getClosestLanguage (languages, data) {
   if (!closest && languages.length > 1) {
     closest = Object.keys(data.i18n || {})[0]
   }
-  return closest
+  return closest || 'en-us'
 }
 
 var HMap = require('hyperbase/map')
