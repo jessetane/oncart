@@ -3,6 +3,7 @@ import hg from 'hyperglue2'
 import { deleteArtwork } from '../artwork-delete'
 import combinations from 'combinations'
 import languages from '../languages'
+import getAvailableLanguages from '../artwork-get-available-languages'
 import '../chat'
 
 var sep = '􏿿'
@@ -16,6 +17,10 @@ customElements.define('x-artwork-single', class extends Page {
       'onaction2',
       'onpublish'
     )
+  }
+
+  get availableLanguages () {
+    return getAvailableLanguages(this.artwork)
   }
 
   connectedCallback () {
@@ -408,12 +413,14 @@ customElements.define('x-artwork-single', class extends Page {
   }
 
   merge () {
-    var availableLanguages = Object.keys(this.artwork.data.i18n).map(code => languages[code])
+    var prompt = `Are you sure? This will overwrite your post with the collaborator's changes.`
+    var availableLanguages = Object.keys(this.availableLanguages)
     if (availableLanguages.length > 1) {
-      var prompt = `This post is available in ${availableLanguages.length} languages: (${availableLanguages.join(', ')}), have you reviewed them all? You can switch languages in your profile.`
-      if (!window.confirm(prompt)) {
-        return
-      }
+      availableLanguages = availableLanguages.map(code => languages[code])
+      prompt = `This post is available in ${availableLanguages.length} languages: (${availableLanguages.join(', ')}), have you reviewed them all? You can switch languages in your profile.`
+    }
+    if (!window.confirm(prompt)) {
+      return
     }
     var original = this.artwork.denormalize().original
     var data = this.artwork.data

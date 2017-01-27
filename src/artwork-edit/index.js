@@ -5,6 +5,7 @@ import uploadFile from '../upload'
 import { deleteArtwork, deleteImage } from '../artwork-delete'
 import queue from 'queue'
 import combinations from 'combinations'
+import getAvailableLanguages from '../artwork-get-available-languages'
 import '../languages'
 import '../tagger'
 import '../artwork-edit-frames-single'
@@ -29,6 +30,10 @@ customElements.define('x-artwork-edit', class extends Page {
 
   get language () {
     return this.languages.language
+  }
+
+  get availableLanguages () {
+    return getAvailableLanguages(this.artwork)
   }
 
   connectedCallback () {
@@ -75,7 +80,6 @@ customElements.define('x-artwork-edit', class extends Page {
       this.languages,
       this.qs('#languages-label').nextSibling
     )
-    this.languages.language = app.languages[0]
     this.tagger = document.createElement('x-tagger')
     this.qs('#tagger').appendChild(this.tagger)
     this.tagger.notFoundText = 'Not found, add this tag?'
@@ -156,6 +160,11 @@ customElements.define('x-artwork-edit', class extends Page {
         return
       }
       if (!this.artwork.languages) {
+        var preferredLanguage = app.languages[0]
+        var availableLanguages = this.availableLanguages
+        this.languages.language = availableLanguages[preferredLanguage]
+          ? preferredLanguage
+          : 'en-us'
         this.artwork.languages = [this.language]
       }
     }
@@ -252,18 +261,38 @@ customElements.define('x-artwork-edit', class extends Page {
           this.filesToDelete.push(frame.image.key)
         }
       } else if (property === 'caption') {
-        var localizedKey = seti18nProperty(this.language, frame, property, value)
-        this.patch[`frames/${frameKey}/i18n/${this.language}`] = localizedKey
-        this.patch[`i18n/${localizedKey}/${property}`] = frame[property] = value
+        var localizedKey = this.seti18nProperty(frame, property, value)
+        this.patch[`frames/${frameKey}/i18n/${this.language}`] = localizedKey || null
       } else {
         this.patch[`frames/${frameKey}/${property}`] = frame[property] = value
       }
     } else if (property === 'title') {
-      var localizedKey = seti18nProperty(this.language, this.data, property, value)
-      this.patch[`artwork/${this.key}/i18n/${this.language}`] = localizedKey
-      this.patch[`i18n/${localizedKey}/${property}`] = this.data[property] = value
+      var localizedKey = this.seti18nProperty(this.data, property, value)
+      this.patch[`artwork/${this.key}/i18n/${this.language}`] = localizedKey || null
     } else {
       this.patch[`artwork/${this.key}/${property}`] = this.data[property] = value
+    }
+  }
+
+  seti18nProperty (object, property, value) {
+    var language = this.language
+    var localized = object.i18n && object.i18n[language]
+    var localizedKey = localized ? localized.key : app.database.create()
+    object.i18n = object.i18n || {}
+    object.i18n[language] = object.i18n[language] || { key: localizedKey }
+    if (value) {
+      object.i18n[language][property] = object[property] = value
+      return localizedKey
+    } else {
+      delete object[property]
+      delete object.i18n[language][property]
+      if (Object.keys(object.i18n[language]).length < 2) {
+        delete object.i18n[language]
+        delete this.patch[`i18n/${localizedKey}/${property}`]
+        this.patch[`i18n/${localizedKey}`] = null
+      } else {
+        this.patch[`i18n/${localizedKey}/${property}`] = null
+      }
     }
   }
 
@@ -329,9 +358,12 @@ customElements.define('x-artwork-edit', class extends Page {
       app.error('No changes')
       return
     }
-    if (!this.data.title) {
-      app.error('Missing title')
-      return
+    var availableLanguages = Object.keys(this.availableLanguages)
+    if (availableLanguages.length === 1) {
+      if (!this.data.i18n[availableLanguages[0]].title) {
+        app.error('Missing title')
+        return
+      }
     }
     if (this.busy) {
       app.log('Please wait...')
@@ -530,12 +562,3 @@ customElements.define('x-artwork-edit', class extends Page {
     })
   }
 })
-
-function seti18nProperty (language, object, property, value) {
-  var localized = object.i18n && object.i18n[language]
-  var localizedKey = localized ? localized.key : app.database.create()
-  object.i18n = object.i18n || {}
-  object.i18n[language] = object.i18n[language] || { key: localizedKey }
-  object.i18n[language][property] = value
-  return localizedKey
-}
