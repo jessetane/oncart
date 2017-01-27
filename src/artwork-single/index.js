@@ -355,72 +355,90 @@ customElements.define('x-artwork-single', class extends Page {
     } else {
       this.busy = true
     }
-    var original = null
-    var data = null
-    if (sync) {
-      data = this.artwork.denormalize().original
-      original = this.artwork.children[sync]
-    } else {
-      data = this.artwork.denormalize()
-      original = this.artwork
-    }
-    var forkKey = app.database.create()
-    var now = firebase.database.ServerValue.TIMESTAMP
-    var inc = 0
-    var patch = {}
-    patch[`users/${app.auth.uid}/artwork/${forkKey}`] = now
-    patch[`artwork/${original.key}/forks/${forkKey}`] = now
-    patch[`artwork/${forkKey}/original`] = original.key
-    patch[`artwork/${forkKey}/created`] = now
-    patch[`artwork/${forkKey}/updated`] = now
-    patch[`artwork/${forkKey}/owner`] = app.auth.uid
-    patch[`artwork/${forkKey}/tags`] = data.tags
-    // i18n
-    for (var language in data.i18n) {
-      var i18nKey = app.database.create()
-      patch[`i18n/${i18nKey}`] = data.i18n[language]
-      patch[`artwork/${forkKey}/i18n/${language}`] = i18nKey
-    }
-    // collaborators
-    var collaborators = patch[`artwork/${forkKey}/collaborators`] = {}
-    data.collaborators.forEach(collaborator => {
-      collaborators[collaborator.key] = inc++
-    })
-    collaborators[app.auth.uid] = inc
-    // frames
-    if (data.frames) {
-      var frames = patch[`artwork/${forkKey}/frames`] = {}
-      data.frames.forEach(frame => {
-        var frameKey = app.database.create()
-        var copy = patch[`frames/${frameKey}`] = { i18n: {} }
-        for (language in frame.i18n) {
-          i18nKey = app.database.create()
-          copy.i18n[language] = i18nKey
-          patch[`i18n/${i18nKey}`] = frame.i18n[language]
+    var original = app.database.read(sync || this.artwork.key, {
+      prefix: 'artwork',
+      link: {
+        'i18n/*': {
+          prefix: 'i18n'
+        },
+        frames: {
+          type: 'list',
+          each: {
+            prefix: 'frames',
+            link: {
+              'i18n/*': {
+                prefix: 'i18n'
+              },
+              image: {
+                prefix: 'files'
+              }
+            }
+          }
         }
-        if (frame.image) {
-          copy.image = frame.image.key
-          patch[`files/${frame.image.key}/references/${frameKey}`] = now
-        }
-        frames[frameKey] = inc++
-      })
-    }
-    app.database.write(patch, err => {
-      delete this.busy
+      }
+    }, (err, data) => {
       if (err) {
+        delete this.busy
         return app.error(err.message)
       }
-      if (sync) {
-        app.database.unwatch(this.artwork)
-        delete this.artwork
-        this.key = forkKey
-        app.wantsReuse = true
-        app.navigate(`/artwork/${forkKey}`, true)
-        app.log('Artwork synced successfully')
-      } else {
-        app.navigate(`/artwork/${forkKey}/edit`)
-        app.log('Artwork copied successfully')
+      var forkKey = app.database.create()
+      var now = firebase.database.ServerValue.TIMESTAMP
+      var inc = 0
+      var patch = {}
+      patch[`users/${app.auth.uid}/artwork/${forkKey}`] = now
+      patch[`artwork/${original.key}/forks/${forkKey}`] = now
+      patch[`artwork/${forkKey}/original`] = original.key
+      patch[`artwork/${forkKey}/created`] = now
+      patch[`artwork/${forkKey}/updated`] = now
+      patch[`artwork/${forkKey}/owner`] = app.auth.uid
+      patch[`artwork/${forkKey}/tags`] = data.tags
+      // i18n
+      for (var language in data.i18n) {
+        var i18nKey = app.database.create()
+        patch[`i18n/${i18nKey}`] = data.i18n[language]
+        patch[`artwork/${forkKey}/i18n/${language}`] = i18nKey
       }
+      // collaborators
+      var collaborators = patch[`artwork/${forkKey}/collaborators`] = {}
+      for (var key in data.collaborators) {
+        collaborators[key] = inc++
+      }
+      collaborators[app.auth.uid] = inc
+      // frames
+      if (data.frames) {
+        var frames = patch[`artwork/${forkKey}/frames`] = {}
+        data.frames.forEach(frame => {
+          var frameKey = app.database.create()
+          var copy = patch[`frames/${frameKey}`] = { i18n: {} }
+          for (language in frame.i18n) {
+            i18nKey = app.database.create()
+            copy.i18n[language] = i18nKey
+            patch[`i18n/${i18nKey}`] = frame.i18n[language]
+          }
+          if (frame.image) {
+            copy.image = frame.image.key
+            patch[`files/${frame.image.key}/references/${frameKey}`] = now
+          }
+          frames[frameKey] = inc++
+        })
+      }
+      app.database.write(patch, err => {
+        delete this.busy
+        if (err) {
+          return app.error(err.message)
+        }
+        if (sync) {
+          app.database.unwatch(this.artwork)
+          delete this.artwork
+          this.key = forkKey
+          app.wantsReuse = true
+          app.navigate(`/artwork/${forkKey}`, true)
+          app.log('Artwork synced successfully')
+        } else {
+          app.navigate(`/artwork/${forkKey}/edit`)
+          app.log('Artwork copied successfully')
+        }
+      })
     })
   }
 
