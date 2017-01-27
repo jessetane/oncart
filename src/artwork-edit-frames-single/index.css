@@ -5,7 +5,7 @@ x-artwork-edit-frames-single {
 }
 
 x-artwork-edit-frames-single:first-child {
-  margin-top: 1rem;
+  margin-top: 0.5rem;
 }
 
 x-artwork-edit-frames-single.reordering {
