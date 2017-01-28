@@ -337,6 +337,7 @@ customElements.define('x-artwork-edit', class extends Page {
         }
         for (var language in frame.i18n) {
           var localizedKey = frame.i18n[language].key
+          delete this.patch[`frames/${deletedFrameKey}/i18n/${language}`]
           delete this.patch[`i18n/${localizedKey}/caption`]
           this.patch[`i18n/${localizedKey}`] = null
         }
