@@ -179,6 +179,7 @@ customElements.define('x-profile', class extends Page {
       } catch (err) {}
       app.log('Profile updated successfully')
       if (newLanguage !== oldLanguage) {
+        app.init = true
         app.initialize()
         this.loadArtwork(true)
       }
