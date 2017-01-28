@@ -255,19 +255,16 @@ customElements.define('x-artwork-edit', class extends Page {
       if (this.create) {
         var localized = this.data.i18n && this.data.i18n[value]
         this.data.title = localized ? localized.title : ''
-        this.data.frames.forEach(frame => {
-          var localized = frame.i18n && frame.i18n[value]
-          frame.caption = localized ? localized.caption : ''
-        })
       } else {
         delete this.data.title
-        this.data.frames.forEach(frame => {
-          delete frame.caption
-        })
         this.artwork.languages = [value]
         this.artwork.languages.exact = true
         this.artwork.denormalize(2)
       }
+      this.data.frames.forEach(frame => {
+        localized = frame.i18n && frame.i18n[value]
+        frame.caption = localized ? localized.caption : ''
+      })
       this.render()
       return
     }
