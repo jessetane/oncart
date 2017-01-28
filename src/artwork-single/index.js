@@ -38,17 +38,16 @@ customElements.define('x-artwork-single', class extends Page {
     <div id=collaborators>
       <a id=person class=light></a>
     </div>
+    <div id=languages-preview class=form>
+      <select name=language>
+        <option></option>
+      </select>
+    </div>
     <div id=collaborations class=form>
       <label>Submissions</label>
       <div class=index>
         <a id=submission class=light></a>
       </div>
-    </div>
-    <div id=languages-preview class=form>
-      <label>Language</label>
-      <select name=language>
-        <option></option>
-      </select>
     </div>
     <div id=tags>
       <div class=tag></div>
@@ -102,8 +101,7 @@ customElements.define('x-artwork-single', class extends Page {
         prefix: 'artwork',
         link: {
           'i18n/*': {
-            prefix: 'i18n',
-            wild: [ app.i18nOpts ]
+            prefix: 'i18n'
           },
           frames: {
             type: 'list',
@@ -111,8 +109,7 @@ customElements.define('x-artwork-single', class extends Page {
               prefix: 'frames',
               link: {
                 'i18n/*': {
-                  prefix: 'i18n',
-                  wild: [ app.i18nOpts ]
+                  prefix: 'i18n'
                 },
                 image: {
                   prefix: 'files'
@@ -179,14 +176,6 @@ customElements.define('x-artwork-single', class extends Page {
     }
     var isOwnerOfFork = !artwork.original && (user.artwork || []).find(work => work.original === this.key)
     var isCollaboration = artwork.original && (isOwnerOfOriginal || isOwner)
-    if (isCollaboration && link.frames.each.link['i18n/*'].wild) {
-      link = Object.assign({}, link)
-      link.frames.each = Object.assign({}, link.frames.each)
-      link.frames.each.link = Object.assign({}, link.frames.each.link)
-      link['i18n/*'] = link.frames.each.link['i18n/*'] = { prefix: 'i18n' }
-      this.artwork.link = link
-      if (app.database.loading) return
-    }
     var action1 = 'Suggest changes?'
     var action2 = null
     if (isOwner) {
@@ -205,22 +194,20 @@ customElements.define('x-artwork-single', class extends Page {
         this.chat.activate()
       }
     } else if (isOwnerOfFork) {
-      action1 = 'Go to my working copy'
+      action1 = 'Go to my version'
     }
     var tags = artwork.tags ? artwork.tags.split(',') : []
     var frames = artwork.frames || []
     var collaborators = artwork.collaborators || []
     var forks = isOwner ? (artwork.forks || []).filter(fork => fork.submission) : []
-    var availableLanguages = {}
-    if (isCollaboration) {
-      availableLanguages = this.availableLanguages
-      if (!this.language) {
-        var preferredLanguage = app.languages[0]
-        if (availableLanguages[preferredLanguage]) {
-          this.language = preferredLanguage
-        } else {
-          this.language = getClosestLanguage(app.languages, artwork)
-        }
+    var availableLanguages = this.availableLanguages
+    var availableLanguagesArray = Object.keys(availableLanguages)
+    if (!this.language) {
+      var preferredLanguage = app.languages[0]
+      if (availableLanguages[preferredLanguage]) {
+        this.language = preferredLanguage
+      } else {
+        this.language = getClosestLanguage(app.languages, artwork)
       }
     }
     hg(this, {
@@ -249,9 +236,9 @@ customElements.define('x-artwork-single', class extends Page {
       }),
       '#languages-preview': {
         _class: {
-          hidden: !isCollaboration
+          hidden: availableLanguagesArray.length === 1
         },
-        option: Object.keys(availableLanguages).map(code => {
+        option: availableLanguagesArray.map(code => {
           return {
             _text: languages[code],
             _attr: {
