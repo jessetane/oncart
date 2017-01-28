@@ -34,7 +34,13 @@ db.child('artwork').on('child_changed', snap => {
       unscheduleNotification(fork.key, 'suggestion')
       return
     }
-    var title = original.title || original.key
+    var title = null
+    for (var language in original.i18n) {
+      var localization = original.i18n[language]
+      title = localization && localization.title
+      if (title) break
+    }
+    title = title || original.key
     if (title.length > 32) {
       title = title.slice(0, 32) + '...'
     }
@@ -133,6 +139,12 @@ function readArtwork (key, cb) {
       },
       original: {
         link: {
+          'i18n/*': {
+            prefix: 'i18n',
+            wild: [
+              ['en-us', /.*/]
+            ]
+          },
           owner: {
             prefix: 'users',
             link: {
