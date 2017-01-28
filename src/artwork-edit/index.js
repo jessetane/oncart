@@ -88,6 +88,12 @@ customElements.define('x-artwork-edit', class extends Page {
     )
     this.tagger = document.createElement('x-tagger')
     this.qs('#tagger').appendChild(this.tagger)
+    this.tagger.on('change', () => {
+      if (this.patch || !this.tagger.tags) return
+      if (this.tagger.tags.join(',') !== this.artwork.data.tags) {
+        this.patch = {}
+      }
+    })
     this.tagger.notFoundText = 'Not found, add this tag?'
     this.chat = this.qs('x-chat')
     this.filesToDelete = []
