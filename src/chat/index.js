@@ -41,12 +41,11 @@ customElements.define('x-chat', class extends HTMLElement {
           date: firebase.database.ServerValue.TIMESTAMP
         }
       }
+      input.value = ''
       app.database.write(patch, err => {
         if (err) {
           console.error(err)
           app.error('Message failed to send')
-        } else {
-          input.value = ''
         }
       })
     })
