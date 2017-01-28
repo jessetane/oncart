@@ -205,7 +205,7 @@ customElements.define('x-artwork-single', class extends Page {
         this.chat.activate()
       }
     } else if (isOwnerOfFork) {
-      action1 = 'Go to my fork'
+      action1 = 'Go to my working copy'
     }
     var tags = artwork.tags ? artwork.tags.split(',') : []
     var frames = artwork.frames || []
@@ -325,7 +325,7 @@ customElements.define('x-artwork-single', class extends Page {
       case 'Edit':
         app.navigate(`/artwork/${this.key}/edit`)
         break
-      case 'Go to my fork':
+      case 'Go to my working copy':
         var artwork = app.user.denormalize().artwork || []
         var fork = artwork.find(work => work.original === this.key)
         app.navigate(`/artwork/${fork.key}`)
