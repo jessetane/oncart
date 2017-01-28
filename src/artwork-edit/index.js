@@ -176,6 +176,7 @@ customElements.define('x-artwork-edit', class extends Page {
           this.languages.language = getClosestLanguage(app.languages, this.artwork.data)
         }
         this.artwork.languages = [this.languages.language]
+        this.artwork.languages.exact = true
         this.data = data = latest = this.artwork.denormalize()
         this.chat.artwork = this.artwork
         this.chat.activate()
@@ -264,6 +265,7 @@ customElements.define('x-artwork-edit', class extends Page {
           delete frame.caption
         })
         this.artwork.languages = [value]
+        this.artwork.languages.exact = true
         this.artwork.denormalize(2)
       }
       this.render()

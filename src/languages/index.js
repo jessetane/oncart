@@ -158,13 +158,13 @@ export function getAvailableLanguages (data) {
   return codes
 }
 
-export function getClosestLanguage (languages, data) {
+export function getClosestLanguage (languages, data, exact = false) {
   var generalizations = null
   var closest = null
   var i = -1
   while (!closest && ++i < languages.length) {
     var language = languages[i]
-    if (language.length === 2) {
+    if (language.length === 2 && !exact) {
       if (!generalizations) {
         generalizations = {}
         for (var knownLanguage in data.i18n) {
@@ -182,10 +182,10 @@ export function getClosestLanguage (languages, data) {
       closest = data.i18n && data.i18n[language] ? language : null
     }
   }
-  if (!closest && languages.length > 1) {
+  if (!closest && !exact) {
     closest = Object.keys(data.i18n || {})[0]
   }
-  return closest || 'en-us'
+  return closest
 }
 
 var HMap = require('hyperbase/map')
@@ -199,7 +199,7 @@ HMap.prototype.denormalize = function (cacheBehavior = 1) {
   var languages = this.languages
   var data = denormalize.call(this, cacheBehavior)
   if (!data.i18n) return data
-  var closestLanguage = getClosestLanguage(languages, data)
+  var closestLanguage = getClosestLanguage(languages, data, languages.exact)
   if (closestLanguage) {
     var localization = data.i18n[closestLanguage]
     for (var property in localization) {
