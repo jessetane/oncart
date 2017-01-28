@@ -54,7 +54,7 @@ customElements.define('x-artwork-edit', class extends Page {
       <div id=collaborators-index>
         <a id=person class=light></a>
       </div>
-      <label id=languages-label>Locale</label>
+      <label id=languages-label>Language</label>
       <div id=available-languages class=note></div>
       <label>Title</label>
       <input name=title placeholder=Title autocomplete=off>

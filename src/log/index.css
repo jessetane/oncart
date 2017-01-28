@@ -11,6 +11,7 @@ x-log {
 }
 
 x-log .message {
+  font-size: 0.9rem;
   pointer-events: all;
   text-align: center;
   background: #000;

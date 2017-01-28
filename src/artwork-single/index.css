@@ -4,7 +4,9 @@ x-artwork-single.page .scroller .content {
 
 x-artwork-single #collaborators {
   color: #CCC;
+  margin: auto;
   margin-top: -1.2rem;
+  width: 85%;
 }
 
 x-artwork-single #collaborators #person {
@@ -14,6 +16,15 @@ x-artwork-single #collaborators #person {
 x-artwork-single #collaborators:not(:empty):before {
   content: "By";
   margin-right: 0.5rem;
+}
+
+x-artwork-single #languages-select {
+  margin-top: 1.5rem;
+}
+
+x-artwork-single #languages-select select {
+  font-size: 1rem;
+  margin: auto;
 }
 
 x-artwork-single #collaborations {
@@ -32,15 +43,6 @@ x-artwork-single #collaborations #submission {
 
 x-artwork-single #collaborations #submission:last-child {
   margin-bottom: 0;
-}
-
-x-artwork-single #languages-preview {
-  margin-top: 1.5rem;
-}
-
-x-artwork-single #languages-preview select {
-  font-size: 1rem;
-  margin: auto;
 }
 
 x-artwork-single #tags {

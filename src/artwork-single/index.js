@@ -38,7 +38,7 @@ customElements.define('x-artwork-single', class extends Page {
     <div id=collaborators>
       <a id=person class=light></a>
     </div>
-    <div id=languages-preview class=form>
+    <div id=languages-select class=form>
       <select name=language>
         <option></option>
       </select>
@@ -77,7 +77,7 @@ customElements.define('x-artwork-single', class extends Page {
     this.qs('#action1').on('click', this.onaction1)
     this.qs('#action2').on('click', this.onaction2)
     this.qs('#publish').on('click', this.onpublish)
-    this.qs('#languages-preview').on('change', evt => {
+    this.qs('#languages-select').on('change', evt => {
       this.language = evt.target.value
       this.artwork.languages = [this.language]
       this.artwork.denormalize(false)
@@ -225,16 +225,7 @@ customElements.define('x-artwork-single', class extends Page {
           }
         }
       }),
-      '#collaborations #submission': forks.map(fork => {
-        var owner = (fork.owner.lastname ? `${fork.owner.firstname} ${fork.owner.lastname}` : fork.owner.firstname) || ''
-        return {
-          _text: `By ${owner} on ${new Date(fork.submission.date).toLocaleString()}`,
-          _attr: {
-            href: `/artwork/${fork.key}`
-          }
-        }
-      }),
-      '#languages-preview': {
+      '#languages-select': {
         _class: {
           hidden: availableLanguagesArray.length === 1
         },
@@ -250,6 +241,15 @@ customElements.define('x-artwork-single', class extends Page {
           }
         })
       },
+      '#collaborations #submission': forks.map(fork => {
+        var owner = (fork.owner.lastname ? `${fork.owner.firstname} ${fork.owner.lastname}` : fork.owner.firstname) || ''
+        return {
+          _text: `By ${owner} on ${new Date(fork.submission.date).toLocaleString()}`,
+          _attr: {
+            href: `/artwork/${fork.key}`
+          }
+        }
+      }),
       '#tags .tag': tags.map(tag => `#${tag}`),
       '#frame': frames.map(frame => {
         var image = frame.image && frame.image.sizes && (frame.image.sizes[1] || frame.image.sizes[0])
@@ -312,7 +312,7 @@ customElements.define('x-artwork-single', class extends Page {
       case 'Edit':
         app.navigate(`/artwork/${this.key}/edit`)
         break
-      case 'Go to my working copy':
+      case 'Go to my version':
         var artwork = app.user.denormalize().artwork || []
         var fork = artwork.find(work => work.original === this.key)
         app.navigate(`/artwork/${fork.key}`)

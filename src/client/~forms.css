@@ -43,6 +43,7 @@
 
 .form select {
   align-self: flex-start;
+  max-width: 100%;
 }
 
 .form button {
