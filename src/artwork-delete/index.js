@@ -24,12 +24,6 @@ export function deleteArtwork (key, cb, q = null) {
           }
         }
       },
-      forks: {
-        type: 'list',
-        each: {
-          prefix: 'artwork'
-        }
-      },
       chat: {
         type: 'list',
         prefix: 'chats',
@@ -42,11 +36,11 @@ export function deleteArtwork (key, cb, q = null) {
   artwork.on('change', onchange)
   function onchange () {
     if (artwork.loading) return
+    artwork.removeListener('change', onchange)
     if (artwork.notFound) {
       cb(new Error('not found'))
       return
     }
-    artwork.removeListener('change', onchange)
     if (!q) {
       q = queue()
     }
@@ -91,15 +85,18 @@ export function deleteImage (image, refKey, patch, q) {
 
 function _deleteArtwork (artwork, cb, q) {
   var data = artwork.denormalize()
-  var forks = data.forks || []
-  forks.forEach(fork => {
-    deleteArtwork(fork.key, null, q)
-  })
+  for (var key in data.forks) {
+    deleteArtwork(key, err => {
+      if (err) {
+        console.error('failed to delete fork', err)
+      }
+    }, q)
+  }
   delete artwork.link.frames.each.link.image
   var patch = artwork.delete()
   patch[`drafts/${data.key}`] = null
   patch[`published/${data.key}`] = null
-  for (var key in data.collaborators) {
+  for (key in data.collaborators) {
     patch[`users/${key}/artwork/${data.key}`] = null
     patch[`profiles/${key}/artwork/${data.key}`] = null
   }
