@@ -11,6 +11,7 @@ x-artwork-single #collaborators {
 
 x-artwork-single #collaborators #person {
   margin-right: 0.5rem;
+  white-space: nowrap;
 }
 
 x-artwork-single #collaborators:not(:empty):before {
