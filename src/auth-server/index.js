@@ -77,9 +77,11 @@ exports.authenticate = function (code, cb) {
       if (err) return cb(err)
       var admin = !!admins[grant.uid]
       var patch = {
-        number: grant.number,
         profile: grant.uid,
         admin
+      }
+      if (grant.number) {
+        patch.number = grant.number
       }
       if (wasCreated) {
         patch.chatNotifications = true
