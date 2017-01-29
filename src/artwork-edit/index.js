@@ -179,7 +179,7 @@ customElements.define('x-artwork-edit', class extends Page {
         this.onaddFrame()
       } else {
         if (!this.languages._language) {
-          this.languages.language = getClosestLanguage(app.languages, this.artwork.data)
+          this.languages.language = getClosestLanguage(app.languages, this.artwork.data) || 'en-us'
         }
         this.artwork.languages = [this.languages.language]
         this.artwork.languages.exact = true
@@ -385,8 +385,9 @@ customElements.define('x-artwork-edit', class extends Page {
       return
     }
     var availableLanguages = Object.keys(this.availableLanguages)
-    if (availableLanguages.length === 1) {
-      if (!this.data.i18n[availableLanguages[0]].title) {
+    if (availableLanguages.length < 2) {
+      if (availableLanguages.length === 0 ||
+          !this.data.i18n[availableLanguages[0]].title) {
         app.error('Missing title')
         return
       }
