@@ -84,34 +84,15 @@ customElements.define('x-artwork-single', class extends Page {
     this.qs('#action2').on('click', this.onaction2)
     this.qs('#publish').on('click', this.onpublish)
     this.qs('#print').on('click', () => {
-      var waitForLoad = !this.print
       this.print = true
       this.render()
-      if (!waitForLoad) {
-        window.print()
-        return
-      }
-      var imgs = this.qsa('#frame img')
-      var n = imgs.length
-      imgs.forEach(img => {
-        if (!isNaN(img.naturalWidth) && img.naturalWidth > 0) {
-          n--
-        } else {
-          img.onload = onload
-        }
-      })
-      if (n === 0) {
-        setTimeout(() => {
-          window.print()
-        }, 50)
-      } else {
+      if (this.imagesLoading > 0) {
         app.log('Downloading high resolution images, please wait')
-      }
-      function onload () {
-        delete this.onload
-        if (--n === 0) {
-          window.print()
-        }
+        this.once('allimagesloaded', () => {
+          setTimeout(() => window.print(), 50)
+        })
+      } else {
+        setTimeout(() => window.print(), 50)
       }
     })
     this.qs('#languages-select').on('change', evt => {
@@ -346,6 +327,28 @@ customElements.define('x-artwork-single', class extends Page {
           : 'Chat with owner'
       }
     })
+    var imgs = this.qsa('#frame img')
+    this.imagesLoading = imgs.length
+    imgs.forEach(img => {
+      if (!isNaN(img.naturalWidth) && img.naturalWidth > 0) {
+        if (img.naturalWidth < img.naturalHeight) {
+          img.classList.add('portrait')
+        }
+        this.imagesLoading--
+      } else {
+        img.onload = () => {
+          if (img.naturalWidth < img.naturalHeight) {
+            img.classList.add('portrait')
+          }
+          if (--this.imagesLoading === 0) {
+            this.emit('allimagesloaded')
+          }
+        }
+      }
+    })
+    if (this.imagesLoading === 0) {
+      this.emit('allimagesloaded')
+    }
   }
 
   onaction1 (evt) {
