@@ -278,6 +278,9 @@ customElements.define('x-artwork-single', class extends Page {
             _class: {
               empty: !frame.image
             },
+            _attr: {
+              style: image ? `background-image:url('${image}');` : null
+            },
             img: {
               _attr: {
                 src: image || null
