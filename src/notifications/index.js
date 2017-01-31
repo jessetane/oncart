@@ -185,5 +185,5 @@ function getName (user, fullname) {
   var profile = user.profile || {}
   return fullname && profile.firstname && profile.lastname
     ? `${profile.firstname} ${profile.lastname}`
-    : profile.firstname || profile.lastname || user.number
+    : profile.firstname || profile.lastname || user.key
 }
