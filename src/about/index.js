@@ -16,7 +16,6 @@ customElements.define('x-about', class extends Page {
 </div>
 <div class=scroller>
   <div class=content>
-    <h1 class=title>About</h1>
     <div class=text></div>
   </div>
 </div>
@@ -38,7 +37,7 @@ customElements.define('x-about', class extends Page {
         }
       },
       '.text': {
-        _html: umd(text)
+        _html: text //umd(text)
       }
     })
   }

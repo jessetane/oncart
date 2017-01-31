@@ -1,17 +1,28 @@
-Old unsatiable our now but considered travelling impression. In excuse hardly summer in basket misery. By rent an part need. At wrong of of water those linen. Needed oppose seemed how all. Very mrs shed shew gave you. Oh shutters do removing reserved wandered an. But described questions for recommend advantage belonging estimable had.  
+<h3>About us</h3>
+OncArt is an international nonprofit based in Boston, Massachusetts that connects clinicians with local artists to create patient education materials. We target these illustrated materials for patients who do not speak the same language as their doctor, patients with low literacy or low education, and patients residing in low resource countries where advanced rates of cancer are highest and health literacy is low. 
 
-Pianoforte reasonable as so am inhabiting. Chatty design remark and his abroad figure but itHad denoting properly jointure you occasion directly raillery. In said to of poor full be post face snug. Introduced imprudence see say unpleasing devonshire acceptance son. Exeter longer wisdom gay nor design age. Am weather to entered norland no in showing service.  
+<h3>How we work</h3>
+Our work is done in two ways. We direct individual projects for clinicians who need specific health messages and work with local artists who understand this patient audience. We also work on a macro scale-- our web based tool allows clinicians and artists from anywhere in the world to collaborate on patient education materials, and access the final illustrations free of charge. 
 
-Nor repeated speaking shy appetite. Excited it hastily an pasture it observe. Snug hand how dare here too. Made last it seen went no just when of by. Occasional entreaties comparison me difficulty so themselves. At brother inquiry of offices without do my service. As particular to companions at sentiments. Weather however luckily enquire so certain do. Aware did stood was day under ask.  
+<h3>Why art?</h3>
+For patients who have low literacy levels, are less educated, or speak a different language than their doctor, understanding illness and navigating healthcare systems for successful treatment is tough. Illustrations simplify complicated concepts by explaining these ideas with clear images, and are easily captioned in multiple languages as needed. 
 
-Dearest affixed enquire on explain opinion he. Reached who the mrs joy offices pleased. Towards did colonel article any parties. Necessary ye contented newspaper zealously breakfast he prevailed. Melancholy middletons yet understood decisively boy law she. Answer him easily are its barton little. Oh no though mother be things simple itself. Dashwood horrible he strictly on as.  
+<h3>Why cancer?</h3>
+It has been demonstrated that certain kinds of treatable cancers, such as cervical cancer, disproportionately affect the poorest populations in the world. But with adequate screening and early detection, the progression of precancerous lesions can be completely arrested in most cases. We work with cancer because we know our illustrated interventions make a tangible impact with this population. 
 
-Home fine in so am good body this hope. New had happen unable uneasy. Drawings can followed improved out sociable not. Earnestly so do instantly pretended. See general few civilly amiable pleased account carried. Excellence projecting is devonshire dispatched remarkably on estimating. Side in so life past. Continue indulged speaking the was out horrible for domestic position. Seeing rather her you not esteem men settle genius excuse. Deal say over you age from. Comparison new ham melancholy son themselves.  
+<h3>Partners</h3>
+Chiara Eisner and Julia Shivers co-founded and currently direct all aspects of OncArt.org. Chiara is herself an illustrator whose educational background is in public health and infectious disease, and she works in the fields of architectural design, immigrant education, and visual art. Julia Shivers is a writer who sees the power of art to solve problems. She joined Chiara to help make OncArt more than an idea. 
 
-In friendship diminution instrument so. Son sure paid door with say them. Two among sir sorry men court. Estimable ye situation suspicion he delighted an happiness discovery. Fact are size cold why had part. If believing or sweetness otherwise in we forfeited. Tolerably an unwilling arranging of determine. Beyond rather sooner so if up wishes or. Offered say visited elderly and.  
+<h3>Advisors</h3>
+Marcela Del Carmen MD MPH, Gynecologic Oncologist, Massachusetts General Hospital 
+Thomas Randall MD, Gynecologist Oncologist & Global Surgery Expert, Massachusetts General Hospital
+Marcia Browne MD, Oncologist & Instructor, Massachusetts General Hospital and Harvard Medical School
+Carlos Cardenas, Designer, The MEME Design Consultancy
 
-Waited period are played family man formed. He ye body or made on pain part meet. You one delay nor begin our folly abode. By disposed replying mr me unpacked no. As moonlight of my resolving unwilling. Arrival entered an if drawing request. How daughters not promotion few knowledge contented. Yet winter law behind number stairs garret excuse. Minuter we natural conduct gravity if pointed oh no.  
+<h3>Collaborations</h3>
+Childhood cancer awareness materials for the Pediatric Oncology Clinic, Mbarara Regional Referral Hospital, Mbarara, Uganda (Ruynankore and English versions) 
+Cervical cancer awareness materials for Pink Ribbon Red Ribbon in Dar Es Salaam, Tanzania (Swahili and English versions)
+Women's health awareness materials for Latina women in Lawrence, Massachusetts (Spanish and English versions) 
 
-Am immediate unwilling of attempted admitting disposing it. Handsome opinions on am at it ladyship. Carriage quitting securing be appetite it declared. High eyes kept so busy feel call in. Would day nor ask walls known. But preserved advantage are but and certainty earnestly enjoyment. Passage weather as up am exposed. And natural related man subject.  
-
-Eagerness get situation his was delighted. Dissuade ecstatic and properly saw entirely sir why laughter endeavor. In on my jointure horrible margaret suitable he followed speedily. Indeed vanity excuse or mr lovers of on. By offer scale an stuff. Blush be sorry no sight. Sang lose of hour then he left find.
+<h3>Suppport</h3>
+We have received funding from the National Institutes of Health, Boston University's Center for Future Technologies in Cancer Care, and the Awesome Foundation.

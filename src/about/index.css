@@ -1,6 +1,16 @@
 x-about.page .scroller .content {
   font-weight: 300;
+  padding-top: 2.5rem;
   padding-left: 1.5rem;
   padding-right: 1.5rem;
   padding-bottom: 2.5rem;
+}
+
+x-about h3 {
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+}
+
+x-about h3:first-child {
+  margin-top: 0;
 }
