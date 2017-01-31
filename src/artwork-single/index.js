@@ -67,10 +67,10 @@ customElements.define('x-artwork-single', class extends Page {
       <a id=show-original class=button>Show original</a>
     </div>
     <div class=button-group>
+      <button id=print>Print</button>
       <button id=action1></button>
       <button id=action2></button>
       <button id=publish></button>
-      <button id=print>Print</button>
     </div>
     <div id=chat class=form>
       <label>Chat with collaborator</label>
