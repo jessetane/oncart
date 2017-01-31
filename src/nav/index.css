@@ -53,3 +53,9 @@ x-nav #toggle-auth {
     min-width: 280px;
   }
 }
+
+@media print {
+  x-nav {
+    display: none;
+  }
+}

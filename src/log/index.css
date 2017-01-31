@@ -56,3 +56,9 @@ x-log .message.error {
     padding-left: 7.5rem;
   }
 }
+
+@media print {
+  x-log {
+    display: none;
+  }
+}

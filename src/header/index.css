@@ -19,3 +19,9 @@ x-header svg {
   fill: #FFF;
   height: 100%;
 }
+
+@media print {
+  x-header {
+    display: none;
+  }
+}

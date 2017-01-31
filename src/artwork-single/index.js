@@ -54,8 +54,13 @@ customElements.define('x-artwork-single', class extends Page {
     </div>
     <div id=frames>
       <div id=frame>
-        <div id=image class=square></div>
-        <div id=caption class=text></div>
+        <div id=center>
+          <div id=image class=square>
+            <img>
+          </div>
+          <div id=caption class=text></div>
+          <div id=page-number></div>
+        </div>
       </div>
     </div>
     <div class=link-group>
@@ -65,6 +70,7 @@ customElements.define('x-artwork-single', class extends Page {
       <button id=action1></button>
       <button id=action2></button>
       <button id=publish></button>
+      <button id=print>Print</button>
     </div>
     <div id=chat class=form>
       <label>Chat with collaborator</label>
@@ -77,6 +83,37 @@ customElements.define('x-artwork-single', class extends Page {
     this.qs('#action1').on('click', this.onaction1)
     this.qs('#action2').on('click', this.onaction2)
     this.qs('#publish').on('click', this.onpublish)
+    this.qs('#print').on('click', () => {
+      var waitForLoad = !this.print
+      this.print = true
+      this.render()
+      if (!waitForLoad) {
+        window.print()
+        return
+      }
+      var imgs = this.qsa('#frame img')
+      var n = imgs.length
+      imgs.forEach(img => {
+        if (!isNaN(img.naturalWidth) && img.naturalWidth > 0) {
+          n--
+        } else {
+          img.onload = onload
+        }
+      })
+      if (n === 0) {
+        setTimeout(() => {
+          window.print()
+        }, 50)
+      } else {
+        app.log('Downloading high resolution images, please wait')
+      }
+      function onload () {
+        delete this.onload
+        if (--n === 0) {
+          window.print()
+        }
+      }
+    })
     this.qs('#languages-select').on('change', evt => {
       this.language = evt.target.value
       this.artwork.languages = [this.language]
@@ -251,18 +288,22 @@ customElements.define('x-artwork-single', class extends Page {
         }
       }),
       '#tags .tag': tags.map(tag => `#${tag}`),
-      '#frame': frames.map(frame => {
-        var image = frame.image && frame.image.sizes && (frame.image.sizes[1] || frame.image.sizes[0])
+      '#frame': frames.map((frame, i) => {
+        var desiredSize = this.print ? 2 : 1
+        var image = frame.image && frame.image.sizes && (frame.image.sizes[desiredSize] || frame.image.sizes[0])
         return {
           '#caption': frame.caption,
           '#image': {
             _class: {
               empty: !frame.image
             },
-            _attr: {
-              style: image ? `background-image:url('${image}')` : null
+            img: {
+              _attr: {
+                src: image || null
+              }
             }
-          }
+          },
+          '#page-number': `Page ${i + 1} / ${frames.length}`
         }
       }),
       '#show-original': {

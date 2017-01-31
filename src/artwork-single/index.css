@@ -2,10 +2,14 @@ x-artwork-single.page .scroller .content {
   max-width: 480px;
 }
 
+x-artwork-single.page .title {
+  margin-bottom: 0;
+}
+
 x-artwork-single #collaborators {
   color: #CCC;
   margin: auto;
-  margin-top: -1.2rem;
+  margin-top: 0.8rem;
   width: 85%;
 }
 
@@ -66,11 +70,19 @@ x-artwork-single #frames {
 }
 
 x-artwork-single #frame {
-  margin-top: 2.5rem;
+  margin-top: 3rem;
 }
 
 x-artwork-single #frame #image {
   position: relative;
+  overflow: hidden;
+  transform: translate3d(0,0,0);
+}
+
+x-artwork-single #frame #image img {
+  position: absolute;
+  height: 100%;
+  transform: translate3d(-50%,0,0);
 }
 
 x-artwork-single #frame #image.empty:after {
@@ -91,16 +103,89 @@ x-artwork-single #frame:first-child {
 
 x-artwork-single #caption {
   font-family: 'script';
-  font-size: 1.5rem;
+  font-size: 1.4rem;
   line-height: 1.3;
-  margin-top: 0.75rem;
+  margin-top: 1rem;
+  margin-bottom: auto;
 }
 
 x-artwork-single #caption:empty {
   margin-top: 0;
 }
 
+x-artwork-single #page-number {
+  display: none;
+  width: 100%;
+  text-align: center;
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+  font-size: 0.75rem;
+  font-weight: 300;
+}
+
 x-artwork-single #chat {
   margin-top: 2.5rem;
   text-align: left;
+}
+
+@media print {
+  x-artwork-single.page .title {
+    margin: 0;
+    margin-top: 1rem;
+    position: absolute;
+    top: 0;
+    width: 100%;
+  }
+
+  x-artwork-single.page #collaborators {
+    position: absolute;
+    width: 100%;
+    margin-top: 3.75rem;
+  }
+
+  x-artwork-single.page .scroller .content {
+    position: relative;
+    max-width: none;
+  }
+
+  x-artwork-single #frames {
+    margin: 0;
+  }
+
+  x-artwork-single #frame {
+    min-height: 9.55in;
+    height: 100vh;
+    max-width: 80%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    margin-top: 0;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  x-artwork-single #center {
+    margin-top: auto;
+    margin-bottom: auto;
+    border-top: 6.5rem solid transparent;
+    border-bottom: 6.5rem solid transparent;
+  }
+
+  x-artwork-single #caption {
+    width: 100%;
+    font-size: 1.25rem;
+  }
+
+  x-artwork-single #page-number {
+    display: block;
+  }
+
+  x-artwork-single #languages-select,
+  x-artwork-single #collaborations,
+  x-artwork-single #tags,
+  x-artwork-single .link-group,
+  x-artwork-single .button-group,
+  x-artwork-single #chat {
+    display: none;
+  }
 }
