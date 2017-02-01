@@ -44,6 +44,11 @@ x-artwork-single #collaborations #index:empty:after {
 x-artwork-single #collaborations #submission {
   display: block;
   margin-bottom: 0.5rem;
+  color: #3BB266;
+}
+
+x-artwork-single #collaborations #submission:hover {
+  color: #339857;
 }
 
 x-artwork-single #collaborations #submission:last-child {
