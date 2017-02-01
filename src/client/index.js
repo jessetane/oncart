@@ -107,6 +107,7 @@ customElements.define('x-app', class extends HTMLElement {
         link: {
           artwork: {
             type: 'list',
+            reverse: true,
             each: {
               prefix: 'artwork'
             }

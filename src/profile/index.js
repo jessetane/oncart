@@ -79,6 +79,7 @@ customElements.define('x-profile', class extends Page {
     if (userLink.artwork.each.link && !reload) return
     userLink.artwork = {
       type: 'list',
+      reverse: true,
       each: {
         prefix: 'artwork',
         link: {

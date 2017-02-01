@@ -43,6 +43,7 @@ customElements.define('x-profile-public', class extends Page {
         link: {
           artwork: {
             type: 'list',
+            reverse: true,
             each: {
               prefix: 'artwork',
               link: {
