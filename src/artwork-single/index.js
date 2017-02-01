@@ -46,7 +46,7 @@ customElements.define('x-artwork-single', class extends Page {
     <div id=collaborations class=form>
       <label>Submissions</label>
       <div class=index>
-        <a id=submission class=light></a>
+        <a id=submission class=green></a>
       </div>
     </div>
     <div id=tags>
@@ -206,7 +206,7 @@ customElements.define('x-artwork-single', class extends Page {
         this.chat.activate()
       }
     } else if (isOwnerOfOriginal) {
-      action1 = 'Merge changes'
+      action1 = 'Accept changes'
       if (!this.chat.artwork) {
         this.chat.artwork = this.artwork
         this.chat.activate()
@@ -301,7 +301,8 @@ customElements.define('x-artwork-single', class extends Page {
       '#action1': {
         _text: action1 || '',
         _class: {
-          hidden: !action1
+          hidden: !action1,
+          green: action1 === 'Accept changes'
         }
       },
       '#action2': {
@@ -364,7 +365,7 @@ customElements.define('x-artwork-single', class extends Page {
         var fork = artwork.find(work => work.original === this.key)
         app.navigate(`/artwork/${fork.key}`)
         break
-      case 'Merge changes':
+      case 'Accept changes':
         this.merge()
         break
       case 'Suggest changes?':

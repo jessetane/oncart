@@ -113,6 +113,22 @@ a.light:hover {
   color: #a5a5a5;
 }
 
+a.green {
+  color: #3BB266;
+}
+
+a.green:hover {
+  color: #339857;
+}
+
+button.green {
+  background-color: #3BB266;
+}
+
+button.green:hover {
+  background-color: #339857;
+}
+
 @media print {
   @page {
     margin: 0;
