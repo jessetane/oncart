@@ -12,6 +12,12 @@ customElements.define('x-artwork-index-row', class extends HTMLElement {
   <div id=tags>
     <div id=tag></div>
   </div>
+  <div id=languages>
+    <div id=text>
+      <div id=count></div>
+      <div id=label>languages</div>
+    </div>
+  </div>
 </a>`
     app.on('change', this.render)
     this.render()
@@ -30,6 +36,7 @@ customElements.define('x-artwork-index-row', class extends HTMLElement {
       : ['?']
     while (tags.length < 3) tags.push(null)
     tags = tags.map(tag => tag ? `#${tag.toLowerCase()}` : { _html: '&nbsp;' })
+    var languages = Object.keys(state.i18n || {}).length
     hg(this, {
       _class: {
         empty: !image
@@ -39,7 +46,13 @@ customElements.define('x-artwork-index-row', class extends HTMLElement {
           style: image ? `background-image:url('${image}');` : null
         }
       },
-      '#tag': tags
+      '#tag': tags,
+      '#languages': {
+        _class: {
+          hidden: languages < 2
+        },
+        '#count': languages
+      }
     })
   }
 })

@@ -33,16 +33,62 @@ x-artwork-index-row #tags {
   background-color: rgba(0,0,0,0.5);
   display: block;
   width: 100%;
+  height: 4.1875rem;
   padding: 0.5rem;
   font-size: 0.8rem;
   color: #FFF;
   text-align: left;
   overflow: hidden;
+  transition: opacity 0.35s, height 0.35s;
+}
+
+x-artwork-index-row:hover #tags {
+  height: 0;
+  opacity: 0;
+}
+
+x-artwork-index-row #languages {
+  position: absolute;
+  top: 0;
+  right: 0;
+  border-right: 4.5rem solid transparent;
+  border-bottom: 4.5rem solid rgba(251,51,75,0.65);
+  color: #FFF;
+  text-align: center;
+  transition: opacity 0.35s, transform 0.35s;
+  transform-origin: top right;
+}
+
+x-artwork-index-row:hover #languages {
+  opacity: 0;
+  transform: scale3d(0.7,0.7,0.7);
+}
+
+x-artwork-index-row #languages #text {
+  position: absolute;
+  width: 4.5rem;
+  height: 4.5rem;
+  transform: rotateZ(45deg) translateY(-1.325rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+x-artwork-index-row #languages #count {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+x-artwork-index-row #languages #label {
+  font-size: 0.65rem;
+  padding-top: 0.1rem;
 }
 
 @media (min-width: 480px) {
   x-artwork-index-row #tags {
     font-size: 1rem;
+    height: 5.125rem;
   }
 }
 
@@ -50,6 +96,27 @@ x-artwork-index-row #tags {
   x-artwork-index-row {
     width: calc(33.33% - 0.75rem);
     padding-bottom: calc(33.33% - 0.75rem);
+  }
+
+  x-artwork-index-row #languages {
+    border-right: 5.5rem solid rgba(251,51,75,0.65);
+    border-bottom: 5.5rem solid transparent;
+    font-size: 1.125rem;
+  }
+
+  x-artwork-index-row #languages #text {
+    width: 5.5rem;
+    height: 5.5rem;
+    transform: rotateZ(45deg) translateY(-1.65rem);
+    font-size: 0.9rem;
+  }
+
+  x-artwork-index-row #languages #count {
+    font-size: 1.2rem;
+  }
+
+  x-artwork-index-row #languages #label {
+    font-size: 0.75rem;
   }
 }
 
@@ -61,6 +128,7 @@ x-artwork-index-row #tags {
 
   x-artwork-index-row #tags {
     font-size: 1.1rem;
+    height: 5.5rem;
   }
 }
 
