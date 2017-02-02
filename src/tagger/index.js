@@ -67,7 +67,7 @@ customElements.define('x-tagger', class extends HTMLElement {
           ref
             .on('child_added', this.onsuggestion)
         })
-      }, 75)
+      }, 50)
     })
     this.search.on('keypress', evt => {
       var keyWasEnter = evt.keyCode === 13
@@ -141,7 +141,7 @@ customElements.define('x-tagger', class extends HTMLElement {
 
   update () {
     clearTimeout(this.debounce2)
-    this.debounce2 = setTimeout(() => this.render(), 75)
+    this.debounce2 = setTimeout(() => this.render(), 25)
   }
 
   render () {
