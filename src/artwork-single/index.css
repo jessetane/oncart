@@ -11,16 +11,18 @@ x-artwork-single #collaborators {
   margin: auto;
   margin-top: 0.8rem;
   width: 85%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
 }
 
 x-artwork-single #collaborators #person {
-  margin-right: 0.5rem;
+  margin-left: 0.5rem;
   white-space: nowrap;
 }
 
 x-artwork-single #collaborators:not(:empty):before {
   content: "By";
-  margin-right: 0.5rem;
 }
 
 x-artwork-single #languages-select {
