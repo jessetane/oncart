@@ -1,6 +1,7 @@
 import hg from 'hyperglue2'
 
 var sep = '􏿿'
+var invalidChars = /\.|#|\$|\/|\[|\]/g
 
 customElements.define('x-tagger', class extends HTMLElement {
   constructor () {
@@ -33,6 +34,10 @@ customElements.define('x-tagger', class extends HTMLElement {
       clearTimeout(this.debounce1)
       this.debounce1 = setTimeout(() => {
         var search = this.search.value.toLowerCase()
+        if (search.match(invalidChars)) {
+          app.error('Tags cannot contain:<br>".", "#", "$", "/", "[", or "]"')
+          search = this.search.value = search.replace(invalidChars, '')
+        }
         if (this.refs) {
           this.refs.forEach(ref => ref.off('child_added', this.onsuggestion))
         }
