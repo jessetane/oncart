@@ -62,7 +62,7 @@ customElements.define('x-tagger', class extends HTMLElement {
                 this.update()
               }
             })
-          ref = ref.limitToFirst(5)
+          // ref = ref.limitToFirst(5)
           this.refs.push(ref)
           ref
             .on('child_added', this.onsuggestion)
