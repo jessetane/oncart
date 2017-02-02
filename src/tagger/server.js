@@ -16,7 +16,23 @@ q.on('error', err => {
 q.start()
 
 // reindex tags on all artwork
-db.child('artwork').orderByChild('created').on('child_added', snap => {
+// db.child('artwork').orderByChild('created').on('child_added', snap => {
+//   var data = snap.val()
+//   var tags = data && data.tags ? data.tags.split(',') : []
+//   var newTags = {
+//     d: data && !data.original && !data.published ? tags : [],
+//     p: data && !data.original && data.published ? tags : []
+//   }
+//   updateTags(snap.key, newTags)
+// })
+
+// only reindex new or changed artwork
+var first = true
+db.child('artwork').orderByChild('created').limitToLast(1).on('child_added', snap => {
+  if (first) {
+    first = false
+    return
+  }
   var data = snap.val()
   var tags = data && data.tags ? data.tags.split(',') : []
   var newTags = {
@@ -25,22 +41,6 @@ db.child('artwork').orderByChild('created').on('child_added', snap => {
   }
   updateTags(snap.key, newTags)
 })
-
-// only reindex new or changed artwork
-// var first = true
-// db.child('artwork').orderByChild('created').limitToLast(1).on('child_added', snap => {
-//   if (first) {
-//     first = false
-//     return
-//   }
-//   var data = snap.val()
-//   var tags = data && data.tags ? data.tags.split(',') : []
-//   var newTags = {
-//     d: data && !data.published ? tags : [],
-//     p: data && data.published ? tags : []
-//   }
-//   updateTags(snap.key, newTags)
-// })
 
 db.child('artwork').on('child_changed', snap => {
   var data = snap.val()
