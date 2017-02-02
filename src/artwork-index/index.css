@@ -44,7 +44,7 @@ x-artwork-index .search x-tagger input {
 }
 
 x-artwork-index .search x-tagger input::placeholder {
-  color: rgba(255,255,255,0.75);
+  color: rgba(255,255,255,1);
 }
 
 x-artwork-index .search x-tagger .tag {
