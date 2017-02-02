@@ -1,3 +1,7 @@
+x-profile-public #bio {
+  font-weight: 300;
+}
+
 x-profile-public #artwork-index {
   margin-top: 1.5rem;
 }
