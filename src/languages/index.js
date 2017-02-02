@@ -201,9 +201,11 @@ HMap.prototype.denormalize = function (cacheBehavior = 1) {
   var closestLanguage = getClosestLanguage(languages, data, languages.exact)
   if (closestLanguage) {
     var localization = data.i18n[closestLanguage]
-    for (var property in localization) {
-      if (property !== 'key') {
-        data[property] = localization[property]
+    if (typeof localization !== 'string') {
+      for (var property in localization) {
+        if (property !== 'key') {
+          data[property] = localization[property]
+        }
       }
     }
   }

@@ -86,6 +86,12 @@ customElements.define('x-profile', class extends Page {
           'i18n/*': {
             prefix: 'i18n',
             wild: [app.i18nOpts]
+          },
+          forks: {
+            type: 'list',
+            each: {
+              prefix: 'artwork'
+            }
           }
         }
       }
@@ -124,8 +130,10 @@ customElements.define('x-profile', class extends Page {
         var link = `/artwork/${work.key}`
         var isFork = work.original ? ' (suggesting changes)' : ''
         var isPublished = isFork || work.published ? '' : ' (draft)'
+        var submissions = (work.forks || []).filter(fork => fork.submission).length
+        submissions = submissions ? ` (${submissions} suggestion${submissions === 1 ? '' : 's'} pending)` : ''
         return {
-          _text: `${work.title || work.key}${isFork}${isPublished}`,
+          _text: `${work.title || work.key}${isFork}${isPublished}${submissions}`,
           _attr: {
             href: link
           }
