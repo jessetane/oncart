@@ -217,6 +217,8 @@ customElements.define('x-artwork-single', class extends Page {
     var tags = artwork.tags ? artwork.tags.split(',') : []
     var frames = artwork.frames || []
     var collaborators = artwork.collaborators || []
+    var firstCollaborator = collaborators[0]
+    var lastCollaborator = collaborators[collaborators.length - 1]
     var forks = isOwner ? (artwork.forks || []).filter(fork => fork.submission) : []
     var availableLanguages = this.availableLanguages
     var availableLanguagesArray = Object.keys(availableLanguages)
@@ -327,8 +329,8 @@ customElements.define('x-artwork-single', class extends Page {
           hidden: !artwork.original || !artwork.submission || !isOwnerOfOriginal && !isOwner
         },
         label: isOwnerOfOriginal
-          ? 'Chat with collaborator'
-          : 'Chat with owner'
+          ? `Chat with ${lastCollaborator.firstname || lastCollaborator.lastname || lastCollaborator.key}`
+          : `Chat with ${firstCollaborator.firstname || firstCollaborator.lastname || firstCollaborator.owner.key}`
       }
     })
     var imgs = this.qsa('#frame img')
