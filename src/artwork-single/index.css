@@ -77,7 +77,6 @@ x-artwork-single #frame {
 x-artwork-single #frame #image {
   position: relative;
   overflow: hidden;
-  transform: translate3d(0,0,0);
 }
 
 x-artwork-single #frame #image img {
