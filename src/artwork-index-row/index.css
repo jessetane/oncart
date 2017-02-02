@@ -42,7 +42,7 @@ x-artwork-index-row #tags {
   transition: opacity 0.35s, height 0.35s;
 }
 
-x-artwork-index-row:hover #tags {
+html.notouch x-artwork-index-row:hover #tags {
   height: 0;
   opacity: 0;
 }
@@ -51,15 +51,15 @@ x-artwork-index-row #languages {
   position: absolute;
   top: 0;
   right: 0;
-  border-right: 4.5rem solid transparent;
-  border-bottom: 4.5rem solid rgba(251,51,75,0.65);
+  border-right: 4.5rem solid rgba(251,51,75,0.65);
+  border-bottom: 4.5rem solid transparent;
   color: #FFF;
   text-align: center;
   transition: opacity 0.35s, transform 0.35s;
   transform-origin: top right;
 }
 
-x-artwork-index-row:hover #languages {
+html.notouch x-artwork-index-row:hover #languages {
   opacity: 0;
   transform: scale3d(0.7,0.7,0.7);
 }
