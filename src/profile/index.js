@@ -126,7 +126,10 @@ customElements.define('x-profile', class extends Page {
           hidden: artwork.length === 0
         }
       },
-      '#artwork-row': artwork.map(work => {
+      '#artwork-row': artwork.filter(work => {
+        if (!work.forks) return true
+        return !work.forks.find(w => artwork.find(ww => ww.key === w.key))
+      }).map(work => {
         var link = `/artwork/${work.key}`
         var isFork = work.original ? ' (suggesting changes)' : ''
         var isPublished = isFork || work.published ? '' : ' (draft)'
