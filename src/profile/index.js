@@ -130,7 +130,7 @@ customElements.define('x-profile', class extends Page {
         var link = `/artwork/${work.key}`
         var isFork = work.original ? ' (suggesting changes)' : ''
         var isPublished = isFork || work.published ? '' : ' (draft)'
-        var submissions = (work.forks || []).filter(fork => fork.submission).length
+        var submissions = (work.owner === app.auth.uid && work.forks || []).filter(fork => fork.submission).length
         submissions = submissions ? ` (${submissions} suggestion${submissions === 1 ? '' : 's'} pending)` : ''
         return {
           _text: `${work.title || work.key}${isFork}${isPublished}${submissions}`,
