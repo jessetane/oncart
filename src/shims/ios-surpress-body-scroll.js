@@ -1,6 +1,12 @@
 var touchstart = null
 var threshold = 5
 
+if (window.ontouchstart) {
+  document.documentElement.classList.add('touch')
+} else {
+  document.documentElement.classList.add('notouch')
+}
+
 document.documentElement.addEventListener('touchstart', evt => {
   touchstart = evt.touches[0]
 })
