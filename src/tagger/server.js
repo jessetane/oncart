@@ -20,8 +20,8 @@ db.child('artwork').orderByChild('created').on('child_added', snap => {
   var data = snap.val()
   var tags = data && data.tags ? data.tags.split(',') : []
   var newTags = {
-    d: data && !data.published ? tags : [],
-    p: data && data.published ? tags : []
+    d: data && !data.original && !data.published ? tags : [],
+    p: data && !data.original && data.published ? tags : []
   }
   updateTags(snap.key, newTags)
 })
@@ -46,8 +46,8 @@ db.child('artwork').on('child_changed', snap => {
   var data = snap.val()
   var tags = data && data.tags ? data.tags.split(',') : []
   var newTags = {
-    d: data && !data.published ? tags : [],
-    p: data && data.published ? tags : []
+    d: data && !data.original && !data.published ? tags : [],
+    p: data && !data.original && data.published ? tags : []
   }
   updateTags(snap.key, newTags)
 })
@@ -106,7 +106,7 @@ function _updateTags (key, prefix, oldTags, newTags, cb) {
         if (err) {
           console.error(`failed to decrement tag ${oldTag}: ${err.message}`)
         } else {
-          console.log(`decremented tag ${oldTag}`)
+          // console.log(`decremented tag ${oldTag}`)
           updatedTags = updatedTags.filter(tag => tag !== oldTag)
         }
         cb2()
@@ -128,7 +128,7 @@ function _updateTags (key, prefix, oldTags, newTags, cb) {
         if (err) {
           console.error(`failed to increment tag ${newTag}: ${err.message}`)
         } else {
-          console.log(`incremented tag ${newTag}`)
+          // console.log(`incremented tag ${newTag}`)
           updatedTags.push(newTag)
         }
         cb2()
