@@ -5,7 +5,7 @@ var ecstatic = require('ecstatic')
 var RPCEngine = require('rpc-engine')
 var auth = require('../auth-server')
 require('../notifications')
-require('../tagger/server')
+require('../tagger/server').serve()
 
 var port = process.env.PORT || 8080
 var connections = {}
