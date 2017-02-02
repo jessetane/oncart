@@ -3,7 +3,7 @@ var queue = require('queue')
 
 var sep = '􏿿'
 
-var q = q = queue({
+var q = queue({
   autostart: true,
   concurrency: 1
 })
