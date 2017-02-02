@@ -66,7 +66,12 @@ db.child('artwork').on('child_removed', snap => {
   }
 })
 
+var first = true
 db.child('messages').orderByChild('created').limitToLast(1).on('child_added', snap => {
+  if (first) {
+    first = false
+    return
+  }
   var data = snap.val()
   if (!data.artwork || !data.to || !data.created) {
     console.error('chat added with missing data', data)

@@ -51,7 +51,7 @@ customElements.define('x-tagger', class extends HTMLElement {
         this.suggestions = []
         this.prefixes.forEach(prefix => {
           prefix = prefix + sep
-          var ref = app.firebase.database().ref('search')
+          var ref = app.firebase.database().ref('tags')
             .orderByKey()
             .startAt(prefix + search)
             .endAt(prefix + search + sep)
@@ -62,12 +62,12 @@ customElements.define('x-tagger', class extends HTMLElement {
                 this.update()
               }
             })
-          // ref = ref.limitToFirst(5)
+          ref = ref.limitToFirst(5)
           this.refs.push(ref)
           ref
             .on('child_added', this.onsuggestion)
         })
-      }, 150)
+      }, 75)
     })
     this.search.on('keypress', evt => {
       var keyWasEnter = evt.keyCode === 13

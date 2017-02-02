@@ -19,7 +19,7 @@
     "hyperglue2": "^3.0.0",
     "list-patch": "^3.0.0",
     "micromarkdown": "^0.3.4-a",
-    "queue": "^4.0.1",
+    "queue": "^4.2.1",
     "rpc-engine": "^2.1.1",
     "twilio": "^2.11.1",
     "uri-router": "^3.0.5",

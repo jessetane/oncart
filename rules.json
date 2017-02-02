@@ -4,6 +4,9 @@
     ".write": "auth != null",
     "messages": {
       ".indexOn": "created"
+    },
+    "artwork": {
+      ".indexOn": "created"
     }
   }
 }
