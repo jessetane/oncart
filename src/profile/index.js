@@ -187,7 +187,7 @@ customElements.define('x-profile', class extends Page {
       delete this.busy
       if (err) return app.error(err.message)
       try {
-        localStorage.languages = newLanguage
+        window.localStorage.languages = newLanguage
       } catch (err) {}
       app.log('Profile updated successfully')
       if (newLanguage !== oldLanguage) {

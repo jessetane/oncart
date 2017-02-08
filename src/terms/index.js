@@ -1,6 +1,5 @@
 import Page from '../page'
 import hg from 'hyperglue2'
-import { parse as umd } from 'micromarkdown'
 import text from './index.md'
 
 customElements.define('x-terms', class extends Page {

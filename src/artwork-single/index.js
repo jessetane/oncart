@@ -193,7 +193,6 @@ customElements.define('x-artwork-single', class extends Page {
       })
     }
     var isOwnerOfFork = !artwork.original && (user.artwork || []).find(work => work.original === this.key)
-    var isCollaboration = artwork.original && (isOwnerOfOriginal || isOwner)
     var action1 = 'Suggest changes?'
     var action2 = null
     if (isOwner) {

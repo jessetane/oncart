@@ -1,7 +1,7 @@
 import hg from 'hyperglue2'
 
 var sep = '􏿿'
-var invalidChars = /\.|#|\$|\/|\[|\]/g
+var invalidChars = /\.|#|\$|\/|\[|]/g
 
 customElements.define('x-tagger', class extends HTMLElement {
   constructor () {

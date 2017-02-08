@@ -139,7 +139,7 @@ function _updateTags (key, prefix, oldTags, newTags, cb) {
     })
   })
   // await all transactions
-  q2.start(err => {
+  q2.start(() => {
     db.child(`tagsByArtwork/${key}/${prefix}`).set(updatedTags.sort().join(',') || null, cb)
   })
 }

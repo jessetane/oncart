@@ -1,6 +1,5 @@
 import Page from '../page'
 import hg from 'hyperglue2'
-import { parse as umd } from 'micromarkdown'
 import text from './index.md'
 
 customElements.define('x-about', class extends Page {
@@ -37,7 +36,7 @@ customElements.define('x-about', class extends Page {
         }
       },
       '.text': {
-        _html: text //umd(text)
+        _html: text
       }
     })
   }

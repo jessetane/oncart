@@ -290,7 +290,7 @@ customElements.define('x-artwork-edit', class extends Page {
         this.patch[`frames/${frameKey}/${property}`] = frame[property] = value
       }
     } else if (property === 'title') {
-      var localizedKey = this.seti18nProperty(this.data, property, value)
+      localizedKey = this.seti18nProperty(this.data, property, value)
       this.patch[`artwork/${this.key}/i18n/${this.language}`] = localizedKey || null
     } else {
       this.patch[`artwork/${this.key}/${property}`] = this.data[property] = value
@@ -415,8 +415,8 @@ customElements.define('x-artwork-edit', class extends Page {
       patch[`artwork/${this.key}/updated`] = now
     }
     // tags
-    var prefix = this.data.published ? 'p' : 'd'
-    var previousTags = (this.data.tags ? this.data.tags.split(',') : []).sort()
+    var prefix = data.published ? 'p' : 'd'
+    var previousTags = (data.tags ? data.tags.split(',') : []).sort()
     var currentTags = this.tagger.tags.slice().sort()
     var previousCombos = combinations(previousTags)
     previousTags.forEach(tag => {

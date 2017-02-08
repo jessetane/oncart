@@ -1,6 +1,5 @@
 import Page from '../page'
 import hg from 'hyperglue2'
-import { parse as umd } from 'micromarkdown'
 import terms from '../terms/index.md'
 
 customElements.define('x-account-setup', class extends Page {
