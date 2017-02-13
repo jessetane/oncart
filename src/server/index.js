@@ -14,7 +14,7 @@ var fileServer = ecstatic(path.resolve(__dirname, '../../public'), {
   cache: 'no-cache'
 })
 
-var httpServer = http.createServer((req, res) => {
+var httpServer = module.exports = http.createServer((req, res) => {
   fileServer(req, res, () => {
     req.url = '/'
     res.statusCode = 200

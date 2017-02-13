@@ -380,7 +380,7 @@ customElements.define('x-artwork-edit', class extends Page {
     app.emit('change')
   }
 
-  submit (evt) {
+  submit () {
     if (!this.patch) {
       app.error('No changes')
       return
@@ -552,7 +552,7 @@ customElements.define('x-artwork-edit', class extends Page {
     } else {
       this.busy = true
     }
-    if (!window.confirm('Are you sure? This cannot be undone.')) {
+    if (process.env.NODE_ENV !== 'testing' && !window.confirm('Are you sure? This cannot be undone.')) {
       delete this.busy
       return
     }

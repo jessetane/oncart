@@ -62,32 +62,36 @@ customElements.define('x-auth-verify', class extends Page {
         // ignore keys that don't change the value
         return
       }
-      if (this.busy) {
-        return
-      } else {
-        this.busy = true
-      }
-      var code = this.qsa('input').map(i => i.value).join('')
-      app.server.call('authenticate', code, (err, token) => {
-        if (err) {
-          delete this.busy
-          app.error(err.message)
-          return
-        }
-        app.firebase.auth().signInWithCustomToken(token).then(() => {
-          app.once('change', () => {
-            app.navigate(app.uri.query.redirect || '/', true)
-            app.log('Welcome')
-          })
-        }).catch(err => {
-          delete this.busy
-          this.clear()
-          app.error(err.message)
-        })
-      })
+      this.verify()
       setTimeout(() => target.blur(), 100)
-      app.log('Verifying...')
     }, 25)
+  }
+
+  verify () {
+    if (this.busy) {
+      return
+    } else {
+      this.busy = true
+    }
+    var code = this.qsa('input').map(i => i.value).join('')
+    app.server.call('authenticate', code, (err, token) => {
+      if (err) {
+        delete this.busy
+        app.error(err.message)
+        return
+      }
+      app.firebase.auth().signInWithCustomToken(token).then(() => {
+        app.once('change', () => {
+          app.navigate(app.uri.query.redirect || '/', true)
+          app.log('Welcome')
+        })
+      }).catch(err => {
+        delete this.busy
+        this.clear()
+        app.error(err.message)
+      })
+    })
+    app.log('Verifying...')
   }
 
   clear () {

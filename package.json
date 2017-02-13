@@ -9,7 +9,8 @@
     "debug": ". ./env.sh && node --inspect --debug-brk src/server",
     "reindex": ". ./env.sh && node src/tagger/reindex",
     "migrate": ". ./env.sh && node src/migrate",
-    "lint": "standard"
+    "lint": "standard",
+    "test": ". ./test/env.sh && build-js && build-css && node test"
   },
   "dependencies": {
     "combinations": "^0.1.1",
@@ -27,8 +28,10 @@
     "websocket-rpc": "jessetane/websocket-rpc#3.2.0"
   },
   "devDependencies": {
+    "chrome-tab": "^1.1.0",
     "dev": "jessetane/dev#3.2.1",
-    "standard": "^8.6.0"
+    "standard": "^8.6.0",
+    "tape": "^4.6.3"
   },
   "standard": {
     "globals": [

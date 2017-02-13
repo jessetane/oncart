@@ -77,7 +77,9 @@ customElements.define('x-artwork-edit-frames-single', class extends HTMLElement 
     img.onload = () => {
       window.URL.revokeObjectURL(url)
       var ratio = img.width / img.height
-      var sizes = [
+      var sizes = process.env.NODE_ENV === 'testing' ? [
+        [320, 0.125]
+      ] : [
         [640, 0.65],
         [960, 0.75],
         [1536, 0.95]
@@ -94,7 +96,7 @@ customElements.define('x-artwork-edit-frames-single', class extends HTMLElement 
           canvas.toBlob(blob => {
             this.files.push(blob)
             cb()
-          }, 'image/jpeg', size[1])
+          }, 'image/jpeg', size[1] || size[0])
         })
       })
       q.start(err => {
@@ -102,7 +104,8 @@ customElements.define('x-artwork-edit-frames-single', class extends HTMLElement 
           console.error(err)
           app.error('Failed to process image: ' + err.message)
         }
-        this.state.workingImage = window.URL.createObjectURL(this.files[1])
+        this.state.workingImage = window.URL.createObjectURL(this.files[1] || this.files[0])
+        this.emit('imagechange')
         this.render()
       })
     }

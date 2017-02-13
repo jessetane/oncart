@@ -4,7 +4,7 @@ var sms = require('../sms')
 
 var admins = {}
 db.child('admins').on('value', snap => {
-  admins = snap.val()
+  admins = snap.val() || {}
 })
 
 exports.signin = function (number, cb) {

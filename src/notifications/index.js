@@ -67,6 +67,10 @@ db.child('artwork').on('child_removed', snap => {
 })
 
 var first = true
+setTimeout(() => {
+  first = false
+}, 500)
+
 db.child('messages').orderByChild('created').limitToLast(1).on('child_added', snap => {
   if (first) {
     first = false

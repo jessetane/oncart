@@ -486,7 +486,7 @@ customElements.define('x-artwork-single', class extends Page {
       this.busy = true
     }
     var prompt = 'Any changes you\'ve made to your copy will be lost, are you sure?'
-    if (!window.confirm(prompt)) {
+    if (process.env.NODE_ENV !== 'testing' && !window.confirm(prompt)) {
       delete this.busy
       return
     }
@@ -509,7 +509,7 @@ customElements.define('x-artwork-single', class extends Page {
       availableLanguages = availableLanguages.map(code => languages[code])
       prompt = `This post is available in ${availableLanguages.length} languages: (${availableLanguages.join(', ')}), have you reviewed them all?`
     }
-    if (!window.confirm(prompt)) {
+    if (process.env.NODE_ENV !== 'testing' && !window.confirm(prompt)) {
       return
     }
     var original = this.artwork.denormalize().original
