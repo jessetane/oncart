@@ -2,6 +2,7 @@ import Page from '../page'
 import hg from 'hyperglue2'
 import { deleteArtwork } from '../artwork-delete'
 import combinations from 'combinations'
+import queue from 'queue'
 import {
   languages,
   getAvailableLanguages,
@@ -512,7 +513,8 @@ customElements.define('x-artwork-single', class extends Page {
     if (process.env.NODE_ENV !== 'testing' && !window.confirm(prompt)) {
       return
     }
-    var original = this.artwork.denormalize().original
+    var artwork = this.artwork.denormalize()
+    var original = artwork.original
     var data = this.artwork.data
     var now = firebase.database.ServerValue.TIMESTAMP
     var patch = {}
@@ -542,17 +544,41 @@ customElements.define('x-artwork-single', class extends Page {
     } else {
       patch[`drafts/${this.key}`] = now
     }
-    app.database.write(patch, err => {
+    var q = queue()
+    artwork.frames.forEach(frame => {
+      var image = frame.image
+      if (image) {
+        var sizes = Object.keys(image.sizes || {})
+        sizes.forEach((size, i) => {
+          q.push(cb => {
+            app.firebase.storage().ref(`${image.key}-${i}`).updateMetadata({
+              customMetadata: {
+                contributor: null
+              }
+            })
+              .then(() => cb())
+              .catch(cb)
+          })
+        })
+      }
+    })
+    q.start(err => {
       if (err) {
         app.error(err.message)
         return
       }
-      deleteArtwork(data.original, err => {
+      app.database.write(patch, err => {
         if (err) {
           app.error(err.message)
           return
         }
-        app.log('Changes merged successfully')
+        deleteArtwork(data.original, err => {
+          if (err) {
+            app.error(err.message)
+            return
+          }
+          app.log('Changes merged successfully')
+        })
       })
     })
   }

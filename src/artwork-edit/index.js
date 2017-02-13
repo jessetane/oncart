@@ -461,8 +461,16 @@ customElements.define('x-artwork-edit', class extends Page {
         frame.files.forEach((file, i) => {
           type = file.type
           q2.push(cb2 => {
+            var customMetadata = {
+              owner: data.original
+                ? data.collaborators[0].key
+                : app.auth.uid
+            }
+            if (data.original) {
+              customMetadata.contributor = app.auth.uid
+            }
             uploads.push(
-              uploadFile(`${key}-${i}`, file, (err, url) => {
+              uploadFile(`${key}-${i}`, file, customMetadata, (err, url) => {
                 if (err) return cb2(err)
                 sizes[i] = url
                 cb2()

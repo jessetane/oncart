@@ -1,4 +1,4 @@
-export default function upload (key, file, cb) {
+export default function upload (key, file, customMetadata, cb) {
   var ref = app.firebase.storage().ref(key)
   var upload = {
     key,
@@ -8,7 +8,8 @@ export default function upload (key, file, cb) {
     },
     task: ref.put(file, {
       contentType: file.type,
-      cacheControl: 'public,max-age=31556926'
+      cacheControl: 'public,max-age=31556926',
+      customMetadata
     }),
     sent: 0
   }
