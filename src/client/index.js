@@ -30,8 +30,6 @@ window.app = document.querySelector('x-app')
 customElements.define('x-app', class extends HTMLElement {
   constructor () {
     super()
-    this.bind('onchange')
-    this.on('change', this.onchange)
     this.uri = router.uri
     this.uris = []
     this.server = new Rpc({
@@ -49,7 +47,7 @@ customElements.define('x-app', class extends HTMLElement {
     this.database = new Hyperbase({
       storage: this.firebase.database().ref()
     })
-    this.database.on('change', () => this.emit('change'))
+    this.database.on('change', () => this.onchange())
     this.firebase.auth().onAuthStateChanged(auth => {
       setTimeout(() => this.onauth(auth))
     })
@@ -161,7 +159,7 @@ customElements.define('x-app', class extends HTMLElement {
           }
           this.uri = uri
           document.documentElement.classList.remove('menu')
-          this.emit('change')
+          this.onchange()
         }]
       ]
     })
@@ -233,6 +231,7 @@ customElements.define('x-app', class extends HTMLElement {
       this.viewName = 'x-not-found'
     }
     this.updateView()
+    this.emit('change')
   }
 
   updateView () {

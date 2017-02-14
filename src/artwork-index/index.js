@@ -69,7 +69,6 @@ customElements.define('x-artwork-index', class extends Page {
       }
     })
     app.on('change', this.render)
-    this.render()
   }
 
   disconnectedCallback () {

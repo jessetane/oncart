@@ -30,7 +30,6 @@ customElements.define('x-profile-public', class extends Page {
 <x-loader></x-loader>`
     this.key = app.uri.pathname.split('/')[2]
     app.on('change', this.render)
-    this.render()
   }
 
   disconnectedCallback () {

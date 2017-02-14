@@ -28,10 +28,9 @@ customElements.define('x-account-setup', class extends Page {
 </div>
 <x-loader></x-loader>`
     this.patch = {}
-    app.on('change', this.render)
     this.qs('form').on('change', this.onchange)
     this.qs('form').on('submit', this.submit)
-    this.render()
+    app.on('change', this.render)
   }
 
   disconnectedCallback () {

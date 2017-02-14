@@ -67,7 +67,6 @@ customElements.define('x-profile', class extends Page {
     this.qs('#signout').on('click', this.signout)
     // this.qs('#deactivate').on('click', this.deactivate)
     app.on('change', this.render)
-    this.render()
   }
 
   disconnectedCallback () {

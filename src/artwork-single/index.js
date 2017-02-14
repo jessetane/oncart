@@ -102,7 +102,6 @@ customElements.define('x-artwork-single', class extends Page {
       this.artwork.denormalize(false)
     })
     app.on('change', this.render)
-    this.render()
   }
 
   disconnectedCallback () {

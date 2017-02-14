@@ -106,7 +106,6 @@ customElements.define('x-artwork-edit', class extends Page {
     this.qs('#delete').on('click', this.ondelete)
     this.qs('#submit-fork').on('click', this.onsubmitFork)
     app.on('change', this.render)
-    this.render()
   }
 
   disconnectedCallback () {

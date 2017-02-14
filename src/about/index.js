@@ -20,7 +20,6 @@ customElements.define('x-about', class extends Page {
 </div>
 <x-loader></x-loader>`
     app.on('change', this.render)
-    this.render()
   }
 
   disconnectedCallback () {
