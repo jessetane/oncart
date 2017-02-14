@@ -18,6 +18,8 @@ var listOpts = {
     }
   }
 }
+var drafts = null
+var published = null
 
 customElements.define('x-artwork-index', class extends Page {
   constructor () {
@@ -76,10 +78,6 @@ customElements.define('x-artwork-index', class extends Page {
     if (this.search) {
       app.database.unwatch(this.search)
     }
-    if (this.drafts) {
-      app.database.unwatch(this.drafts)
-      app.database.unwatch(this.published)
-    }
   }
 
   render () {
@@ -109,9 +107,9 @@ customElements.define('x-artwork-index', class extends Page {
         app.database.unwatch(this.search)
       }
     }
-    if (!this.drafts) {
-      this.drafts = app.database.watch('drafts', listOpts)
-      this.published = app.database.watch('published', listOpts)
+    if (!drafts) {
+      drafts = app.database.watch('drafts', listOpts)
+      published = app.database.watch('published', listOpts)
     }
     if (app.database.loading) return
     var settings = app.settings.denormalize()
@@ -136,8 +134,8 @@ customElements.define('x-artwork-index', class extends Page {
     var artwork = tags.length
       ? this.search.denormalize()
       : mode === 'drafts'
-        ? this.drafts.denormalize()
-        : this.published.denormalize()
+        ? drafts.denormalize()
+        : published.denormalize()
     patch(this.qs('#index'), {
       key: 'key',
       states: artwork,
