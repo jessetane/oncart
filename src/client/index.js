@@ -172,7 +172,7 @@ customElements.define('x-app', class extends HTMLElement {
       return
     }
 
-    if (!this.database.loading && this.auth) {
+    if (!this.loading && !this.authenticating && this.auth) {
       var user = this.user.denormalize()
       if (!user.profile || !user.profile.firstname) {
         if (pathname !== '/setup') {

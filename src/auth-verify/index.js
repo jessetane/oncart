@@ -80,11 +80,16 @@ customElements.define('x-auth-verify', class extends Page {
         app.error(err.message)
         return
       }
+      app.authenticating = true
       app.firebase.auth().signInWithCustomToken(token).then(() => {
-        app.once('change', () => {
-          app.navigate(app.uri.query.redirect || '/', true)
+        app.on('change', onchange)
+        function onchange () {
+          if (!app.auth || app.loading) return
+          delete app.authenticating
+          app.off('change', onchange)
           app.log('Welcome')
-        })
+          app.navigate(app.uri.query.redirect || '/', true)
+        }
       }).catch(err => {
         delete this.busy
         this.clear()
