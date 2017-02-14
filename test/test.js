@@ -13,12 +13,26 @@ var ownersImageId = null
 //   console.log('DEFAULT HANDLER', arguments)
 // }
 
-var resolveOnChange = `app.on('change', onchange)
+function createResolver (opts = { navigationRequired: true }) {
+  var pt1 = `var href = app.uri.href
+var timeout = null
+app.on('change', onchange)
 function onchange () {
   if (app.loading) return
-  app.off('change', onchange)
-  r()
+`
+  var pt2 = `clearTimeout(timeout)
+  timeout = setTimeout(() => {
+    if (app.loading) return
+    app.off('change', onchange)
+    r(${opts.returnExpression || ''})
+  })
 }`
+  if (opts.navigationRequired) {
+    return pt1 + 'if (app.uri.href === href) return\n' + pt2
+  } else {
+    return pt1 + pt2
+  }
+}
 
 tape('load the frontend in a browser', t => {
   t.plan(4)
@@ -42,21 +56,29 @@ tape('load the frontend in a browser', t => {
   })
 })
 
+tape('await page load', t => {
+  t.plan(1)
+
+  tab.call('Runtime.evaluate', {
+    expression: `new Promise((r, rr) => {
+  ${createResolver({ navigationRequired: false })}
+})`,
+    awaitPromise: true
+  }, (err, res) => {
+    t.error(err || res.exceptionDetails)
+  })
+})
+
 tape('ensure logged out', t => {
   t.plan(1)
 
   tab.call('Runtime.evaluate', {
     expression: `new Promise((r, rr) => {
-  app.on('change', onchange)
-  function onchange () {
-    if (app.loading) return
-    app.off('change', onchange)
-    if (!app.auth) {
-      r()
-    } else {
-      app.once('change', () => r())
-      app.firebase.auth().signOut()
-    }
+  if (!app.auth) {
+    r()
+  } else {
+    ${createResolver({ navigationRequired: false })}
+    app.firebase.auth().signOut()
   }
 })`,
     awaitPromise: true
@@ -70,7 +92,7 @@ tape('navigate to sign in', t => {
 
   tab.call('Runtime.evaluate', {
     expression: `new Promise((r, rr) => {
-  app.once('change', () => r())
+  ${createResolver()}
   app.navigate('/signin?redirect=/artwork/create')
 })`,
     awaitPromise: true
@@ -91,7 +113,7 @@ tape('sign in', t => {
 
   tab.call('Runtime.evaluate', {
     expression: `new Promise((r, rr) => {
-  app.once('change', () => r())
+  ${createResolver()}
   app.qs('x-auth-signin input').value = 'testuser'
   app.qs('x-auth-signin').submit()
 })`,
@@ -101,7 +123,7 @@ tape('sign in', t => {
 
     tab.call('Runtime.evaluate', {
       expression: `new Promise((r, rr) => {
-  ${resolveOnChange}
+  ${createResolver()}
   var code = '${code}'
   var el = app.qs('x-auth-verify')
   el.qsa('input').forEach((el, i) => el.value = code[i])
@@ -119,12 +141,7 @@ tape('setup account', t => {
 
   tab.call('Runtime.evaluate', {
     expression: `new Promise((r, rr) => {
-  app.on('change', onchange)
-  function onchange () {
-    if (app.loading || app.uri.pathname !== '/artwork/create') return
-    app.off('change', onchange)
-    r()
-  }
+  ${createResolver()}
   var names = [ 'Test', 'User' ]
   var el = app.qs('x-account-setup')
   el.qsa('input').forEach((input, i) => {
@@ -144,12 +161,10 @@ tape('create artwork', t => {
 
   tab.call('Runtime.evaluate', {
     expression: `new Promise((r, rr) => {
-  app.on('change', onchange)
-  function onchange () {
-    if (app.loading || app.uri.pathname === '/artwork/create') return
-    app.off('change', onchange)
-    r(el.key)
-  }
+  ${createResolver({
+    navigationRequired: true,
+    returnExpression: 'el.key'
+  })}
   var el = app.qs('x-artwork-edit')
   var input = el.qs('[name=title]')
   input.value = 'A test post'
@@ -209,12 +224,7 @@ tape('log out', t => {
 
   tab.call('Runtime.evaluate', {
     expression: `new Promise((r, rr) => {
-  app.on('change', onchange)
-  function onchange () {
-    if (app.loading) return
-    app.off('change', onchange)
-    r()
-  }
+  ${createResolver({ navigationRequired: false })}
   app.firebase.auth().signOut()
 })`,
     awaitPromise: true
@@ -228,7 +238,7 @@ tape('navigate to sign in', t => {
 
   tab.call('Runtime.evaluate', {
     expression: `new Promise((r, rr) => {
-  app.once('change', () => r())
+  ${createResolver()}
   app.navigate('/signin?redirect=/artwork/${artworkId}')
 })`,
     awaitPromise: true
@@ -249,7 +259,7 @@ tape('sign in as contributor', t => {
 
   tab.call('Runtime.evaluate', {
     expression: `new Promise((r, rr) => {
-  app.once('change', () => r())
+  ${createResolver()}
   app.qs('x-auth-signin input').value = 'contributor'
   app.qs('x-auth-signin').submit()
 })`,
@@ -259,7 +269,7 @@ tape('sign in as contributor', t => {
 
     tab.call('Runtime.evaluate', {
       expression: `new Promise((r, rr) => {
-  ${resolveOnChange}
+  ${createResolver()}
   var code = '${code}'
   var el = app.qs('x-auth-verify')
   el.qsa('input').forEach((el, i) => el.value = code[i])
@@ -277,12 +287,7 @@ tape('setup account for contributor', t => {
 
   tab.call('Runtime.evaluate', {
     expression: `new Promise((r, rr) => {
-  app.on('change', onchange)
-  function onchange () {
-    if (app.loading || app.uri.pathname !== '/artwork/${artworkId}') return
-    app.off('change', onchange)
-    r()
-  }
+  ${createResolver()}
   var names = [ 'Contributor', 'User' ]
   var el = app.qs('x-account-setup')
   el.qsa('input').forEach((input, i) => {
@@ -302,12 +307,7 @@ tape('fork artwork', t => {
 
   tab.call('Runtime.evaluate', {
     expression: `new Promise((r, rr) => {
-  app.on('change', onchange)
-  function onchange () {
-    if (app.loading || app.uri.pathname === '/artwork/${artworkId}') return
-    app.off('change', onchange)
-    r()
-  }
+  ${createResolver()}
   var el = app.qs('x-artwork-single')
   el.fork()
 })`,
@@ -322,15 +322,10 @@ tape('add frame', t => {
 
   tab.call('Runtime.evaluate', {
     expression: `new Promise((r, rr) => {
-  app.on('change', onchange)
-  function onchange () {
-    if (app.loading || el.busy) return
-    app.off('change', onchange)
-    r({
-      key: el.key,
-      ownersImageId
-    })
-  }
+  ${createResolver({
+    navigationRequired: false,
+    returnExpression: '{ key: el.key, ownersImageId }'
+  })}
   var el = app.qs('x-artwork-edit')
   el.qs('#add-frame').click()
   var ownersImageId = el.artwork.denormalize().frames[0].image.key + '-0'
@@ -387,12 +382,7 @@ tape('delete artwork', t => {
 
   tab.call('Runtime.evaluate', {
     expression: `new Promise((r, rr) => {
-  app.on('change', onchange)
-  function onchange () {
-    if (app.loading || app.uri.pathname !== '/') return
-    app.off('change', onchange)
-    r()
-  }
+  ${createResolver()}
   app.qs('x-artwork-edit').ondelete()
 })`,
     awaitPromise: true
@@ -406,12 +396,7 @@ tape('navigate to artwork', t => {
 
   tab.call('Runtime.evaluate', {
     expression: `new Promise((r, rr) => {
-  app.on('change', onchange)
-  function onchange () {
-    if (app.loading) return
-    app.off('change', onchange)
-    r()
-  }
+  ${createResolver()}
   app.navigate('/artwork/${artworkId}')
 })`,
     awaitPromise: true
@@ -425,12 +410,7 @@ tape('refork artwork', t => {
 
   tab.call('Runtime.evaluate', {
     expression: `new Promise((r, rr) => {
-  app.on('change', onchange)
-  function onchange () {
-    if (app.loading || app.uri.pathname === '/artwork/${artworkId}') return
-    app.off('change', onchange)
-    r()
-  }
+  ${createResolver()}
   var el = app.qs('x-artwork-single')
   el.fork()
 })`,
@@ -445,12 +425,10 @@ tape('add frame', t => {
 
   tab.call('Runtime.evaluate', {
     expression: `new Promise((r, rr) => {
-  app.on('change', onchange)
-  function onchange () {
-    if (app.loading || el.busy) return
-    app.off('change', onchange)
-    r(el.key)
-  }
+  ${createResolver({
+    navigationRequired: false,
+    returnExpression: 'el.key'
+  })}
   var el = app.qs('x-artwork-edit')
   el.qs('#add-frame').click()
   var ownersImageId = el.artwork.denormalize().frames[0].image.key + '-0'
@@ -493,12 +471,10 @@ tape('submit fork', t => {
 
   tab.call('Runtime.evaluate', {
     expression: `new Promise((r, rr) => {
-  app.on('change', onchange)
-  function onchange () {
-    if (app.loading) return
-    app.off('change', onchange)
-    r(el.artwork.data.submission)
-  }
+  ${createResolver({
+    navigationRequired: false,
+    returnExpression: 'el.artwork.data.submission'
+  })}
   var el = app.qs('x-artwork-edit')
   el.onsubmitFork()
 })`,
@@ -523,12 +499,10 @@ tape('send chat to owner', t => {
 
   tab.call('Runtime.evaluate', {
     expression: `new Promise((r, rr) => {
-  app.on('change', onchange)
-  function onchange () {
-    if (app.loading) return
-    app.off('change', onchange)
-    r(el.qs('.message').textContent === message)
-  }
+  ${createResolver({
+    navigationRequired: false,
+    returnExpression: "el.qs('.message').textContent === message"
+  })}
   var message = 'Hi I submitted a new frame'
   var el = app.qs('x-artwork-edit x-chat')
   el.qs('[name=message]').value = message
@@ -546,12 +520,7 @@ tape('log out', t => {
 
   tab.call('Runtime.evaluate', {
     expression: `new Promise((r, rr) => {
-  app.on('change', onchange)
-  function onchange () {
-    if (app.loading) return
-    app.off('change', onchange)
-    r()
-  }
+  ${createResolver({ navigationRequired: false })}
   app.firebase.auth().signOut()
 })`,
     awaitPromise: true
@@ -565,7 +534,7 @@ tape('navigate to sign in', t => {
 
   tab.call('Runtime.evaluate', {
     expression: `new Promise((r, rr) => {
-  app.once('change', () => r())
+  ${createResolver()}
   app.navigate('/signin?redirect=/artwork/${forkId}')
 })`,
     awaitPromise: true
@@ -586,7 +555,7 @@ tape('sign in', t => {
 
   tab.call('Runtime.evaluate', {
     expression: `new Promise((r, rr) => {
-  app.once('change', () => r())
+  ${createResolver()}
   app.qs('x-auth-signin input').value = 'testuser'
   app.qs('x-auth-signin').submit()
 })`,
@@ -596,7 +565,7 @@ tape('sign in', t => {
 
     tab.call('Runtime.evaluate', {
       expression: `new Promise((r, rr) => {
-  ${resolveOnChange}
+  ${createResolver()}
   var code = '${code}'
   var el = app.qs('x-auth-verify')
   el.qsa('input').forEach((el, i) => el.value = code[i])
@@ -633,12 +602,7 @@ tape('merge contribution', t => {
 
   tab.call('Runtime.evaluate', {
     expression: `new Promise((r, rr) => {
-  app.on('change', onchange)
-  function onchange () {
-    if (app.loading) return
-    app.off('change', onchange)
-    r()
-  }
+  ${createResolver({ navigationRequired: false })}
   var el = app.qs('x-artwork-single')
   el.merge()
 })`,
@@ -653,12 +617,7 @@ tape('navigate to index', t => {
 
   tab.call('Runtime.evaluate', {
     expression: `new Promise((r, rr) => {
-  app.on('change', onchange)
-  function onchange () {
-    if (app.loading || app.uri.pathname !== '/') return
-    app.off('change', onchange)
-    r()
-  }
+  ${createResolver()}
   app.navigate('/')
 })`,
     awaitPromise: true
@@ -686,12 +645,7 @@ tape('show drafts', t => {
 
   tab.call('Runtime.evaluate', {
     expression: `new Promise((r, rr) => {
-  app.on('change', onchange)
-  function onchange () {
-    if (app.loading || app.uri.pathname !== '/') return
-    app.off('change', onchange)
-    r()
-  }
+  ${createResolver()}
   app.navigate('/?mode=drafts')
 })`,
     awaitPromise: true
@@ -724,12 +678,7 @@ tape('navigate to artwork edit', t => {
 
   tab.call('Runtime.evaluate', {
     expression: `new Promise((r, rr) => {
-  app.on('change', onchange)
-  function onchange () {
-    if (app.loading) return
-    app.off('change', onchange)
-    r()
-  }
+  ${createResolver()}
   app.navigate('/artwork/${forkId}/edit')
 })`,
     awaitPromise: true
@@ -738,17 +687,14 @@ tape('navigate to artwork edit', t => {
   })
 })
 
+// TODO test publish
+
 tape('delete post', t => {
   t.plan(1)
 
   tab.call('Runtime.evaluate', {
     expression: `new Promise((r, rr) => {
-  app.on('change', onchange)
-  function onchange () {
-    if (app.loading || app.uri.pathname !== '/') return
-    app.off('change', onchange)
-    r()
-  }
+  ${createResolver()}
   app.qs('x-artwork-edit').ondelete()
 })`,
     awaitPromise: true
