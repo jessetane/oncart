@@ -704,9 +704,12 @@ tape('delete post', t => {
 })
 
 tape('teardown', t => {
+  t.plan(1)
   server.close()
-  t.pass()
-  setTimeout(() => {
-    process.exit(0)
-  }, 100)
+  tab.close(() => {
+    t.pass()
+    setTimeout(() => {
+      process.exit(0)
+    })
+  })
 })
