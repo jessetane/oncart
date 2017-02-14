@@ -53,10 +53,8 @@ customElements.define('x-artwork-edit-frames-single', class extends HTMLElement 
         file.type === 'image/tiff' ||
         file.type === 'image/jpeg' ||
         file.type === 'image/png') {
-      // console.log('pixels', file)
       this.resize(file)
     } else if (file.type === 'image/svg+xml') {
-      // console.log('vectors', file)
       var reader = new window.FileReader()
       reader.onload = () => {
         this.files = [ file ]
@@ -65,7 +63,6 @@ customElements.define('x-artwork-edit-frames-single', class extends HTMLElement 
       }
       reader.readAsDataURL(file)
     } else {
-      console.log('unsupported', file)
       app.error('Unsupported file type')
     }
   }
