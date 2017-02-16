@@ -62,12 +62,15 @@ exports.authenticate = function (code, cb) {
     var ref = db.child(`auth/${code}`)
   } catch (err) {
     console.error(err)
-    return cb(new Error('Invalid code2'))
+    return cb(new Error('Invalid code'))
   }
   ref.once('value', snap => {
     var grant = snap.val()
-    if (!grant) {
+    if (!grant || !grant.created || isNaN(grant.created)) {
       return cb(new Error('Invalid code'))
+    }
+    if (Date.now() - grant.created > 5 * 60 * 1000) {
+      return cb(new Error('Expired code'))
     }
     var wasCreated = false
     db.child(`users/${grant.uid}/created`).transaction(value => {
