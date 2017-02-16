@@ -94,6 +94,10 @@ customElements.define('x-auth-verify', class extends Page {
         delete this.busy
         this.clear()
         app.error(err.message)
+        if (err.message === 'Expired code') {
+          app.error('Sign in to get a fresh code')
+          app.navigate('/signin' + window.location.search)
+        }
       })
     })
     app.log('Verifying...')
