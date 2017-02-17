@@ -2,7 +2,11 @@ import Page from '../page'
 import hg from 'hyperglue2'
 import patch from 'list-patch'
 import uploadFile from '../upload'
-import { deleteArtwork, deleteImage } from '../artwork-delete'
+import {
+  deleteArtwork,
+  deleteImage,
+  deleteImages
+} from '../artwork-delete'
 import queue from 'queue'
 import combinations from 'combinations'
 import {
@@ -285,6 +289,11 @@ customElements.define('x-artwork-edit', class extends Page {
       } else if (property === 'caption') {
         var localizedKey = this.seti18nProperty(frame, property, value)
         this.patch[`frames/${frameKey}/i18n/${this.language}`] = localizedKey || null
+        if (Object.keys(frame).length === 1) {
+          delete this.patch[`frames/${frameKey}/artwork`]
+        } else {
+          this.patch[`frames/${frameKey}/artwork`] = this.key
+        }
       } else {
         this.patch[`frames/${frameKey}/${property}`] = frame[property] = value
       }
@@ -303,6 +312,7 @@ customElements.define('x-artwork-edit', class extends Page {
     object.i18n = object.i18n || {}
     object.i18n[language] = object.i18n[language] || { key: localizedKey }
     if (value) {
+      this.patch[`i18n/${localizedKey}/artwork`] = this.key
       this.patch[`i18n/${localizedKey}/${property}`] = value
       object.i18n[language][property] = object[property] = value
       return localizedKey
@@ -311,6 +321,7 @@ customElements.define('x-artwork-edit', class extends Page {
       delete object.i18n[language][property]
       if (Object.keys(object.i18n[language]).length < 2) {
         delete object.i18n[language]
+        delete this.patch[`i18n/${localizedKey}/artwork`]
         delete this.patch[`i18n/${localizedKey}/${property}`]
         this.patch[`i18n/${localizedKey}`] = null
       } else {
@@ -341,6 +352,7 @@ customElements.define('x-artwork-edit', class extends Page {
         for (var language in frame.i18n) {
           var localizedKey = frame.i18n[language].key
           delete this.patch[`frames/${deletedFrameKey}/i18n/${language}`]
+          delete this.patch[`i18n/${localizedKey}/artwork`]
           delete this.patch[`i18n/${localizedKey}/caption`]
           this.patch[`i18n/${localizedKey}`] = null
         }
@@ -349,6 +361,7 @@ customElements.define('x-artwork-edit', class extends Page {
         return true
       }
     })
+    delete this.patch[`frames/${deletedFrameKey}/artwork`]
     delete this.patch[`frames/${deletedFrameKey}/image`]
     this.patch[`frames/${deletedFrameKey}`] = null
     this.patch[`artwork/${this.key}/frames/${deletedFrameKey}`] = null
@@ -481,13 +494,12 @@ customElements.define('x-artwork-edit', class extends Page {
           if (err) {
             app.error(err.message)
           } else {
+            patch[`frames/${frameKey}/artwork`] = this.key
             patch[`frames/${frameKey}/image`] = key
             patch[`files/${key}`] = {
               type,
               sizes,
-              references: {
-                [frameKey]: now
-              }
+              references: 1
             }
           }
           cb()
@@ -506,14 +518,14 @@ customElements.define('x-artwork-edit', class extends Page {
       }, 1000)
     }
     // file removals
+    var filesToDelete = []
     if (!this.create) {
       delete this.artwork.cache
       var artwork = this.artwork.denormalize()
       var frames = artwork.frames || []
       this.filesToDelete.forEach(fileKey => {
         var frame = frames.find(frame => frame.image && frame.image.key === fileKey)
-        if (!frame) return
-        deleteImage(frame.image, frame.key, patch, q)
+        deleteImage(frame.image, patch, filesToDelete)
       })
     }
     app.log(this.create
@@ -531,23 +543,28 @@ customElements.define('x-artwork-edit', class extends Page {
       patch[`artwork/${this.key}/thumb`] = thumbnail
       // do write
       app.database.write(patch, err => {
-        delete this.busy
         if (err) {
+          delete this.busy
           this.data = backup
-          return app.error(err.message)
+          app.error(err.message)
+          return
         }
-        this.patch = {}
-        if (this.create) {
-          app.navigate(`/artwork/${this.key}`)
-          app.log('Artwork created succesfully')
-        } else {
-          if (!backup.original) {
+        deleteImages(filesToDelete, () => {
+          delete this.busy
+          this.patch = {}
+          this.filesToDelete = []
+          if (this.create) {
             app.navigate(`/artwork/${this.key}`)
+            app.log('Artwork created succesfully')
           } else {
-            this.render()
+            if (!backup.original) {
+              app.navigate(`/artwork/${this.key}`)
+            } else {
+              this.render()
+            }
+            app.log('Artwork updated succesfully')
           }
-          app.log('Artwork updated succesfully')
-        }
+        })
       })
     })
   }

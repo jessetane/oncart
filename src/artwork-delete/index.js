@@ -43,43 +43,49 @@ export function deleteArtwork (key, cb, q = null) {
     }
     if (!q) {
       q = queue()
+      q.imagesToDelete = []
     }
     q.push(cb => {
       _deleteArtwork(artwork, cb, q)
     })
     if (!q.running) {
-      q.start(cb)
+      q.start(err => {
+        if (err) return cb(err)
+        deleteImages(q.imagesToDelete, cb)
+      })
     }
   }
 }
 
-export function deleteImage (image, refKey, patch, q) {
-  if (Object.keys(image.references).length > 1) {
-    patch[`files/${image.key}/references/${refKey}`] = null
-    return
-  }
-  var sizes = Object.keys(image.sizes || {})
-  if (sizes.length === 0) {
+export function deleteImage (image, patch, imagesToDelete) {
+  if (!image) return
+  if (image.references > 1) {
+    patch[`files/${image.key}/references`] = image.references - 1
+  } else {
     patch[`files/${image.key}`] = null
-    return
+    imagesToDelete.push(image)
   }
-  sizes.forEach((size, i) => {
-    q.push(cb => {
-      app.firebase.storage()
-        .ref(`${image.key}-${i}`)
-        .delete()
-        .then(() => done())
-        .catch(done)
-      function done (err) {
-        if (err) {
-          app.error(err.message)
-        } else {
-          app.database.write({
-            [`files/${image.key}`]: null
-          }, cb)
-        }
-      }
+}
+
+export function deleteImages (imagesToDelete, cb) {
+  var q = queue()
+  imagesToDelete.forEach(image => {
+    Object.keys(image.sizes || {}).forEach((size, i) => {
+      q.push(cb => {
+        app.firebase.storage()
+          .ref(`${image.key}-${i}`)
+          .delete()
+          .then(() => cb())
+          .catch(cb)
+      })
     })
+  })
+  q.start(err => {
+    if (err) {
+      app.error(err.message)
+      app.error('Some images could not be removed')
+    }
+    cb()
   })
 }
 
@@ -100,20 +106,20 @@ function _deleteArtwork (artwork, cb, q) {
     patch[`users/${key}/artwork/${data.key}`] = null
     patch[`profiles/${key}/artwork/${data.key}`] = null
   }
-  var prefix = data.published ? 'p' : 'd'
-  var tags = (data.tags ? data.tags.split(',') : []).sort()
-  var combos = combinations(tags)
-  combos.forEach(combo => {
-    patch[`search/${prefix}${sep}${combo.join(sep)}/${data.key}`] = null
-  })
   if (data.original) {
     patch[`artwork/${data.original}/forks/${data.key}`] = null
+  } else {
+    var prefix = data.published ? 'p' : 'd'
+    var tags = (data.tags ? data.tags.split(',') : []).sort()
+    var combos = combinations(tags)
+    combos.forEach(combo => {
+      if (combo.length) {
+        patch[`search/${prefix}${sep}${combo.join(sep)}/${data.key}`] = null
+      }
+    })
   }
   var frames = data.frames || []
-  frames.forEach(frame => {
-    if (!frame.image) return
-    deleteImage(frame.image, frame.key, patch, q)
-  })
+  frames.forEach(frame => deleteImage(frame.image, patch, q.imagesToDelete))
   app.database.unwatch(artwork)
   app.database.write(patch, cb)
 }

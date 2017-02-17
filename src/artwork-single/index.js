@@ -427,11 +427,12 @@ customElements.define('x-artwork-single', class extends Page {
       patch[`artwork/${forkKey}/created`] = now
       patch[`artwork/${forkKey}/updated`] = now
       patch[`artwork/${forkKey}/owner`] = app.auth.uid
+      patch[`artwork/${forkKey}/originalOwner`] = data.owner
       patch[`artwork/${forkKey}/tags`] = data.tags
       // i18n
       for (var language in data.i18n) {
         var i18nKey = app.database.create()
-        patch[`i18n/${i18nKey}`] = data.i18n[language]
+        patch[`i18n/${i18nKey}`] = Object.assign(data.i18n[language], { artwork: forkKey })
         patch[`artwork/${forkKey}/i18n/${language}`] = i18nKey
       }
       // collaborators
@@ -445,15 +446,15 @@ customElements.define('x-artwork-single', class extends Page {
         var frames = patch[`artwork/${forkKey}/frames`] = {}
         data.frames.forEach(frame => {
           var frameKey = app.database.create()
-          var copy = patch[`frames/${frameKey}`] = { i18n: {} }
+          var copy = patch[`frames/${frameKey}`] = { i18n: {}, artwork: forkKey }
           for (language in frame.i18n) {
             i18nKey = app.database.create()
             copy.i18n[language] = i18nKey
-            patch[`i18n/${i18nKey}`] = frame.i18n[language]
+            patch[`i18n/${i18nKey}`] = Object.assign(frame.i18n[language], { artwork: forkKey })
           }
           if (frame.image) {
             copy.image = frame.image.key
-            patch[`files/${frame.image.key}/references/${frameKey}`] = now
+            patch[`files/${frame.image.key}/references`] = frame.image.references + 1
           }
           frames[frameKey] = inc++
         })
@@ -520,9 +521,10 @@ customElements.define('x-artwork-single', class extends Page {
     patch[`artwork/${data.original}/forks/${this.key}`] = null
     patch[`artwork/${this.key}/original`] = null
     patch[`artwork/${this.key}/submission`] = null
+    patch[`artwork/${this.key}/originalOwner`] = null
     patch[`artwork/${this.key}/owner`] = app.auth.uid
+    patch[`users/${app.auth.uid}/artwork/${this.key}`] = now
     for (var key in data.collaborators) {
-      patch[`users/${key}/artwork/${this.key}`] = now
       if (original.published) {
         patch[`profiles/${key}/artwork/${this.key}`] = now
       }
