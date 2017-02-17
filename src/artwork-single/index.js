@@ -193,10 +193,10 @@ customElements.define('x-artwork-single', class extends Page {
       })
     }
     var isOwnerOfFork = !artwork.original && (user.artwork || []).find(work => work.original === this.key)
-    var action1 = 'Suggest changes?'
+    var action1 = 'Suggest changes or translate'
     var action2 = null
     if (isOwner) {
-      action1 = 'Edit'
+      action1 = 'Edit or translate'
       if (artwork.original && artwork.original.updated > artwork.created) {
         action2 = 'Sync'
       }
@@ -358,7 +358,7 @@ customElements.define('x-artwork-single', class extends Page {
 
   onaction1 (evt) {
     switch (evt.target.textContent) {
-      case 'Edit':
+      case 'Edit or translate':
         app.navigate(`/artwork/${this.key}/edit`)
         break
       case 'Go to my version':
@@ -369,7 +369,7 @@ customElements.define('x-artwork-single', class extends Page {
       case 'Accept changes':
         this.merge()
         break
-      case 'Suggest changes?':
+      case 'Suggest changes or translate':
         this.fork()
         break
     }
