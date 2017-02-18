@@ -23,6 +23,7 @@ import '../artwork-index'
 import '../artwork-single'
 import '../buttons'
 import '../loader'
+import '../google-analytics'
 
 // there is only one global, and this is it
 window.app = document.querySelector('x-app')
