@@ -150,11 +150,13 @@ export function getAvailableLanguages (data) {
   for (var code in data.i18n) {
     codes[code] = true
   }
-  data.frames.forEach(frame => {
-    for (code in frame.i18n) {
-      codes[code] = true
-    }
-  })
+  if (data.frames) {
+    data.frames.forEach(frame => {
+      for (code in frame.i18n) {
+        codes[code] = true
+      }
+    })
+  }
   return codes
 }
 
