@@ -240,7 +240,7 @@ customElements.define('x-artwork-edit', class extends Page {
       },
       '#chat': {
         _class: {
-          hidden: !data.original || !latest.submission
+          hidden: !data.original
         },
         label: `Chat with ${collaborators[0].firstname || collaborators[0].lastname || collaborators[0].owner.key}`
       }
