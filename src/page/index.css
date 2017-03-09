@@ -137,6 +137,12 @@
   }
 }
 
+@media (min-width: 768px) {
+  .page .scroller .content {
+    padding-bottom: 3rem;
+  }
+}
+
 @media print {
   .page {
     position: relative;
