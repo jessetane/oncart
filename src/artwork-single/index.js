@@ -38,6 +38,7 @@ customElements.define('x-artwork-single', class extends Page {
     <h1 class=title></h1>
     <div id=collaborators>
       <a id=person class=light></a>
+      <div id=copy-date></div>
     </div>
     <div id=languages-select class=form>
       <select name=language>
@@ -216,6 +217,7 @@ customElements.define('x-artwork-single', class extends Page {
     var tags = artwork.tags ? artwork.tags.split(',') : []
     var frames = artwork.frames || []
     var collaborators = artwork.collaborators || []
+    var copyDate = this.qs('#copy-date')
     var firstCollaborator = collaborators[0]
     var lastCollaborator = collaborators[collaborators.length - 1]
     var forks = isOwner ? (artwork.forks || []).filter(fork => fork.submission) : []
@@ -354,6 +356,8 @@ customElements.define('x-artwork-single', class extends Page {
     if (this.imagesLoading === 0) {
       this.emit('allimagesloaded')
     }
+    copyDate.textContent = new Date().getFullYear()
+    this.qs('#collaborators').appendChild(copyDate)
   }
 
   onaction1 (evt) {

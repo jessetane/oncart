@@ -22,7 +22,11 @@ x-artwork-single #collaborators #person {
 }
 
 x-artwork-single #collaborators:not(:empty):before {
-  content: "By";
+  content: "©";
+}
+
+x-artwork-single #collaborators #copy-date {
+  margin-left: 0.5rem;
 }
 
 x-artwork-single #languages-select {
