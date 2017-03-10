@@ -8,5 +8,7 @@
 
 4. This Agreement does not constitute an employment or partnership relationship between the parties; Contributor is an independent contractor whose Cases or Artwork shall not be considered a “work for hire” as defined under Copyright Law unless otherwise agreed in writing.
 
-5. This Agreement represents the final and complete agreement of the parties and no communication or other exchange shall modify the terms of this Agreement unless agreed to in writing; it shall be governed by Massachusetts law and any actions arising hereunder shall be adjudicated in a Massachusetts court in Suffolk County without regard to conflicts of law provisions. 6. This License Agreement is valid without signature. It becomes effective upon the Contributor’s use of the Software.
+5. This Agreement represents the final and complete agreement of the parties and no communication or other exchange shall modify the terms of this Agreement unless agreed to in writing; it shall be governed by Massachusetts law and any actions arising hereunder shall be adjudicated in a Massachusetts court in Suffolk County without regard to conflicts of law provisions.
+
+6. This License Agreement is valid without signature. It becomes effective upon the Contributor’s use of the Software.
 </div>
