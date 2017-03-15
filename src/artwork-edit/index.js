@@ -540,7 +540,9 @@ customElements.define('x-artwork-edit', class extends Page {
       var backup = this.data
       delete this.data
       // set thumbnail
-      patch[`artwork/${this.key}/thumb`] = thumbnail
+      if (thumbnail) {
+        patch[`artwork/${this.key}/thumb`] = thumbnail
+      }
       // do write
       app.database.write(patch, err => {
         if (err) {
