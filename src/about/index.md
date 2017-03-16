@@ -16,8 +16,8 @@ Chiara Eisner and Julia Shivers co-founded and currently direct all aspects of o
 <h3>Collaborations</h3>
 <ul>
   <li>Pediatric Oncology Clinic, Mbarara Regional Referral Hospital, Mbarara, Uganda: Childhood cancer awareness materials, in Runyankore and English</li>
-  <li>Pink Ribbon Red Ribbon, Dar Es Salaam, Tanzania: Cervical cancer awareness materials, in Swahili and English
-St. Patrick’s Parish, Lawrence, Massachusetts, U.S.: Women's health awareness materials for Latina women, in Spanish and English</li>
+  <li>Pink Ribbon Red Ribbon, Dar Es Salaam, Tanzania: Cervical cancer awareness materials, in Swahili and English</li>
+  <li>St. Patrick’s Parish, Lawrence, Massachusetts, U.S.: Women's health awareness materials for Latina women, in Spanish and English</li>
 </ul>
 
 <h3>Support</h3>
