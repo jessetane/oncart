@@ -228,7 +228,7 @@ customElements.define('x-artwork-edit', class extends Page {
       '.title': title,
       '#submit': action,
       '#submit-fork': {
-        _text: latest.submission ? 'Withdraw submission' : 'Submit to owner',
+        _text: latest.submission ? 'Withdraw submission' : 'Submit to originator',
         _class: {
           hidden: !data.original || latest.updated === latest.created
         }
