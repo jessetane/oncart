@@ -3,12 +3,25 @@ service firebase.storage {
     match /{allPaths=**} {
       allow read;
       allow write: if (
-        // ensure user is logged in
-        (request.auth != null) &&
-        // ensure uploads are jpegs and < 5mb
-        (request.resource == null || request.resource.contentType.matches('image/jpeg') && request.resource.size < 5 * 1024 * 1024) &&
-        // ensure deletes can only be carried out by owners or contributors
-        (resource == null || request.auth.uid == resource.metadata.owner || request.auth.uid == resource.metadata.contributor)
+        request.auth != null && (
+          (
+            resource == null &&
+            request.resource != null &&
+            request.resource.size < 5 * 1024 * 1024 && (
+              request.resource.contentType.matches('image/bmp') ||
+              request.resource.contentType.matches('image/tiff') ||
+              request.resource.contentType.matches('image/jpeg') ||
+              request.resource.contentType.matches('image/png') ||
+              request.resource.contentType.matches('image/svg\\+xml')
+            )
+          ) || (
+            resource != null &&
+            request.resource == null && (
+              request.auth.uid == resource.metadata.owner ||
+              request.auth.uid == resource.metadata.contributor
+            )
+          )
+        )
       )
     }
   }
