@@ -1,3 +1,8 @@
+<h3>Social media</h3>
+Facebook: <a href=https://www.facebook.com/oncartorg target=_blank class=purple>@oncartorg</a><br>
+Instagram: <a href=https://www.instagram.com/oncart_org target=_blank class=purple>@oncart_org</a><br>
+Twitter: <a href=https://twitter.com/oncart_org target=_blank class=purple>@oncart_org</a>
+
 <h3>About us</h3>
 OncArt is an international nonprofit based in Boston, Massachusetts that connects clinicians with artists to create health education materials. Our materials are for everyone, but especially for communities in low-resource regions where advanced rates of disease are high, literacy levels are low, and clinicians do not speak the same language as their patients.
 
