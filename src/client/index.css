@@ -97,10 +97,12 @@ x-app {
 }
 
 a {
+  color: #7333FB;
   text-decoration: none;
 }
 
 a:hover {
+  color: #662de0;
   text-decoration: underline;
 }
 
