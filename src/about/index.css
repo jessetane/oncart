@@ -14,3 +14,9 @@ x-about h3 {
 x-about h3:first-child {
   margin-top: 0;
 }
+
+x-about .logo {
+  display: block;
+  margin-top: 2rem;
+  max-width: 100%;
+}

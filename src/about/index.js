@@ -1,6 +1,6 @@
 import Page from '../page'
 import hg from 'hyperglue2'
-import text from './index.md'
+import text from './index.html'
 
 customElements.define('x-about', class extends Page {
   constructor () {
@@ -38,5 +38,6 @@ customElements.define('x-about', class extends Page {
         _html: text
       }
     })
+    this.qsa('a').forEach(a => a.setAttribute('target', '_blank'))
   }
 })
