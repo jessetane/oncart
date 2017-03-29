@@ -61,8 +61,7 @@ x-artwork-index #mode {
   margin-bottom: 1rem;
   background-color: #7333FB;
   box-shadow: 0 0 15px rgba(0,0,0,0.25);
-  left: 50%;
-  transform: translateX(-50%);
+  align-self: center;
   height: 2.75rem;
 }
 
