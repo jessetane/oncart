@@ -7,6 +7,7 @@ service firebase.storage {
           (
             resource == null &&
             request.resource != null &&
+            request.resource.size > 0 &&
             request.resource.size < 5 * 1024 * 1024 && (
               request.resource.contentType.matches('image/bmp') ||
               request.resource.contentType.matches('image/tiff') ||
@@ -15,8 +16,7 @@ service firebase.storage {
               request.resource.contentType.matches('image/svg\\+xml')
             )
           ) || (
-            resource != null &&
-            request.resource == null && (
+            resource != null && (
               request.auth.uid == resource.metadata.owner ||
               request.auth.uid == resource.metadata.contributor
             )
