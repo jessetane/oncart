@@ -55,9 +55,9 @@ customElements.define('x-artwork-index', class extends Page {
   </div>
 </div>
 <div id=mode>
-  <button id=published>Published</button>
+  <button id=published>For Patients</button>
   <div id=sep></div>
-  <button id=drafts>Drafts</button>
+  <button id=drafts>For Artists</button>
 </div>
 <x-loader></x-loader>`
     this.scroller = this.qs('.scroller')
