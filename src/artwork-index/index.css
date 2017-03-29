@@ -52,17 +52,23 @@ x-artwork-index .search x-tagger .tag {
   color: #FFF;
 }
 
-x-artwork-index #mode {
+x-artwork-index #mode-wrapper {
   position: fixed;
   display: flex;
   bottom: 0;
+  margin-bottom: 1rem;
+  width: 100%;
+  pointer-events: none;
+}
+
+x-artwork-index #mode {
+  display: flex;
   margin-left: auto;
   margin-right: auto;
-  margin-bottom: 1rem;
   background-color: #7333FB;
   box-shadow: 0 0 15px rgba(0,0,0,0.25);
-  align-self: center;
   height: 2.75rem;
+  pointer-events: all;
 }
 
 x-artwork-index #mode #sep {
