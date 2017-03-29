@@ -508,6 +508,12 @@ customElements.define('x-artwork-single', class extends Page {
   }
 
   merge () {
+    if (this.busy) {
+      app.log('Operation in progress, please wait')
+      return
+    } else {
+      this.busy = true
+    }
     var prompt = `Are you sure? This will overwrite your post with the collaborator's changes.`
     var availableLanguages = Object.keys(this.availableLanguages)
     if (availableLanguages.length > 1) {
@@ -516,6 +522,8 @@ customElements.define('x-artwork-single', class extends Page {
     }
     if (process.env.NODE_ENV !== 'testing' && !window.confirm(prompt)) {
       return
+    } else {
+      app.log('Merging changes, please wait...')
     }
     var artwork = this.artwork.denormalize()
     var original = artwork.original
@@ -571,15 +579,18 @@ customElements.define('x-artwork-single', class extends Page {
     })
     q.start(err => {
       if (err) {
+        delete this.busy
         app.error(err.message)
         return
       }
       app.database.write(patch, err => {
         if (err) {
+          delete this.busy
           app.error(err.message)
           return
         }
         deleteArtwork(data.original, err => {
+          delete this.busy
           if (err) {
             app.error(err.message)
             return
