@@ -521,6 +521,7 @@ customElements.define('x-artwork-single', class extends Page {
       prompt = `This post is available in ${availableLanguages.length} languages: (${availableLanguages.join(', ')}), have you reviewed them all?`
     }
     if (process.env.NODE_ENV !== 'testing' && !window.confirm(prompt)) {
+      delete this.busy
       return
     } else {
       app.log('Merging changes, please wait...')
