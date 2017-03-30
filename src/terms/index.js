@@ -1,6 +1,6 @@
 import Page from '../page'
 import hg from 'hyperglue2'
-import text from './index.md'
+import fetchGoogleDoc from '../fetch-google-doc'
 
 customElements.define('x-terms', class extends Page {
   constructor () {
@@ -19,6 +19,10 @@ customElements.define('x-terms', class extends Page {
   </div>
 </div>
 <x-loader></x-loader>`
+    fetchGoogleDoc(process.env.TERMS_GOOGLE_DOC_URL, terms => {
+      this.terms = terms
+      this.render()
+    })
     app.on('change', this.render)
   }
 
@@ -27,7 +31,7 @@ customElements.define('x-terms', class extends Page {
   }
 
   render () {
-    if (app.database.loading) return
+    if (app.database.loading || !this.terms) return
     hg(this, {
       'x-loader': {
         _prop: {
@@ -35,7 +39,7 @@ customElements.define('x-terms', class extends Page {
         }
       },
       '.text': {
-        _html: text
+        _html: this.terms
       }
     })
   }

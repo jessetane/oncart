@@ -1,6 +1,6 @@
 import Page from '../page'
 import hg from 'hyperglue2'
-import terms from '../terms/index.md'
+import fetchGoogleDoc from '../fetch-google-doc'
 
 customElements.define('x-account-setup', class extends Page {
   constructor () {
@@ -23,13 +23,17 @@ customElements.define('x-account-setup', class extends Page {
       <button>Create account</button>
       <div class=note>* By creating an account, you agree to the Terms of Service below.</div>
     </form>
-    <div id=terms>${terms}</div>
+    <div id=terms></div>
   </div>
 </div>
 <x-loader></x-loader>`
     this.patch = {}
     this.qs('form').on('change', this.onchange)
     this.qs('form').on('submit', this.submit)
+    fetchGoogleDoc(process.env.TERMS_GOOGLE_DOC_URL, terms => {
+      this.terms = terms
+      this.render()
+    })
     app.on('change', this.render)
   }
 
@@ -49,7 +53,7 @@ customElements.define('x-account-setup', class extends Page {
       app.navigate('/signin')
       return
     }
-    if (app.database.loading) return
+    if (app.database.loading || !this.terms) return
     var user = app.user.denormalize()
     if (!this.userData) {
       this.userData = user.profile || {}
@@ -66,6 +70,9 @@ customElements.define('x-account-setup', class extends Page {
       },
       '[name = lastname]': {
         _value: this.userData.lastname
+      },
+      '#terms': {
+        _html: this.terms
       }
     })
   }
