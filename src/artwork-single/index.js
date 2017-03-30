@@ -597,6 +597,7 @@ customElements.define('x-artwork-single', class extends Page {
             return
           }
           app.log('Changes merged successfully')
+          this.render()
         })
       })
     })
