@@ -44,8 +44,7 @@
 }
 
 .page .header .close,
-.page .header .back,
-.page .header .create {
+.page .header .back {
   width: 3.75rem;
   height: 3.75rem;
   line-height: 1;
@@ -62,13 +61,8 @@
 }
 
 .page .header .close svg,
-.page .header .back svg,
-.page .header .create svg {
+.page .header .back svg {
   width: 100%;
-}
-
-.page .header .create svg {
-  width: 75%;
 }
 
 .page .header .back svg {

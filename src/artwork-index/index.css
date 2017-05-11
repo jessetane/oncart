@@ -93,3 +93,20 @@ x-artwork-index #mode button.hover {
   background: transparent;
   color: #FFF;
 }
+
+x-artwork-index #create {
+  background-color: transparent;
+  border: 1px solid rgba(255,255,255,0.75);
+  border-radius: 0.4rem;
+  color: rgba(255,255,255,1);
+  padding: 0.65rem;
+  padding-top: 0.45rem;
+  padding-bottom: 0.45rem;
+  font-size: 0.75rem;
+  margin-left: 0.5rem;
+  font-weight: 300;
+}
+
+x-artwork-index #create:hover {
+  text-decoration: none;
+}
