@@ -56,9 +56,9 @@ customElements.define('x-artwork-index', class extends Page {
 </div>
 <div id=mode-wrapper>
   <div id=mode>
-    <button id=published>Library</button>
+    <button id=library>Library</button>
     <div id=sep></div>
-    <button id=drafts>Requests</button>
+    <button id=requests>Requests</button>
   </div>
 </div>
 <x-loader></x-loader>`
@@ -82,7 +82,7 @@ customElements.define('x-artwork-index', class extends Page {
     })
     this.qs('#mode').on('click', evt => {
       if (evt.target.nodeName !== 'BUTTON') return
-      if (evt.target.id === 'drafts') {
+      if (evt.target.id === 'requests') {
         app.search({ mode: 'requests' })
       } else {
         app.search({ mode: null })
