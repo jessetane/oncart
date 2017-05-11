@@ -32,13 +32,13 @@ customElements.define('x-artwork-index', class extends Page {
   }
 
   get mode () {
-    return app.uri.query.mode || 'published'
+    return app.uri.query.mode || 'library'
   }
 
   get currentList () {
     return this.tags.length
       ? this.search
-      : this.mode === 'drafts'
+      : this.mode === 'requests'
         ? drafts
         : published
   }
@@ -56,9 +56,9 @@ customElements.define('x-artwork-index', class extends Page {
 </div>
 <div id=mode-wrapper>
   <div id=mode>
-    <button id=published>For Patients</button>
+    <button id=published>Library</button>
     <div id=sep></div>
-    <button id=drafts>For Artists</button>
+    <button id=drafts>Requests</button>
   </div>
 </div>
 <x-loader></x-loader>`
@@ -83,7 +83,7 @@ customElements.define('x-artwork-index', class extends Page {
     this.qs('#mode').on('click', evt => {
       if (evt.target.nodeName !== 'BUTTON') return
       if (evt.target.id === 'drafts') {
-        app.search({ mode: 'drafts' })
+        app.search({ mode: 'requests' })
       } else {
         app.search({ mode: null })
       }
