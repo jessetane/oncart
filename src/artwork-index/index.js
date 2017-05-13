@@ -139,7 +139,7 @@ customElements.define('x-artwork-index', class extends Page {
     var mode = this.mode
     var tags = this.tags
     var currentPrefix = this.tagger.prefixes[0]
-    var wantedPrefix = mode[0]
+    var wantedPrefix = mode === 'requests' ? 'd' : 'p'
     this.tagger.tags = tags
     if (currentPrefix !== wantedPrefix) {
       this.tagger.prefixes = [ wantedPrefix ]
