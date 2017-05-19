@@ -178,7 +178,9 @@ x-artwork-single #social > a:hover svg {
     margin-left: 0.4rem;
     margin-right: 0.4rem;
   }
+}
 
+@media (min-width: 768px) {
   x-artwork-single #social .mobile {
     display: none;
   }
