@@ -18,7 +18,8 @@ service firebase.storage {
           ) || (
             resource != null && (
               request.auth.uid == resource.metadata.owner ||
-              request.auth.uid == resource.metadata.contributor
+              request.auth.uid == resource.metadata.contributor ||
+              request.auth.token.admin == true
             )
           )
         )
