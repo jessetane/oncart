@@ -111,7 +111,7 @@ a.light {
   text-decoration: underline;
 }
 
-a.light:hover {
+a.light[href]:hover {
   color: #a5a5a5;
 }
 

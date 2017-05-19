@@ -191,8 +191,14 @@ x-artwork-single #social > a:hover svg {
 
   x-artwork-single.page #collaborators {
     position: absolute;
-    width: 100%;
+    width: 65%;
+    left: 50%;
+    transform: translateX(-50%);
     margin-top: 3.75rem;
+  }
+
+  x-artwork-single.page #collaborators a {
+    text-decoration: none;
   }
 
   x-artwork-single.page .scroller .content {

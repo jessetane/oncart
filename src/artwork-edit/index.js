@@ -54,17 +54,20 @@ customElements.define('x-artwork-edit', class extends Page {
   <div class=content>
     <h1 class=title></h1>
     <form class=form>
-      <label>Collaborators</label>
+      <label>Editors</label>
       <div id=collaborators-index>
         <a id=person class=light></a>
       </div>
+      <label>Other contributors</label>
+      <input name=contributors placeholder="Artists, physicians, etc" autocomplete=off>
+      <div class=note>Comma separated list of names</div>
       <label id=languages-label>Language</label>
       <div id=available-languages class=note></div>
       <label>Title</label>
       <input name=title placeholder=Title autocomplete=off>
       <label>Tags</label>
       <div id=tagger></div>
-      <div class=note>* Diseases, treatments, drugs, languages, etc</div>
+      <div class=note>Diseases, treatments, drugs, languages, etc</div>
       <label>Storyboard</label>
       <div id=frames></div>
       <div class=link-group>
@@ -219,6 +222,9 @@ customElements.define('x-artwork-edit', class extends Page {
           }
         }
       }),
+      '[name=contributors]': {
+        _value: data.contributors
+      },
       '#available-languages': availableLanguages.length
         ? `Currently available in: ${availableLanguages}`
         : '',

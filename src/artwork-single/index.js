@@ -275,7 +275,13 @@ customElements.define('x-artwork-single', class extends Page {
             href: `/profile/${person.key}`
           }
         }
-      }),
+      }).concat((artwork.contributors || '').split(',').filter(name => !!name.trim()).map(name => {
+        return {
+          _text: name
+        }
+      })).sort((a, b) => {
+          return a._text.split(' ').slice(-1)[0].localeCompare(b._text.split(' ').slice(-1)[0])
+        }),
       '#languages-select': {
         _class: {
           hidden: availableLanguagesArray.length === 1
