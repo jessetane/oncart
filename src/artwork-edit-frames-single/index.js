@@ -28,7 +28,8 @@ customElements.define('x-artwork-edit-frames-single', class extends HTMLElement 
   <div id=background></div>
   <input name=image type=file accept="image/*">
 </div>
-<textarea name=caption rows=4 placeholder="Enter frame description"></textarea>`
+<textarea name=caption rows=4 placeholder="Enter frame description"></textarea>
+<a class=note href=https://gitbookio.gitbooks.io/markdown/content target=_blank>Use markdown (optional)</a>`
     reorderable(this)
     this.qs('#remove-frame').on('mousedown', evt => evt.stopPropagation())
     this.qs('#remove-frame').on('click', () => {

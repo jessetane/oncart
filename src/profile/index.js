@@ -30,6 +30,7 @@ customElements.define('x-profile', class extends Page {
       <input name=lastname placeholder="Last name" autocomplete=off>
       <label>Bio</label>
       <textarea name=bio rows=3 placeholder="Bio" autocomplete=off></textarea>
+      <a class=note href=https://gitbookio.gitbooks.io/markdown/content target=_blank>Use markdown (optional)</a>
       <label id=languages-label>Preferred language</label>
       <div id=notifications>
         <label class=checkbox>

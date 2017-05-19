@@ -9,10 +9,6 @@ x-artwork-edit #collaborators-index {
   align-self: flex-start;
 }
 
-x-artwork-edit .note {
-  margin-top: 0.5rem;
-}
-
 x-artwork-edit #frames {
   text-align: center;
 }
