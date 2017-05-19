@@ -20,3 +20,22 @@ x-about .logo {
   margin-top: 2rem;
   max-width: 100%;
 }
+
+x-about #social-buttons {
+  display: flex;
+  justify-content: center;
+}
+
+x-about .social {
+  margin-left: 0.5rem;
+  margin-right: 0.5rem;
+}
+
+x-about .social svg {
+  fill: #7333FB;
+  height: 50px;
+}
+
+x-about .social:hover svg {
+  fill: #662de0;
+}
