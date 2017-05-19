@@ -141,6 +141,45 @@ x-artwork-single #chat {
   text-align: left;
 }
 
+x-artwork-single #social {
+  display: flex;
+  justify-content: center;
+  margin-top: 1rem;
+}
+
+x-artwork-single #social svg {
+  fill: #7333FB;
+  height: 40px;
+  display: block;
+  margin-left: 0.25rem;
+  margin-right: 0.25rem;
+}
+
+x-artwork-single #social > a {
+  cursor: pointer;
+}
+
+x-artwork-single #social > a:hover svg {
+  fill: #662de0;
+}
+
+@media (min-width: 400px) {
+  x-artwork-single #social {
+    margin-top: 1.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  x-artwork-single #social svg {
+    height: 50px;
+    margin-left: 0.4rem;
+    margin-right: 0.4rem;
+  }
+
+  x-artwork-single #social .mobile {
+    display: none;
+  }
+}
+
 @media print {
   x-artwork-single.page .title {
     margin: 0;
