@@ -16,10 +16,7 @@ customElements.define('x-artwork-single', class extends Page {
   constructor () {
     super()
     this.bind(
-      'render',
-      'onaction1',
-      'onaction2',
-      'onpublish'
+      'render'
     )
   }
 
@@ -70,8 +67,10 @@ customElements.define('x-artwork-single', class extends Page {
     </div>
     <div class=button-group>
       <button id=print>Print</button>
-      <button id=action1></button>
-      <button id=action2></button>
+      <button id=fork></button>
+      <button id=edit>Edit or translate</button>
+      <button id=sync>Sync</button>
+      <button id=merge class=green>Accept changes</button>
       <button id=publish></button>
       <div id=social>
         <a id=facebook target=_blank><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 75 75"><path d="M37.5 0A37.5 37.5 0 1 0 75 37.5 37.5 37.5 0 0 0 37.5 0zm7.91 26.562h-4.764a1.08 1.08 0 0 0-1.19 1.19v3.574h5.954l-1.19 7.146h-4.766v16.675H32.34V38.472h-3.605v-7.146h3.606V26.61c0-.933-.182-7.2 7.586-7.2h5.485z"/></svg></a>
@@ -90,9 +89,6 @@ customElements.define('x-artwork-single', class extends Page {
 </div>
 <x-loader></x-loader>`
     this.chat = this.qs('x-chat')
-    this.qs('#action1').on('click', this.onaction1)
-    this.qs('#action2').on('click', this.onaction2)
-    this.qs('#publish').on('click', this.onpublish)
     this.qs('#print').on('click', () => {
       this.print = true
       this.render()
@@ -105,6 +101,21 @@ customElements.define('x-artwork-single', class extends Page {
         setTimeout(() => window.print(), 50)
       }
     })
+    this.qs('#edit').on('click', () => {
+      app.navigate(`/artwork/${this.key}/edit`)
+    })
+    this.qs('#fork').on('click', () => {
+      var artwork = app.user.denormalize().artwork || []
+      var fork = artwork.find(work => work.original === this.key)
+      if (fork) {
+        app.navigate(`/artwork/${fork.key}`)
+      } else {
+        this.fork()
+      }
+    })
+    this.qs('#sync').on('click', () => this.sync())
+    this.qs('#merge').on('click', () => this.merge())
+    this.qs('#publish').on('click', () => this.publish())
     this.qs('#languages-select').on('change', evt => {
       this.language = evt.target.value
       this.artwork.languages = [this.language]
@@ -185,7 +196,8 @@ customElements.define('x-artwork-single', class extends Page {
     }
     var user = app.user ? app.user.denormalize() : {}
     var artwork = this.artwork.data
-    if (artwork.original && !artwork.submission && (!app.auth || app.auth.uid !== artwork.owner)) {
+    var isFork = !!artwork.original
+    if (isFork && !artwork.submission && (!app.auth || app.auth.uid !== artwork.owner)) {
       app.wantsBack = true
       app.navigate(`/artwork/${artwork.original}`, true)
       return
@@ -207,8 +219,19 @@ customElements.define('x-artwork-single', class extends Page {
       this.artwork.link = link
     }
     if (app.database.loading) return
+    if (isOwner) {
+      if (isFork && !this.chat.artwork) {
+        this.chat.artwork = this.artwork
+        this.chat.activate()
+      }
+    } else if (isOwnerOfOriginal) {
+      if (!this.chat.artwork) {
+        this.chat.artwork = this.artwork
+        this.chat.activate()
+      }
+    }
     artwork = this.artwork.denormalize()
-    var isOwnerOfOriginal = artwork.original && app.auth && app.auth.uid === artwork.original.owner
+    var isOwnerOfOriginal = isFork && app.auth && app.auth.uid === artwork.original.owner
     if (isOwnerOfOriginal && !artwork.submission.seen) {
       app.database.write({
         [`artwork/${this.key}/submission/seen`]: true
@@ -216,27 +239,7 @@ customElements.define('x-artwork-single', class extends Page {
         if (err) console.error(err)
       })
     }
-    var isOwnerOfFork = !artwork.original && (user.artwork || []).find(work => work.original === this.key)
-    var action1 = 'Suggest changes or translate'
-    var action2 = null
-    if (isOwner) {
-      action1 = 'Edit or translate'
-      if (artwork.original && artwork.original.updated > artwork.created) {
-        action2 = 'Sync'
-      }
-      if (artwork.original && !this.chat.artwork) {
-        this.chat.artwork = this.artwork
-        this.chat.activate()
-      }
-    } else if (isOwnerOfOriginal) {
-      action1 = 'Accept changes'
-      if (!this.chat.artwork) {
-        this.chat.artwork = this.artwork
-        this.chat.activate()
-      }
-    } else if (isOwnerOfFork) {
-      action1 = 'Go to my version'
-    }
+    var isOwnerOfFork = (user.artwork || []).find(work => work.original === this.key)
     var tags = artwork.tags ? artwork.tags.split(',') : []
     var frames = artwork.frames || []
     var collaborators = artwork.collaborators || []
@@ -331,29 +334,37 @@ customElements.define('x-artwork-single', class extends Page {
       }),
       '#show-original': {
         _class: {
-          hidden: !artwork.original
+          hidden: !isFork
         },
         _attr: {
-          href: artwork.original ? `/artwork/${artwork.original.key}` : null
+          href: isFork ? `/artwork/${artwork.original.key}` : null
         }
       },
-      '#action1': {
-        _text: action1 || '',
+      '#edit': {
         _class: {
-          hidden: !action1,
-          green: action1 === 'Accept changes'
+          hidden: !isOwner && (isFork || !user.admin)
         }
       },
-      '#action2': {
-        _text: action2 || '',
+      '#fork': {
+        _text: isOwnerOfFork ? 'Go to my version' : 'Suggest changes or translate',
         _class: {
-          hidden: !action2
+          hidden: isFork || isOwner
+        }
+      },
+      '#sync': {
+        _class: {
+          hidden: !isFork || !isOwner || artwork.created >= artwork.original.updated
+        }
+      },
+      '#merge': {
+        _class: {
+          hidden: !isOwnerOfOriginal
         }
       },
       '#publish': {
         _text: artwork.published ? 'Unpublish' : 'Publish',
         _class: {
-          hidden: !isOwner || artwork.original
+          hidden: !isOwner || isFork
         }
       },
       '#collaborations': {
@@ -363,11 +374,16 @@ customElements.define('x-artwork-single', class extends Page {
       },
       '#chat': {
         _class: {
-          hidden: !artwork.original || !artwork.submission || !isOwnerOfOriginal && !isOwner
+          hidden: !isFork || !artwork.submission || !isOwnerOfOriginal && !isOwner
         },
         label: isOwnerOfOriginal
           ? `Chat with ${lastCollaborator.firstname || lastCollaborator.lastname || lastCollaborator.key}`
           : `Chat with ${firstCollaborator.firstname || firstCollaborator.lastname || firstCollaborator.owner.key}`
+      },
+      '#social': {
+        _class: {
+          hidden: isFork
+        }
       },
       '#facebook': {
         _attr: {
@@ -419,29 +435,6 @@ customElements.define('x-artwork-single', class extends Page {
     }
     copyDate.textContent = new Date().getFullYear()
     this.qs('#collaborators').appendChild(copyDate)
-  }
-
-  onaction1 (evt) {
-    switch (evt.target.textContent) {
-      case 'Edit or translate':
-        app.navigate(`/artwork/${this.key}/edit`)
-        break
-      case 'Go to my version':
-        var artwork = app.user.denormalize().artwork || []
-        var fork = artwork.find(work => work.original === this.key)
-        app.navigate(`/artwork/${fork.key}`)
-        break
-      case 'Accept changes':
-        this.merge()
-        break
-      case 'Suggest changes or translate':
-        this.fork()
-        break
-    }
-  }
-
-  onaction2 () {
-    this.sync()
   }
 
   fork (sync) {
@@ -664,7 +657,7 @@ customElements.define('x-artwork-single', class extends Page {
     })
   }
 
-  onpublish () {
+  publish () {
     if (this.busy) {
       app.log('Please wait...')
       return

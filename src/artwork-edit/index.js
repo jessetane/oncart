@@ -171,7 +171,8 @@ customElements.define('x-artwork-edit', class extends Page {
       })
     }
     if (app.database.loading) return
-    if (!this.create && (this.artwork.notFound || this.artwork.data.owner !== app.auth.uid)) {
+    var user = app.user.denormalize()
+    if (!this.create && (this.artwork.notFound || this.artwork.data.owner !== app.auth.uid && !user.admin)) {
       app.wantsBack = true
       app.navigate(`/artwork/${this.key}`, true)
       return
@@ -201,7 +202,7 @@ customElements.define('x-artwork-edit', class extends Page {
     var title = this.create ? `Create artwork` : `Edit artwork`
     var action = this.create ? 'Create' : 'Save changes'
     var collaborators = data.collaborators || []
-    if (collaborators.length === 0) collaborators.push(app.user.denormalize().profile)
+    if (collaborators.length === 0) collaborators.push(user.profile)
     var availableLanguages = Object.keys(this.availableLanguages).map(code => languages[code]).join(', ')
     hg(this, {
       'x-loader': {
