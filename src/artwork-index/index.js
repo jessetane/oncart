@@ -121,7 +121,7 @@ customElements.define('x-artwork-index', class extends Page {
       v += size
       rows++
     }
-    this.rows = Math.ceil(rows * 2)
+    this.rows = Math.ceil(rows * 3)
     var minPageSize = this.rows * this.cols
     listOpts.pageSize = minPageSize
     if (drafts && drafts.pageSize < minPageSize) {
@@ -220,9 +220,12 @@ customElements.define('x-artwork-index', class extends Page {
     var currentList = this.currentList
     var currentPage = currentList.page
     if (scroller.scrollTop === 0) {
-      if (currentPage === 0) return
+      if (currentPage === 0) {
+        currentList.lastScroll = 0
+        return
+      }
       currentList.page -= 0.5
-      if (currentPage === currentPage.list) return
+      if (currentPage === currentList.page) return
       delete this.next
       this.prev = this.qs('x-artwork-index-row')
     } else if (scroller.scrollTop === scrollHeight) {
