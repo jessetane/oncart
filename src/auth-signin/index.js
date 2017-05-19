@@ -39,7 +39,7 @@ customElements.define('x-auth-signin', class extends Page {
     } else {
       this.busy = true
     }
-    app.server.call('signin', number, err => {
+    app.server.call('auth.signin', number, err => {
       this.busy = false
       if (err) {
         app.error(err.message)

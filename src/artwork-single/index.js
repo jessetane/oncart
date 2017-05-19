@@ -110,6 +110,21 @@ customElements.define('x-artwork-single', class extends Page {
       this.artwork.languages = [this.language]
       this.artwork.denormalize(false)
     })
+    this.qs('#social #sms').on('click', () => {
+      if (!app.auth) {
+        app.error('You must be signed in to share via SMS')
+        return
+      }
+      var number = window.prompt('Enter a phone number')
+      if (!number) return
+      app.server.call('artwork.shareSms', number, this.key, (err, number) => {
+        if (err) {
+          app.error(err.message)
+        } else {
+          app.log('Post shared successfully to ' + number)
+        }
+      })
+    })
     app.on('change', this.render)
   }
 

@@ -39,6 +39,11 @@ customElements.define('x-app', class extends HTMLElement {
       timeout: 10000
     })
     this.server.connect()
+    this.server.onopen = () => {
+      if (this.database && this.database.connected && this.auth) {
+        this.authServer()
+      }
+    }
     this.firebase = firebase.initializeApp({
       apiKey: process.env.FIREBASE_CLIENT_ID,
       authDomain: `${process.env.FIREBASE_APP_ID}.firebaseapp.com`,
@@ -49,20 +54,45 @@ customElements.define('x-app', class extends HTMLElement {
       storage: this.firebase.database().ref()
     })
     this.database.on('change', () => this.onchange())
+    this.authDatabase()
+  }
+
+  get loading () {
+    return !this.database || this.database.loading || !this.database.connected
+  }
+
+  authDatabase () {
     this.firebase.auth().onAuthStateChanged(auth => {
       setTimeout(() => this.onauth(auth))
     })
   }
 
-  get loading () {
-    return this.database.loading
+  authServer () {
+    this.firebase.auth().currentUser.getIdToken().then(token => {
+      this.server.call('auth.resume', token, err => {
+        if (err) {
+          console.error('Server authentication failed', err)
+          this.firebase.auth().signOut()
+        }
+      })
+    }).catch(err => {
+      console.error('Server authentication failed', err)
+      this.firebase.auth().signOut()
+    })
   }
 
   onauth (auth) {
+    this.database.connected = true
     if (auth) {
       this.auth = auth
+      if (this.server.connected) {
+        this.authServer()
+      }
     } else {
       delete this.auth
+      if (this.server.connected) {
+        this.server.call('auth.signout')
+      }
     }
     if (this.router) {
       this.setupUser()

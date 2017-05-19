@@ -4,6 +4,7 @@ var ws = require('uws')
 var ecstatic = require('ecstatic')
 var RPCEngine = require('rpc-engine')
 var auth = require('../auth-server')
+var artwork = require('../artwork-server')
 require('../notifications')
 require('../tagger/server').serve()
 
@@ -41,20 +42,14 @@ class Connection extends RPCEngine {
     this.serialize = JSON.stringify
     this.deserialize = JSON.parse
     this.send = socket.send.bind(socket)
-    this.methods = {
-      signin: this.signin,
-      authenticate: this.authenticate
+    for (var method in auth) {
+      this.methods['auth.' + method] = auth[method]
+    }
+    for (var method in artwork) {
+      this.methods['artwork.' + method] = artwork[method]
     }
     socket.on('message', this.onmessage.bind(this))
     socket.on('close', this.close.bind(this))
-  }
-
-  signin (number, cb) {
-    auth.signin(number, cb)
-  }
-
-  authenticate (code, cb) {
-    auth.authenticate(code, cb)
   }
 
   close () {

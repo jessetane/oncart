@@ -54,7 +54,7 @@ exports.signin = function (number, cb) {
   })
 }
 
-exports.authenticate = function (code, cb) {
+exports.verify = function (code, cb) {
   if (!code) {
     return cb(new Error('Invalid code'))
   }
@@ -95,10 +95,25 @@ exports.authenticate = function (code, cb) {
         ref.remove(err => {
           if (err) return cb(err)
           db.auth.createCustomToken(grant.uid).then(token => {
+            this.uid = grant.uid
             cb(null, token)
           }).catch(cb)
         })
       })
     })
   }, cb)
+}
+
+exports.resume = function (session, cb) {
+  db.auth.verifyIdToken(session).then(token => {
+    this.uid = token.uid
+    cb()
+  }).catch(err => {
+    console.error('server authentication failed', err)
+    cb(new Error('Server authentication failed'))
+  })
+}
+
+exports.signout = function () {
+  this.uid = null
 }

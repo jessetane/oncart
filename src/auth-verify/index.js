@@ -74,7 +74,7 @@ customElements.define('x-auth-verify', class extends Page {
       this.busy = true
     }
     var code = this.qsa('input').map(i => i.value).join('')
-    app.server.call('authenticate', code, (err, token) => {
+    app.server.call('auth.verify', code, (err, token) => {
       if (err) {
         delete this.busy
         app.error(err.message)
