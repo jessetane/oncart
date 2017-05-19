@@ -94,7 +94,7 @@ exports.verify = function (code, cb) {
         if (err) return cb(err)
         ref.remove(err => {
           if (err) return cb(err)
-          db.auth.createCustomToken(grant.uid).then(token => {
+          db.auth.createCustomToken(grant.uid, { admin }).then(token => {
             this.uid = grant.uid
             cb(null, token)
           }).catch(cb)
