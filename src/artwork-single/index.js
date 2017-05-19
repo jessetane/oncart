@@ -1,5 +1,6 @@
 import Page from '../page'
 import hg from 'hyperglue2'
+import md from '../md'
 import { deleteArtwork } from '../artwork-delete'
 import combinations from 'combinations'
 import queue from 'queue'
@@ -315,7 +316,9 @@ customElements.define('x-artwork-single', class extends Page {
         var desiredSize = this.print ? 2 : 1
         var image = frame.image && frame.image.sizes && (frame.image.sizes[desiredSize] || frame.image.sizes[0])
         return {
-          '#caption': frame.caption,
+          '#caption': {
+            _html: md(frame.caption)
+          },
           '#image': {
             _class: {
               empty: !frame.image

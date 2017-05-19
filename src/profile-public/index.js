@@ -1,5 +1,6 @@
 import Page from '../page'
 import hg from 'hyperglue2'
+import md from '../md'
 
 customElements.define('x-profile-public', class extends Page {
   constructor () {
@@ -66,7 +67,9 @@ customElements.define('x-profile-public', class extends Page {
         }
       },
       '.title': profile.lastname === undefined ? `${profile.firstname}` : `${profile.firstname} ${profile.lastname}`,
-      '#bio': profile.bio || 'None yet',
+      '#bio': {
+        _html: md(profile.bio || 'None yet')
+      },
       '#artwork-index': {
         _class: {
           hidden: artwork.length === 0
