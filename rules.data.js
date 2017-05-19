@@ -15,12 +15,12 @@ var rules = {
             "!data.exists() && auth.uid === newData.child('owner').val()",
             and(
               "data.exists() && newData.exists()",
-              "auth.uid === data.child('owner').val() || auth.uid === data.child('originalOwner').val()",
-              "auth.uid === newData.child('owner').val() || auth.uid === newData.child('originalOwner').val()"
+              "auth.uid === data.child('owner').val() || auth.uid === data.child('originalOwner').val() || auth.token.admin === true",
+              "auth.uid === newData.child('owner').val() || auth.uid === newData.child('originalOwner').val() || auth.token.admin === true"
             ),
             and(
               "data.exists() && newData.val() === null",
-              "auth.uid === data.child('owner').val() || auth.uid === data.child('originalOwner').val()"
+              "auth.uid === data.child('owner').val() || auth.uid === data.child('originalOwner').val() || auth.token.admin === true"
             )
           )
         ),
@@ -76,7 +76,8 @@ var rules = {
           or(
             "auth.uid === root.child('artwork/' + $id + '/owner').val()",
             "auth.uid === newData.parent().parent().child('artwork/' + $id + '/owner').val()",
-            "newData.parent().parent().child('artwork/' + $id).val() === null"
+            "newData.parent().parent().child('artwork/' + $id).val() === null",
+            "auth.token.admin === true"
           )
         )
       }
@@ -133,7 +134,8 @@ var rules = {
                   "!root.child('artwork/' + newData.child('artwork').val()).exists()",
                   "auth.uid === newData.parent().parent().child('artwork/' + newData.child('artwork').val() + '/owner').val()"
                 ),
-                "auth.uid === root.child('artwork/' + newData.child('artwork').val() + '/owner').val()"
+                "auth.uid === root.child('artwork/' + newData.child('artwork').val() + '/owner').val()",
+                "auth.token.admin === true"
               )
             ),
             and(
@@ -144,7 +146,8 @@ var rules = {
               "data.exists() && newData.val() === null",
               or(
                 "auth.uid === root.child('artwork/' + data.child('artwork').val() + '/owner').val()",
-                "auth.uid === root.child('artwork/' + data.child('artwork').val() + '/originalOwner').val()"
+                "auth.uid === root.child('artwork/' + data.child('artwork').val() + '/originalOwner').val()",
+                "auth.token.admin === true"
               )
             )
           )
@@ -176,7 +179,8 @@ var rules = {
                   "!root.child('artwork/' + newData.child('artwork').val()).exists()",
                   "auth.uid === newData.parent().parent().child('artwork/' + newData.child('artwork').val() + '/owner').val()"
                 ),
-                "auth.uid === root.child('artwork/' + newData.child('artwork').val() + '/owner').val()"
+                "auth.uid === root.child('artwork/' + newData.child('artwork').val() + '/owner').val()",
+                "auth.token.admin === true"
               )
             ),
             and(
@@ -187,7 +191,8 @@ var rules = {
               "data.exists() && newData.val() === null",
               or(
                 "auth.uid === root.child('artwork/' + data.child('artwork').val() + '/owner').val()",
-                "auth.uid === root.child('artwork/' + data.child('artwork').val() + '/originalOwner').val()"
+                "auth.uid === root.child('artwork/' + data.child('artwork').val() + '/originalOwner').val()",
+                "auth.token.admin === true"
               )
             )
           )
@@ -272,7 +277,8 @@ var rules = {
             "auth !== null",
             or(
               "auth.uid === root.child('artwork/' + $aid + '/owner').val()",
-              "auth.uid === newData.parent().parent().parent().child('artwork/' + $aid + '/owner').val()"
+              "auth.uid === newData.parent().parent().parent().child('artwork/' + $aid + '/owner').val()",
+              "auth.token.admin === true"
             )
           )
         }
