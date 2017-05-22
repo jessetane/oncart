@@ -39,6 +39,7 @@ var micromarkdown = {
       j = 0,
       crc32str = '';
     str = str || ''
+    if (str === '') return str
 
     if (strict !== true) {
       micromarkdown.regexobject.lists = /^((\s*(\*|\d\.) [^\n]+))+/gm;
