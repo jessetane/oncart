@@ -65,7 +65,7 @@ var micromarkdown = {
       if ((stra[0].trim().substr(0, 1) === '*') || (stra[0].trim().substr(0, 1) === '-')) {
         repstr = '<ul>';
       } else {
-        repstr = '<ol>';
+        continue
       }
       helper = stra[0].split('\n');
       helper1 = [];
