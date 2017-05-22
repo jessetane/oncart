@@ -49,7 +49,7 @@ var micromarkdown = {
     /* code */
     while ((stra = micromarkdown.regexobject.code.exec(str)) !== null) {
       crc32str = micromarkdown.crc32(stra[0]);
-      micromarkdown.codeblocks[crc32str] = '<code>' + micromarkdown.htmlEncode(stra[1]).replace(/\n/gm, '<br/>').replace(/\ /gm, '&nbsp;') + '</code>';
+      micromarkdown.codeblocks[crc32str] = '<code>\n' + micromarkdown.htmlEncode(stra[1]).replace(/\n/gm, '<br/>').replace(/\ /gm, '&nbsp;') + '</code>';
       str = str.replace(stra[0], ' §§§' + crc32str + '§§§ '); 
     }
 
@@ -73,10 +73,6 @@ var micromarkdown = {
       indent = false;
       for (i = 0; i < helper.length; i++) {
         if ((line = /^((\s*)((\*|\-)|\d(\.|\))) ([^\n]+))/.exec(helper[i])) !== null) {
-          if (repstr === '<ol>' && line[3][0] !== '1') {
-            i = helper.length + 1
-            break
-          }
           if ((line[2] === undefined) || (line[2].length === 0)) {
             nstatus = 0;
           } else {
@@ -101,11 +97,8 @@ var micromarkdown = {
             status++;
             casca++;
           }
-          repstr += '<li>' + line[6] + '</li>';
+          repstr += '<li>' + line[6] + '</li>' + '\n';
         }
-      }
-      if (i > helper.length) {
-        continue
       }
       while (casca > 0) {
         repstr += '</ul>';
@@ -116,10 +109,7 @@ var micromarkdown = {
       } else {
         repstr += '</ol>';
       }
-      if (stra[0][0] === '\n') {
-        repstr = '\n' + repstr
-      }
-      str = str.replace(stra[0], repstr);
+      str = str.replace(stra[0], repstr + '\n');
     }
 
     /* tables */
@@ -163,7 +153,7 @@ var micromarkdown = {
           for (j = 0; j < helper2.length; j++) {
             repstr += cel[calign[j]] + helper2[j].trim() + '</td>';
           }
-          repstr += '</tr>';
+          repstr += '</tr>' + '\n';
         }
       }
       repstr += '</table>';
@@ -248,20 +238,12 @@ var micromarkdown = {
 
     /* horizontal line */
     while ((stra = micromarkdown.regexobject.hr.exec(str)) !== null) {
-      str = str.replace(stra[0], '<hr/>');
+      str = str.replace(stra[0], '\n<hr/>\n');
     }
 
-    str = str.split('\n').map(line => {
-      if (line.match(/<\/h[0-9]>$/)) {
-        return line
-      } else if (line.match(/<\/ul>$/)) {
-        return line
-      } else if (line.match(/<\/ol>$/)) {
-        return line
-      } else {
-        return line + '<br/>'
-      }
-    }).join('')
+    str = str.replace(/ {2,}[\n]{1,}/gmi, '<br/>');
+
+    str = str.replace(/[\n]{2,}/gmi, '<br/><br/>');
 
     for(var index in micromarkdown.codeblocks) { 
       if(micromarkdown.codeblocks.hasOwnProperty(index)) {
