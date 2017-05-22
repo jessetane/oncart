@@ -39,6 +39,7 @@ var micromarkdown = {
       j = 0,
       crc32str = '';
     str = str || ''
+    str = str.trim()
     if (str === '') return str
 
     if (strict !== true) {
