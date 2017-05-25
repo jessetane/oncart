@@ -356,12 +356,12 @@ customElements.define('x-artwork-single', class extends Page {
       },
       '#sync': {
         _class: {
-          hidden: !isFork || !isOwner || artwork.created >= artwork.original.updated
+          hidden: !isFork || !isOwner || artwork.created === artwork.original.updated
         }
       },
       '#merge': {
         _class: {
-          hidden: !isOwnerOfOriginal
+          hidden: !isOwnerOfOriginal || artwork.created === artwork.updated
         }
       },
       '#publish': {
