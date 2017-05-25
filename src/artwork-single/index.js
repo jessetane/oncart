@@ -220,6 +220,8 @@ customElements.define('x-artwork-single', class extends Page {
       this.artwork.link = link
     }
     if (app.database.loading) return
+    artwork = this.artwork.denormalize()
+    var isOwnerOfOriginal = isFork && app.auth && app.auth.uid === artwork.original.owner
     if (isOwner) {
       if (isFork && !this.chat.artwork) {
         this.chat.artwork = this.artwork
@@ -231,8 +233,6 @@ customElements.define('x-artwork-single', class extends Page {
         this.chat.activate()
       }
     }
-    artwork = this.artwork.denormalize()
-    var isOwnerOfOriginal = isFork && app.auth && app.auth.uid === artwork.original.owner
     if (isOwnerOfOriginal && !artwork.submission.seen) {
       app.database.write({
         [`artwork/${this.key}/submission/seen`]: true
