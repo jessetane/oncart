@@ -490,7 +490,9 @@ customElements.define('x-artwork-single', class extends Page {
       patch[`artwork/${forkKey}/owner`] = app.auth.uid
       patch[`artwork/${forkKey}/originalOwner`] = data.owner
       patch[`artwork/${forkKey}/tags`] = data.tags
-      patch[`artwork/${forkKey}/contributors`] = data.contributors
+      if (data.contributors) {
+        patch[`artwork/${forkKey}/contributors`] = data.contributors
+      }
       // i18n
       for (var language in data.i18n) {
         var i18nKey = app.database.create()
