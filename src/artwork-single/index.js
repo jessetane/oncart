@@ -595,6 +595,7 @@ customElements.define('x-artwork-single', class extends Page {
     patch[`artwork/${this.key}/submission`] = null
     patch[`artwork/${this.key}/originalOwner`] = null
     patch[`artwork/${this.key}/owner`] = app.auth.uid
+    patch[`artwork/${this.key}/published`] = original.published || null
     patch[`users/${app.auth.uid}/artwork/${this.key}`] = now
     for (var key in data.collaborators) {
       if (original.published) {
