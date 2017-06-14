@@ -564,14 +564,14 @@ customElements.define('x-artwork-edit', class extends Page {
           this.filesToDelete = []
           if (this.create) {
             app.navigate(`/artwork/${this.key}`)
-            app.log('Artwork created succesfully')
+            app.log('Artwork created successfully')
           } else {
             if (!backup.original) {
               app.navigate(`/artwork/${this.key}`)
             } else {
               this.render()
             }
-            app.log('Artwork updated succesfully')
+            app.log('Artwork updated successfully')
           }
         })
       })
@@ -618,8 +618,8 @@ customElements.define('x-artwork-edit', class extends Page {
       }
       this.render()
       app.log(submitting
-        ? 'Changes submitted succesfully'
-        : 'Submission withdrawn succesfully')
+        ? 'Changes submitted successfully'
+        : 'Submission withdrawn successfully')
     })
   }
 })

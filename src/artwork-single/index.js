@@ -695,8 +695,8 @@ customElements.define('x-artwork-single', class extends Page {
       }
       this.render()
       app.log(publishing
-        ? 'Artwork published succesfully'
-        : 'Artwork unpublished succesfully')
+        ? 'Artwork published successfully'
+        : 'Artwork unpublished successfully')
     })
   }
 })
