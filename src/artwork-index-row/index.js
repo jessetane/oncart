@@ -1,5 +1,5 @@
 import hg from 'hyperglue2'
-import pointer from '../icons/pointer.svg'
+import addArt from '../icons/add-art.svg'
 
 customElements.define('x-artwork-index-row', class extends HTMLElement {
   constructor () {
@@ -9,7 +9,7 @@ customElements.define('x-artwork-index-row', class extends HTMLElement {
 
   connectedCallback () {
     this.innerHTML = `<a id=link href=artwork/${this.state.key}>
-  <div id=icon>${pointer}</div>
+  <div id=icon>${addArt}</div>
   <div id=image></div>
   <div id=tags>
     <div id=tag></div>
