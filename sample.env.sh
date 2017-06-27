@@ -10,6 +10,7 @@ export TWILIO_NUMBER="xxx"
 
 export ABOUT_GOOGLE_DOC_URL="xxx"
 export TERMS_GOOGLE_DOC_URL="xxx"
+export MARKDOWN_TUTORIAL="https://guides.github.com/pdfs/markdown-cheatsheet-online.pdf"
 
 export CHAT_DEBOUNCE="10000"
 export SUGGESTION_DEBOUNCE="5000"
