@@ -24,7 +24,7 @@
     "rpc-engine": "^2.1.1",
     "twilio": "^2.11.1",
     "uri-router": "^3.0.5",
-    "uws": "^0.14.5",
+    "uws": "^8.14.1",
     "websocket-rpc": "jessetane/websocket-rpc#3.2.0"
   },
   "devDependencies": {
