@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "combinations": "^0.1.1",
-    "custom-elements": "jessetane/custom-elements#0.0.14",
+    "custom-elements": "jessetane/custom-elements#0.0.17",
     "elementary": "jessetane/elementary#3.0.0",
     "firebase-admin": "^5.0.0",
     "hyperbase": "^3.1.1",
