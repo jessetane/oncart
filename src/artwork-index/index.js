@@ -46,7 +46,7 @@ customElements.define('x-artwork-index', class extends Page {
   connectedCallback () {
     super.connectedCallback()
     this.innerHTML = `<div class=header>
-  <a id=create class="button" href=/artwork/create>Request Art</a>
+  <a id=create class="button" href=/artwork/create>Make Art</a>
 </div>
 <div class="form search"></div>
 <div class=scroller>
