@@ -247,11 +247,9 @@ customElements.define('x-languages', class extends HTMLElement {
   }
 
   set language (language) {
-    var option = null
-    if (language.length === 2) {
+    var option = this.qs(`[value="${language}"]`)
+    if (!option && language.length === 2) {
       option = this.qs(`[value^="${language}"]`)
-    } else {
-      option = this.qs(`[value="${language}"]`)
     }
     if (option) {
       this._language = option.value
