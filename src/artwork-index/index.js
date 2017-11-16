@@ -58,7 +58,7 @@ customElements.define('x-artwork-index', class extends Page {
   <div id=mode>
     <button id=library>Library</button>
     <div id=sep></div>
-    <button id=requests>Requests</button>
+    <button id=requests>In Progress</button>
   </div>
 </div>
 <x-loader></x-loader>`
