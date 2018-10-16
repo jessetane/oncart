@@ -106,6 +106,11 @@ customElements.define('x-artwork-single', class extends Page {
       app.navigate(`/artwork/${this.key}/edit`)
     })
     this.qs('#fork').on('click', () => {
+      if (!app.auth) {
+        app.log('Please sign in to collaborate')
+        app.navigate(`/signin?redirect=${app.uri.pathname}`, true)
+        return
+      }
       var artwork = app.user.denormalize().artwork || []
       var fork = artwork.find(work => work.original === this.key)
       if (fork) {
@@ -441,11 +446,6 @@ customElements.define('x-artwork-single', class extends Page {
   }
 
   fork (sync) {
-    if (!app.auth) {
-      app.log('To collaborate you must sign in first')
-      app.navigate(`/signin?redirect=${app.uri.pathname}`, true)
-      return
-    }
     if (this.busy) {
       app.log('Operation in progress, please wait')
       return
