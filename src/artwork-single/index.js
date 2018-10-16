@@ -123,9 +123,10 @@ customElements.define('x-artwork-single', class extends Page {
     this.qs('#merge').on('click', () => this.merge())
     this.qs('#publish').on('click', () => this.publish())
     this.qs('#languages-select').on('change', evt => {
+      evt.stopPropagation()
       this.language = evt.target.value
-      this.artwork.languages = [this.language]
-      this.artwork.denormalize(false)
+      this.cacheBehavior = false
+      app.navigate(`/artwork/${this.key}?lang=${this.language}`)
     })
     this.qs('#social #sms').on('click', () => {
       if (!app.auth) {
@@ -225,7 +226,11 @@ customElements.define('x-artwork-single', class extends Page {
       this.artwork.link = link
     }
     if (app.database.loading) return
-    artwork = this.artwork.denormalize()
+    if (app.uri.query.lang) {
+      this.artwork.languages = [app.uri.query.lang]
+    }
+    artwork = this.artwork.denormalize(this.cacheBehavior)
+    this.cacheBehavior = 1
     var isOwnerOfOriginal = isFork && app.auth && app.auth.uid === artwork.original.owner
     if (isOwner) {
       if (isFork && !this.chat.artwork) {
@@ -256,7 +261,7 @@ customElements.define('x-artwork-single', class extends Page {
     var availableLanguages = this.availableLanguages
     var availableLanguagesArray = Object.keys(availableLanguages)
     if (!this.language) {
-      var preferredLanguage = app.languages[0]
+      var preferredLanguage = app.uri.query.lang || app.languages[0]
       if (availableLanguages[preferredLanguage]) {
         this.language = preferredLanguage
       } else {
