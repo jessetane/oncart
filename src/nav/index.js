@@ -12,6 +12,7 @@ customElements.define('x-nav', class extends HTMLElement {
   <a id=home href=/>Home</a>
   <a id=about href=/about>About</a>
   <a id=terms href=/terms>Terms</a>
+  <a id=privacy href=/privacy>Privacy</a>
   <a id=profile href=/profile>Profile</a>
   <button id=toggle-auth class=hidden></button>
 </div>

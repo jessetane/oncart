@@ -18,6 +18,7 @@ import '../profile'
 import '../profile-public'
 import '../about'
 import '../terms'
+import '../privacy'
 import '../artwork-edit'
 import '../artwork-index'
 import '../artwork-single'
@@ -256,6 +257,8 @@ customElements.define('x-app', class extends HTMLElement {
       this.viewName = 'x-about'
     } else if (/^\/terms/.test(pathname)) {
       this.viewName = 'x-terms'
+    } else if (/^\/privacy/.test(pathname)) {
+      this.viewName = 'x-privacy'
     } else if (/^\/$/.test(pathname)) {
       this.viewName = 'x-artwork-index'
     } else {
