@@ -1,6 +1,6 @@
 var http = require('http')
 var path = require('path')
-var ws = require('uws')
+var ws = require('ws')
 var ecstatic = require('ecstatic')
 var RPCEngine = require('rpc-engine')
 var auth = require('../auth-server')
