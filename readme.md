@@ -1,6 +1,8 @@
 # OncArt!
 https://oncart.org
 
+NOTE: This project has been dormant since 2023. An archive is available at https://oncart.simple-machines.io.
+
 ## Deploying
 First request access to the Google Cloud project (email info@oncart.org) and make sure your ssh key is available project-wide.
 
